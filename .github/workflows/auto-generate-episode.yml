@@ -18,11 +18,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (dengan cache npm)
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Setup Python (untuk fallback TTS gratis edge-tts)
         uses: actions/setup-python@v5
@@ -34,7 +33,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
 
       - name: Install dependencies
         run: |
