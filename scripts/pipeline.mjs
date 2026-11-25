@@ -635,7 +635,7 @@ WAJIB IKUTI STRUKTUR 9 ADEGAN BERIKUT AGAR ALURNYA NYAMBUNG DARI AWAL SAMPAI AKH
 Aturan ketat dubbing & catatan angka:
 - Setiap kali ada order masuk, pemasukan, atau pengeluaran/potongan di cerita, WAJIB dicatat nominal rupiahnya secara eksplisit (jangan cuma bilang "dapat orderan" atau "boncos", tapi tulis/ucapkan nominalnya seperti "orderan lima belas ribu" atau "keluar dua ribu").
 - Pastikan hitungan selisih antara tabungan awal (${ep.tabunganAwal}) dan tabungan akhir (${ep.tabunganAkhir}) konsisten dengan pemasukan/pengeluaran yang diceritakan di adegan 2–7.
-- Tulis angka nominal di teks `dubbing` menggunakan huruf agar natural dibaca narator (misal: "lima belas ribu", "seratus dua belas ribu"), sedangkan di `boxText` dan `badge` boleh ditulis format angka ringkas (misal: "+Rp 15.000", "-Rp 6.000").
+- Tulis angka nominal di teks dubbing menggunakan huruf agar natural dibaca narator (misal: "lima belas ribu", "seratus dua belas ribu"), sedangkan di boxText dan badge boleh ditulis format angka ringkas (misal: "+Rp 15.000", "-Rp 6.000").
 - Setiap adegan hanya 6 sampai 11 kata singkat dengan tanda baca ekspresif (koma, "...", atau "!").
 - Sudut pandang orang ketiga ("Dimas..."), kalimat antar adegan wajib saling menyambung sebab-akibat.
 
