@@ -164,7 +164,7 @@ function buildStoryDrivenBgm(outBgmPath) {
     659.25, 830.61, 987.77, 830.61,
     523.25, 659.25, 880.00, 659.25
   ];
-  const act2In = act2Mel.map(f => `-f lavfi -i "triangle=f=${f}:r=44100:d=0.23"`).join(' ');
+  const act2In = act2Mel.map(f => `-f lavfi -i "sine=f=${f}:r=44100:d=0.23"`).join(' ');
   const act2F = act2Mel.map((_, i) => `[${i}:a]afade=t=in:st=0:d=0.01,afade=t=out:st=0.09:d=0.14,volume=0.42[b${i}]`).join(';') +
     ';' + act2Mel.map((_, i) => `[b${i}]`).join('') + `concat=n=${act2Mel.length}:v=0:a=1,aloop=loop=6:size=176400,atrim=0:27[act2]`;
   execSync(`ffmpeg -y ${act2In} -filter_complex "${act2F}" -map "[act2]" "sfx_clips/bgm_act2.wav"`);
