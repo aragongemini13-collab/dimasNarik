@@ -5,7 +5,7 @@ import { google } from 'googleapis';
 import { GoogleGenAI } from '@google/genai';
 import { chromium } from 'playwright';
 
-// 1. Setup Google Auth (Sheets menggunakan Service Account; Drive Upload menggunakan OAuth Refresh Token atau Webhook)
+// 1. Setup Google Auth
 const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
 const saAuth = new google.auth.GoogleAuth({
   credentials,
@@ -16,7 +16,6 @@ const saAuth = new google.auth.GoogleAuth({
 });
 const sheets = google.sheets({ version: 'v4', auth: saAuth });
 
-// Drive client: gunakan OAuth Refresh Token akun Gmail pribadi jika tersedia (mengatasi error Service Account 0GB quota)
 let driveAuth = saAuth;
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN) {
   const oauth2Client = new google.auth.OAuth2(
@@ -31,23 +30,22 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 const DRIVE_FOLDER_ID = process.env.DRIVE_FOLDER_ID;
-const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL; // Alternatif 1-klik via Google Apps Script Web App
+const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL;
 const SHEET_NAME = 'Checklist_Episode';
 
-// Jadwal tepat 9 adegan (sinkron dengan template/episode-template.html)
+// Jadwal 9 adegan + cue efek suara yang sinkron dengan animasi visual
 const SCENE_TIMINGS = [
-  { start: 0.0,  duration: 5.0 },
-  { start: 5.0,  duration: 7.0 },
-  { start: 12.0, duration: 6.0 },
-  { start: 18.0, duration: 7.0 },
-  { start: 25.0, duration: 6.0 },
-  { start: 31.0, duration: 8.0 },
-  { start: 39.0, duration: 6.5 },
-  { start: 45.5, duration: 7.0 },
-  { start: 52.5, duration: 7.5 }
+  { start: 0.0,  duration: 5.0, sfx: null },
+  { start: 5.0,  duration: 7.0, sfx: 'whoosh' },
+  { start: 12.0, duration: 6.0, sfx: 'whistle' }, // Adegan 3: PRIIIT!! / kejutan muncul
+  { start: 18.0, duration: 7.0, sfx: 'pop' },
+  { start: 25.0, duration: 6.0, sfx: 'whoosh' },
+  { start: 31.0, duration: 8.0, sfx: 'whistle' }, // Adegan 6: klimaks kejutan
+  { start: 39.0, duration: 6.5, sfx: 'coins' },   // Adegan 7: receh keluar
+  { start: 45.5, duration: 7.0, sfx: 'chime' },   // Adegan 8: tabungan naik
+  { start: 52.5, duration: 7.5, sfx: 'pop' }      // Adegan 9: Bang Jarwo muncul
 ];
 
-// Fallback statis berurutan dari seri Gemini Pro tertinggi -> Flash
 const FALLBACK_TEXT_MODELS = [
   'gemini-3.8-pro',
   'gemini-3.5-pro',
@@ -56,19 +54,10 @@ const FALLBACK_TEXT_MODELS = [
   'gemini-2.5-flash'
 ];
 
-// Prioritas suara: Gemini Pro TTS -> Gemini Flash TTS -> edge-tts gratis
-const PRO_TTS_MODELS = [
-  'gemini-3.8-pro-tts',
-  'gemini-2.5-pro-preview-tts',
-  'gemini-3.8-flash-tts',
-  'gemini-2.5-flash-preview-tts'
-];
-const GEMINI_TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Charon';
-
-// Fallback edge-tts gratis (tanpa API key, tanpa limit)
+// Gunakan edge-tts konsisten untuk ke-9 adegan agar suara 100% seragam, tidak ikut membacakan instruksi, dan bebas limit RPM
 const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';
-const TTS_RATE = process.env.TTS_RATE || '-3%';
-const TTS_PITCH = process.env.TTS_PITCH || '-6Hz';
+const TTS_RATE = process.env.TTS_RATE || '-2%';
+const TTS_PITCH = process.env.TTS_PITCH || '-5Hz';
 
 function scoreProModel(id) {
   const verMatch = id.match(/^gemini-(\d+(?:\.\d+)?)/);
@@ -138,53 +127,34 @@ async function generateJsonWithPro(prompt) {
   throw new Error(`Semua model Gemini gagal. Error terakhir: ${lastError?.message}`);
 }
 
-function pcmToMp3(pcmBuffer, outMp3Path) {
-  const rawPcmPath = outMp3Path + '.pcm';
-  fs.writeFileSync(rawPcmPath, pcmBuffer);
-  execSync(`ffmpeg -y -f s16le -ar 24000 -ac 1 -i "${rawPcmPath}" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libmp3lame -b:a 128k "${outMp3Path}"`);
+// Generate efek suara sintetis via FFmpeg (tanpa perlu download file aset eksternal)
+function buildSoundEffects(sfxDir) {
+  fs.mkdirSync(sfxDir, { recursive: true });
+  const files = {
+    whoosh: path.join(sfxDir, 'whoosh.wav'),
+    whistle: path.join(sfxDir, 'whistle.wav'),
+    pop: path.join(sfxDir, 'pop.wav'),
+    coins: path.join(sfxDir, 'coins.wav'),
+    chime: path.join(sfxDir, 'chime.wav')
+  };
+
+  // 1. Whoosh transisi lembut
+  execSync(`ffmpeg -y -f lavfi -i "anoisesrc=d=0.35:c=pink:a=0.18" -af "bandpass=f=700:w=500,afade=t=in:st=0:d=0.12,afade=t=out:st=0.18:d=0.17" "${files.whoosh}"`);
+  // 2. Peluit / kejutan "PRIIIT!" (trill frekuensi tinggi)
+  execSync(`ffmpeg -y -f lavfi -i "sine=f=2650:d=0.45" -af "tremolo=f=32:d=0.65,volume=0.22,afade=t=in:st=0:d=0.03,afade=t=out:st=0.32:d=0.13" "${files.whistle}"`);
+  // 3. Pop kemunculan karakter / UI
+  execSync(`ffmpeg -y -f lavfi -i "sine=f=520:d=0.14" -af "asetrate=44100*1.35,aresample=44100,volume=0.25,afade=t=out:st=0.05:d=0.09" "${files.pop}"`);
+  // 4. Denting koin receh
+  execSync(`ffmpeg -y -f lavfi -i "sine=f=1850:d=0.32" -f lavfi -i "sine=f=2480:d=0.32" -filter_complex "[0:a]afade=t=out:st=0.05:d=0.27[a];[1:a]adelay=70|70,afade=t=out:st=0.1:d=0.22[b];[a][b]amix=inputs=2,volume=0.22" "${files.coins}"`);
+  // 5. Chime tabungan naik (nada C6 -> E6 -> G6 cerah)
+  execSync(`ffmpeg -y -f lavfi -i "sine=f=1046:d=0.22" -f lavfi -i "sine=f=1318:d=0.22" -f lavfi -i "sine=f=1568:d=0.35" -filter_complex "[0:a]afade=t=out:st=0.08:d=0.14[c];[1:a]adelay=110|110,afade=t=out:st=0.19:d=0.14[e];[2:a]adelay=220|220,afade=t=out:st=0.32:d=0.25[g];[c][e][g]amix=inputs=3,volume=0.24" "${files.chime}"`);
+
+  return files;
 }
 
-async function synthesizeLine(text, outPath) {
-  for (const ttsModel of PRO_TTS_MODELS) {
-    try {
-      const ttsPrompt = `Bacakan kalimat narasi bahasa Indonesia berikut dengan suara pria dewasa bernada bariton hangat, tenang, santai seperti pencerita video TikTok, dengan jeda dramatis yang natural pada tanda baca: "${text}"`;
-      const ttsRes = await ai.models.generateContent({
-        model: ttsModel,
-        contents: [{ parts: [{ text: ttsPrompt }] }],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE }
-            }
-          }
-        }
-      });
-
-      const part = ttsRes?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-      if (part?.inlineData?.data) {
-        const audioBytes = Buffer.from(part.inlineData.data, 'base64');
-        const mime = part.inlineData.mimeType || '';
-        if (mime.includes('mp3') || mime.includes('mpeg')) {
-          fs.writeFileSync(outPath, audioBytes);
-        } else if (mime.includes('wav')) {
-          const wavPath = outPath + '.wav';
-          fs.writeFileSync(wavPath, audioBytes);
-          execSync(`ffmpeg -y -i "${wavPath}" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libmp3lame -b:a 128k "${outPath}"`);
-        } else {
-          pcmToMp3(audioBytes, outPath);
-        }
-        return `${ttsModel} (${GEMINI_TTS_VOICE})`;
-      }
-    } catch (err) {
-      console.warn(`Gemini TTS (${ttsModel}) tidak tersedia/limit (${err.message}), mencoba fallback...`);
-    }
-  }
-
-  const tmpTxt = outPath + '.txt';
-  fs.writeFileSync(tmpTxt, text, 'utf-8');
-  execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${TTS_RATE}" --pitch="${TTS_PITCH}" --file "${tmpTxt}" --write-media "${outPath}"`);
-  return `edge-tts ${TTS_VOICE} (${TTS_PITCH})`;
+// Generate BGM synth hangat & santai seperti video contoh (loop 60 detik, volume halus di belakang dubbing)
+function buildWarmBgm(outBgmPath) {
+  execSync(`ffmpeg -y -f lavfi -i "sine=f=261.63:d=4" -f lavfi -i "sine=f=329.63:d=4" -f lavfi -i "sine=f=392.00:d=4" -f lavfi -i "sine=f=349.23:d=4" -filter_complex "[0:a][1:a]amix=inputs=2:normalize=0[c1];[2:a][3:a]amix=inputs=2:normalize=0[c2];[c1][c2]concat=n=2:v=0:a=1,lowpass=f=650,volume=0.055,aloop=loop=8:size=352800,atrim=0:60,afade=t=in:st=0:d=1.5,afade=t=out:st=58:d=2" "${outBgmPath}"`);
 }
 
 function getAudioDuration(filePath) {
@@ -192,51 +162,78 @@ function getAudioDuration(filePath) {
   return parseFloat(out) || 0;
 }
 
+// Generate dubbing murni (tanpa teks prompt bocor) + SFX + BGM hangat
 async function buildSyncedAudio(scenes, finalAudioPath) {
   fs.mkdirSync('audio_clips', { recursive: true });
+  const sfxFiles = buildSoundEffects('sfx_clips');
+  const bgmPath = path.resolve('assets/bgm.mp3');
+  const autoBgmPath = 'sfx_clips/warm_bgm.wav';
+  if (!fs.existsSync(bgmPath)) {
+    buildWarmBgm(autoBgmPath);
+  }
+
   const inputs = [];
   const filterParts = [];
   const mixLabels = [];
-  let usedVoiceLabel = '';
 
   for (let i = 0; i < SCENE_TIMINGS.length; i++) {
-    const text = (scenes[i]?.dubbing || '').trim();
-    if (!text) continue;
+    const slot = SCENE_TIMINGS[i];
+    // Bersihkan teks dari karakter aneh & pastikan hanya kalimat naskah yang dibacakan
+    const cleanText = String(scenes[i]?.dubbing || '')
+      .replace(/["`*_#]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    // Tambahkan SFX di awal adegan jika ada
+    if (slot.sfx && sfxFiles[slot.sfx]) {
+      const sfxIdx = inputs.length;
+      const sfxDelay = Math.round(slot.start * 1000);
+      inputs.push(`-i "${sfxFiles[slot.sfx]}"`);
+      filterParts.push(`[${sfxIdx}:a]adelay=${sfxDelay}|${sfxDelay}[sfx${sfxIdx}]`);
+      mixLabels.push(`[sfx${sfxIdx}]`);
+    }
+
+    if (!cleanText) continue;
 
     const rawClip = `audio_clips/raw_${i}.mp3`;
     const fitClip = `audio_clips/fit_${i}.mp3`;
-    usedVoiceLabel = await synthesizeLine(text, rawClip);
+    const tmpTxt = `audio_clips/line_${i}.txt`;
+    fs.writeFileSync(tmpTxt, cleanText, 'utf-8');
 
-    const maxDur = SCENE_TIMINGS[i].duration - 0.35;
+    execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${TTS_RATE}" --pitch="${TTS_PITCH}" --file "${tmpTxt}" --write-media "${rawClip}"`);
+
+    // Pastikan durasi suara selalu selesai minimal 0.6 detik sebelum adegan berikutnya mulai (anti-bentrok!)
+    const maxAllowedDur = slot.duration - 0.65;
     const actualDur = getAudioDuration(rawClip);
-    if (actualDur > maxDur && maxDur > 0.5) {
-      const tempo = Math.min(1.35, actualDur / maxDur).toFixed(3);
-      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "atempo=${tempo}" "${fitClip}"`);
+
+    if (actualDur > maxAllowedDur && maxAllowedDur > 0.8) {
+      const tempo = Math.min(1.38, actualDur / maxAllowedDur).toFixed(3);
+      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "atempo=${tempo},atrim=0:${maxAllowedDur.toFixed(2)},afade=t=out:st=${(maxAllowedDur - 0.12).toFixed(2)}:d=0.12" "${fitClip}"`);
     } else {
       fs.copyFileSync(rawClip, fitClip);
     }
 
-    const delayMs = Math.round(SCENE_TIMINGS[i].start * 1000);
-    const idx = inputs.length;
+    // Beri jeda 0.25 detik setelah transisi adegan agar suara masuk natural & tidak bertabrakan dengan SFX
+    const voiceDelayMs = Math.round((slot.start + 0.25) * 1000);
+    const vIdx = inputs.length;
     inputs.push(`-i "${fitClip}"`);
-    filterParts.push(`[${idx}:a]adelay=${delayMs}|${delayMs}[a${idx}]`);
-    mixLabels.push(`[a${idx}]`);
+    filterParts.push(`[${vIdx}:a]adelay=${voiceDelayMs}|${voiceDelayMs},volume=1.35[v${vIdx}]`);
+    mixLabels.push(`[v${vIdx}]`);
   }
 
-  const bgmPath = path.resolve('assets/bgm.mp3');
-  if (fs.existsSync(bgmPath)) {
-    const bgmIdx = inputs.length;
-    inputs.push(`-stream_loop -1 -i "${bgmPath}"`);
-    filterParts.push(`[${bgmIdx}:a]volume=0.12,atrim=0:60[bgm]`);
-    mixLabels.push('[bgm]');
-  }
+  // Campur BGM (pakai assets/bgm.mp3 jika ada, atau BGM synth hangat bawaan)
+  const chosenBgm = fs.existsSync(bgmPath) ? bgmPath : autoBgmPath;
+  const bgmIdx = inputs.length;
+  inputs.push(`-stream_loop -1 -i "${chosenBgm}"`);
+  filterParts.push(`[${bgmIdx}:a]volume=${fs.existsSync(bgmPath) ? '0.14' : '1.0'},atrim=0:60[bgm]`);
+  mixLabels.push('[bgm]');
 
-  const filterComplex = `${filterParts.join(';')};${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=longest:normalize=0,apad=whole_dur=60[out]`;
+  const filterComplex = `${filterParts.join(';')};${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=longest:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,apad=whole_dur=60[out]`;
   execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
-  return usedVoiceLabel;
+
+  return `${TTS_VOICE} (${TTS_PITCH}) + SFX & BGM`;
 }
 
-// Upload MP4 ke Google Drive (mendukung Apps Script Webhook / OAuth Refresh Token / Shared Drive)
 async function uploadVideoToDrive(filePath, fileName) {
   if (DRIVE_WEBHOOK_URL) {
     console.log('Mengunggah via Google Apps Script Webhook...');
@@ -251,7 +248,13 @@ async function uploadVideoToDrive(filePath, fileName) {
         base64: base64Data
       })
     });
-    const json = await resp.json();
+    const rawText = await resp.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch {
+      throw new Error(`Webhook mengembalikan HTML (HTTP ${resp.status}). Pastikan Web App diset "Execute as: Me" & "Who has access: Anyone".`);
+    }
     if (!json.ok || !json.viewUrl) {
       throw new Error(`Apps Script Webhook gagal: ${JSON.stringify(json)}`);
     }
@@ -321,11 +324,11 @@ Data episode:
 - Tabungan awal: ${ep.tabunganAwal}, Tabungan akhir: ${ep.tabunganAkhir}
 - Teaser berikutnya: ${ep.teaser}
 
-Gaya penulisan dubbing (WAJIB ikuti gaya ini):
-- Sudut pandang orang ketiga ("Dimas...") dengan gaya pencerita santai, tenang, kalimat pendek-pendek (6-12 kata per adegan).
-- Gunakan jeda dramatis alami memakai koma atau titik tiga (...), contoh: "Jas hujan dipakai, ternyata... bocor di punggung." atau "Komentarnya: basah."
-- Tulis angka nominal dengan huruf agar enak dibaca narator (contoh: "seratus dua belas ribu", bukan "Rp 112.000").
-- Adegan 8 menyebut angka tabungan akhir dan memuat "Rezeki nggak ke mana... tapi ke mana ya?"
+Aturan ketat dubbing (WAJIB dipatuhi agar tidak bentrok antar adegan):
+- Setiap adegan hanya boleh berisi 6 sampai 10 kata singkat (maksimal 65 karakter) supaya selesai dibaca dalam 3,5 - 4,5 detik.
+- Sudut pandang orang ketiga ("Dimas...") dengan gaya pencerita santai, tenang, kalimat pendek-pendek.
+- Tulis nominal uang dengan huruf (contoh: "seratus dua belas ribu", bukan "Rp 112.000").
+- Adegan 8 menyebut tabungan akhir dan memuat "Rezeki nggak ke mana... tapi ke mana ya?"
 - Adegan 9 memberi teaser episode berikutnya dan diakhiri "Follow ya!"
 
 Format JSON wajib:
@@ -333,16 +336,16 @@ Format JSON wajib:
   "judul": "MAX 3 KATA KAPITAL",
   "caption": "1-2 kalimat + pertanyaan + #DimasNarik",
   "scenes": [
-    { "badge": "teks badge singkat", "headline": "MAX 4 KATA", "boxText": "narasi pendek layar", "dubbing": "kalimat dubbing 6-12 kata" }
+    { "badge": "teks badge singkat", "headline": "MAX 4 KATA", "boxText": "narasi pendek layar", "dubbing": "kalimat dubbing 6-10 kata" }
   ]
 }
 Harus tepat 9 objek di dalam array scenes.`;
 
     const { data: scriptData, usedModel } = await generateJsonWithPro(prompt);
 
-    console.log('3. Generating voiceover dubbing per adegan...');
+    console.log('3. Generating dubbing bersih + efek suara (SFX) + BGM...');
     const usedVoice = await buildSyncedAudio(scriptData.scenes, 'audio.mp3');
-    console.log(`Suara dubbing menggunakan: ${usedVoice}`);
+    console.log(`Audio selesai: ${usedVoice}`);
 
     console.log('4. Rendering frames 720p HD (Playwright + FFmpeg)...');
     fs.mkdirSync('frames', { recursive: true });
@@ -392,7 +395,7 @@ Harus tepat 9 objek di dalam array scenes.`;
           false,
           videoLink,
           scriptData.caption,
-          `PRO | Model: ${usedModel} | Voice: ${usedVoice}`
+          `PRO | Model: ${usedModel} | Audio: ${usedVoice}`
         ]]
       }
     });
