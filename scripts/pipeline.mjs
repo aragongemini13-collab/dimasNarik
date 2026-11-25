@@ -35,35 +35,37 @@ const SCENE_TIMINGS = [
   { start: 52.5, duration: 7.5 }
 ];
 
-// Karakter suara disesuaikan dengan contoh audio: pria Indonesia bariton hangat, tenang, storyteller santai
-const GEMINI_TTS_MODELS = [
-  'gemini-2.5-flash-preview-tts',
-  'gemini-2.5-pro-preview-tts'
+// Fallback statis berurutan dari seri Gemini Pro tertinggi -> Flash
+const FALLBACK_TEXT_MODELS = [
+  'gemini-3.8-pro',
+  'gemini-3.5-pro',
+  'gemini-2.5-pro',
+  'gemini-3.8-flash',
+  'gemini-2.5-flash'
 ];
-const GEMINI_TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Charon'; // Bariton hangat & natural
 
-// Fallback edge-tts gratis dengan pitch lebih dalam & tempo santai seperti sampel
+// Prioritas suara: Gemini Pro TTS -> Gemini Flash TTS -> edge-tts gratis
+const PRO_TTS_MODELS = [
+  'gemini-3.8-pro-tts',
+  'gemini-2.5-pro-preview-tts',
+  'gemini-3.8-flash-tts',
+  'gemini-2.5-flash-preview-tts'
+];
+const GEMINI_TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Charon';
+
+// Fallback edge-tts gratis (tanpa API key, tanpa limit)
 const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';
 const TTS_RATE = process.env.TTS_RATE || '-3%';
 const TTS_PITCH = process.env.TTS_PITCH || '-6Hz';
 
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
-const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || '';
-
-// Fallback statis berurutan dari tier paling tinggi untuk naskah
-const FALLBACK_MODELS = [
-  'gemini-2.5-pro',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash'
-];
-
-function scoreModel(id) {
+// Skor prioritas model: Pro selalu di atas Flash, versi terbaru di atas versi lama
+function scoreProModel(id) {
   const verMatch = id.match(/^gemini-(\d+(?:\.\d+)?)/);
   const version = verMatch ? parseFloat(verMatch[1]) : 0;
 
   let tier = 1;
-  if (id.includes('ultra')) tier = 4;
-  else if (id.includes('-pro')) tier = 3;
+  if (id.includes('ultra')) tier = 5;
+  else if (id.includes('-pro')) tier = 4;      // Prioritas utama: Gemini Pro
   else if (id.includes('-flash-lite')) tier = 1;
   else if (id.includes('-flash')) tier = 2;
 
@@ -71,12 +73,12 @@ function scoreModel(id) {
   if (id.includes('exp')) stability = 0;
   else if (id.includes('preview')) stability = 1;
 
-  return version * 100 + tier * 10 + stability;
+  return tier * 1000 + version * 100 + stability;
 }
 
-async function getPrioritizedGeminiModels() {
+async function getPrioritizedProModels() {
   if (process.env.GEMINI_MODEL) {
-    return [process.env.GEMINI_MODEL, ...FALLBACK_MODELS];
+    return [process.env.GEMINI_MODEL, ...FALLBACK_TEXT_MODELS];
   }
 
   const excluded = /(embedding|tts|image|imagen|veo|audio|live|aqa|bisection|robotics|computer-use)/i;
@@ -97,13 +99,13 @@ async function getPrioritizedGeminiModels() {
     console.warn('Gagal mengambil daftar model otomatis, memakai fallback list:', err.message);
   }
 
-  discovered.sort((a, b) => scoreModel(b) - scoreModel(a));
-  return [...new Set([...discovered, ...FALLBACK_MODELS])];
+  discovered.sort((a, b) => scoreProModel(b) - scoreProModel(a));
+  return [...new Set([...discovered, ...FALLBACK_TEXT_MODELS])];
 }
 
-async function generateJsonWithBestModel(prompt) {
-  const candidates = await getPrioritizedGeminiModels();
-  console.log('Urutan prioritas model Gemini:', candidates.slice(0, 6).join(' -> '));
+async function generateJsonWithPro(prompt) {
+  const candidates = await getPrioritizedProModels();
+  console.log('Urutan prioritas model Gemini Pro:', candidates.slice(0, 6).join(' -> '));
 
   let lastError = null;
   for (const model of candidates) {
@@ -125,37 +127,15 @@ async function generateJsonWithBestModel(prompt) {
   throw new Error(`Semua model Gemini gagal. Error terakhir: ${lastError?.message}`);
 }
 
-// Konversi PCM mentah dari Gemini TTS (24kHz mono 16-bit LE) ke MP3 bersih
 function pcmToMp3(pcmBuffer, outMp3Path) {
   const rawPcmPath = outMp3Path + '.pcm';
   fs.writeFileSync(rawPcmPath, pcmBuffer);
   execSync(`ffmpeg -y -f s16le -ar 24000 -ac 1 -i "${rawPcmPath}" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libmp3lame -b:a 128k "${outMp3Path}"`);
 }
 
-// Generate 1 klip suara (Prioritas: ElevenLabs -> Gemini Native TTS -> edge-tts tuned)
+// Generate 1 klip suara (Prioritas: Gemini Pro TTS -> Gemini Flash TTS -> edge-tts gratis)
 async function synthesizeLine(text, outPath) {
-  // Opsi 1: ElevenLabs (jika user mengisi secret ElevenLabs)
-  if (ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID) {
-    const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}`, {
-      method: 'POST',
-      headers: {
-        'xi-api-key': ELEVENLABS_API_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        text,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: { stability: 0.55, similarity_boost: 0.78 }
-      })
-    });
-    if (!resp.ok) throw new Error(`ElevenLabs error: ${resp.status}`);
-    const buf = Buffer.from(await resp.arrayBuffer());
-    fs.writeFileSync(outPath, buf);
-    return 'ElevenLabs';
-  }
-
-  // Opsi 2: Gemini Native TTS (pakai GEMINI_API_KEY yang sama, karakter bariton storyteller santai)
-  for (const ttsModel of GEMINI_TTS_MODELS) {
+  for (const ttsModel of PRO_TTS_MODELS) {
     try {
       const ttsPrompt = `Bacakan kalimat narasi bahasa Indonesia berikut dengan suara pria dewasa bernada bariton hangat, tenang, santai seperti pencerita video TikTok, dengan jeda dramatis yang natural pada tanda baca: "${text}"`;
       const ttsRes = await ai.models.generateContent({
@@ -187,15 +167,15 @@ async function synthesizeLine(text, outPath) {
         return `${ttsModel} (${GEMINI_TTS_VOICE})`;
       }
     } catch (err) {
-      console.warn(`Gemini TTS (${ttsModel}) tidak tersedia (${err.message}), mencoba fallback...`);
+      console.warn(`Gemini TTS (${ttsModel}) tidak tersedia/limit (${err.message}), mencoba fallback...`);
     }
   }
 
-  // Opsi 3: Fallback edge-tts gratis (id-ID-ArdiNeural pitch -6Hz, rate -3%)
+  // Fallback 100% gratis tanpa batas kuota
   const tmpTxt = outPath + '.txt';
   fs.writeFileSync(tmpTxt, text, 'utf-8');
   execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${TTS_RATE}" --pitch="${TTS_PITCH}" --file "${tmpTxt}" --write-media "${outPath}"`);
-  return `${TTS_VOICE} (${TTS_PITCH}, ${TTS_RATE})`;
+  return `edge-tts ${TTS_VOICE} (${TTS_PITCH})`;
 }
 
 function getAudioDuration(filePath) {
@@ -203,7 +183,6 @@ function getAudioDuration(filePath) {
   return parseFloat(out) || 0;
 }
 
-// Buat audio dubbing 60 detik yang sinkron tepat per adegan + opsional BGM (assets/bgm.mp3)
 async function buildSyncedAudio(scenes, finalAudioPath) {
   fs.mkdirSync('audio_clips', { recursive: true });
   const inputs = [];
@@ -219,7 +198,6 @@ async function buildSyncedAudio(scenes, finalAudioPath) {
     const fitClip = `audio_clips/fit_${i}.mp3`;
     usedVoiceLabel = await synthesizeLine(text, rawClip);
 
-    // Jika suara melebihi jatah durasi adegan, percepat sedikit agar tidak tabrakan
     const maxDur = SCENE_TIMINGS[i].duration - 0.35;
     const actualDur = getAudioDuration(rawClip);
     if (actualDur > maxDur && maxDur > 0.5) {
@@ -236,10 +214,8 @@ async function buildSyncedAudio(scenes, finalAudioPath) {
     mixLabels.push(`[a${idx}]`);
   }
 
-  // Opsional: campur musik latar jika file assets/bgm.mp3 tersedia di repo
   const bgmPath = path.resolve('assets/bgm.mp3');
-  const hasBgm = fs.existsSync(bgmPath);
-  if (hasBgm) {
+  if (fs.existsSync(bgmPath)) {
     const bgmIdx = inputs.length;
     inputs.push(`-stream_loop -1 -i "${bgmPath}"`);
     filterParts.push(`[${bgmIdx}:a]volume=0.12,atrim=0:60[bgm]`);
@@ -262,7 +238,9 @@ async function main() {
   const targetEp = process.env.TARGET_EPISODE;
 
   const rowIndex = rows.findIndex(r =>
-    targetEp ? String(r[0]) === String(targetEp) : (r[9] || '').trim() === 'Ready'
+    targetEp
+      ? String(r[0]).replace(/\D/g, '') === String(targetEp).replace(/\D/g, '')
+      : (r[9] || '').trim() === 'Ready'
   );
 
   if (rowIndex === -1) {
@@ -272,8 +250,9 @@ async function main() {
 
   const sheetRowNum = rowIndex + 2;
   const row = rows[rowIndex];
+  const epNumClean = String(row[0] || '').replace(/[^0-9a-zA-Z_-]/g, '') || '0';
   const ep = {
-    number: row[0],
+    number: epNumClean,
     day: row[1],
     arc: row[2],
     tema: row[4],
@@ -287,8 +266,7 @@ async function main() {
   await updateCell(`J${sheetRowNum}`, 'Generating');
 
   try {
-    // 2. Generate Naskah + Data 9 Adegan (JSON) pakai model Gemini tertinggi yang tersedia
-    console.log('2. Generating naskah & adegan via Gemini...');
+    console.log('2. Generating naskah & adegan via Gemini Pro...');
     const prompt = `Buat naskah animasi TikTok "Dimas Narik" 60 detik (9 adegan) dalam format JSON murni tanpa markdown.
 Data episode:
 - Episode: ${ep.number}, Hari: ${ep.day}, Arc: ${ep.arc}
@@ -313,14 +291,12 @@ Format JSON wajib:
 }
 Harus tepat 9 objek di dalam array scenes.`;
 
-    const { data: scriptData, usedModel } = await generateJsonWithBestModel(prompt);
+    const { data: scriptData, usedModel } = await generateJsonWithPro(prompt);
 
-    // 3. Generate Audio Voiceover Sinkron Per Adegan
     console.log('3. Generating voiceover dubbing per adegan...');
     const usedVoice = await buildSyncedAudio(scriptData.scenes, 'audio.mp3');
     console.log(`Suara dubbing menggunakan: ${usedVoice}`);
 
-    // 4. Render HTML ke Video MP4 (720x1280 HD @ 30fps) via Playwright + FFmpeg
     console.log('4. Rendering frames 720p HD (Playwright + FFmpeg)...');
     fs.mkdirSync('frames', { recursive: true });
     const templateUrl = 'file://' + path.resolve('template/episode-template.html') + '?clean=1';
@@ -343,10 +319,9 @@ Harus tepat 9 objek di dalam array scenes.`;
     }
     await browser.close();
 
-    const outputMp4 = `DimasNarik_Ep${ep.number}_720p.mp4`;
-    execSync(`ffmpeg -y -framerate ${fps} -i frames/frame_%04d.png -i audio.mp3 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest ${outputMp4}`);
+    const outputMp4 = `DimasNarik_${ep.number}_720p.mp4`;
+    execSync(`ffmpeg -y -framerate ${fps} -i frames/frame_%04d.png -i audio.mp3 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest "${outputMp4}"`);
 
-    // 5. Upload MP4 ke Google Drive
     console.log('5. Mengunggah video ke Google Drive...');
     const driveRes = await drive.files.create({
       requestBody: {
@@ -362,7 +337,6 @@ Harus tepat 9 objek di dalam array scenes.`;
 
     const videoLink = driveRes.data.webViewLink;
 
-    // 6. Update Checklist di Google Sheets
     console.log('6. Memperbarui checklist di Google Sheets...');
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
@@ -383,7 +357,7 @@ Harus tepat 9 objek di dalam array scenes.`;
           false,
           videoLink,
           scriptData.caption,
-          `Model: ${usedModel} | Voice: ${usedVoice}`
+          `PRO | Model: ${usedModel} | Voice: ${usedVoice}`
         ]]
       }
     });
