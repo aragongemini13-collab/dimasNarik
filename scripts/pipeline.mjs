@@ -48,7 +48,9 @@ const COL = {
 
 // Pilihan yang dikenali template v2. Tambah tokoh/tempat baru di sini DAN di template.
 const LATAR = ['jalan', 'minimarket', 'pangkalan', 'pasar', 'warung', 'ruko', 'kantor', 'kos', 'bengkel', 'hp', 'semak'];
-const DIMAS = ['motor', 'berdiri', 'dorong'];
+const DIMAS = ['motor', 'bonceng', 'berdiri', 'dorong'];
+const LINGKUNGAN = ['kota', 'sepi', 'kampung'];
+const WAKTU = ['senja', 'siang', 'malam', 'hujan'];
 const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari'];
 const AKSI = ['jalan', 'masuk', 'kaget', 'muncul', 'sedih', 'senang', 'diam'];
 
@@ -162,12 +164,67 @@ function normalizeScript(parsed, ep) {
     scene.tokoh = pick(scene.tokoh, TOKOH, 'tidak');
     scene.aksi = pick(scene.aksi, AKSI, DEFAULT_AKSI[i]);
     if (scene.bg === 'semak' && scene.tokoh === 'tidak') scene.tokoh = 'parkir';
+    scene.tokoh2 = pick(scene.tokoh2, TOKOH, 'tidak');
+
+    // ---- Mesin logika "kejadian nyata": teks adegan menentukan gambar ----
+    const txt = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''} ${scene.kejadian || ''}`.toLowerCase();
+    // Penumpang sedang diantar -> penumpang DUDUK di jok belakang
+    const riding = /bonceng|dibonceng|mengantar|antar penumpang|antar ke|menuju|perjalanan|di jalan bareng|penumpang naik|naik motor|jemput.*(lalu|terus) (jalan|berangkat)/.test(txt);
+    const offBike = /turun|sampai|tiba|menunggu|nunggu|berdiri|jalan kaki|parkir di/.test(txt);
+    if (riding && !offBike && scene.tokoh !== 'parkir') {
+      scene.dimas = 'bonceng';
+      if (scene.tokoh === 'tidak') scene.tokoh = /sari/.test(txt) ? 'sari' : /bu kos|ratmi/.test(txt) ? 'ratmi' : /pak harjo|bapak sari/.test(txt) ? 'harjo' : 'penumpang';
+    }
+    if (scene.dimas === 'bonceng' && (scene.tokoh === 'tidak' || scene.tokoh === 'parkir')) {
+      if (scene.tokoh === 'parkir') scene.tokoh2 = 'parkir';
+      scene.tokoh = 'penumpang';
+    }
+    // Tukang parkir disebut -> harus terlihat
+    if (/parkir|peluit|priit/.test(txt) && scene.tokoh !== 'parkir' && scene.tokoh2 !== 'parkir') {
+      if (scene.dimas === 'bonceng' || scene.tokoh !== 'tidak') scene.tokoh2 = 'parkir'; else scene.tokoh = 'parkir';
+    }
+    // Lingkungan dari kata-kata
+    const lk = String(scene.lingkungan || '').toLowerCase();
+    scene.lingkungan = LINGKUNGAN.includes(lk) ? lk
+      : /sepi|kosong|gelap|pinggir kota|pinggiran|terpencil|sawah|kebun|lahan|jalan kampung yang sepi/.test(txt) ? 'sepi'
+      : /gang|kampung|kos|rumah warga|perumahan/.test(txt) || scene.bg === 'kos' ? 'kampung' : 'kota';
+    if (/sepi|kosong|terpencil/.test(txt)) scene.lingkungan = 'sepi';
+    // Waktu & cuaca dari kata-kata
+    const wk = String(scene.waktu || '').toLowerCase();
+    scene.waktu = WAKTU.includes(wk) ? wk
+      : /hujan|gerimis|banjir|basah/.test(txt) ? 'hujan'
+      : /malam|tengah malam|subuh|gelap/.test(txt) ? 'malam'
+      : /siang|terik|panas/.test(txt) ? 'siang' : '';
+
+    // Telepon, video call, chat, notifikasi: tampil di layar HP, bukan orangnya berdiri di sebelah Dimas
+    const words = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''}`.toLowerCase();
+    const isCall = /video ?call|vidcall|nelpon|menelepon|telepon|panggilan/.test(words);
+    const isChat = /\bchat\b|\bwa\b|whatsapp|pesan masuk|notifikasi|\bsms\b/.test(words);
+    const hpIn = scene.hp && typeof scene.hp === 'object' ? scene.hp : null;
+    if (hpIn || isCall || isChat) {
+      const dari = (hpIn && (hpIn.dari || hpIn.judul)) || (/sari/.test(words) ? 'Sari' : /harjo|bapak/.test(words) ? 'Pak Harjo' : /ibu|mak\b/.test(words) ? 'Ibu' : 'Pesan Masuk');
+      scene.hp = { judul: dari, pesan: String((hpIn && hpIn.pesan) || '').split(/\s+/).slice(0, 6).join(' '), call: (hpIn && hpIn.call === true) || isCall };
+      if (scene.tokoh === 'sari' && dari === 'Sari') scene.tokoh = 'tidak';
+      if (scene.dimas === 'motor' && scene.aksi === 'jalan') scene.aksi = 'diam'; // jangan main HP sambil melaju
+    } else {
+      delete scene.hp;
+    }
     scene.badge = String(scene.badge || '').split(/\s+/).slice(0, 3).join(' ');
     scene.headline = String(scene.headline || '').split(/\s+/).slice(0, 4).join(' ');
     scene.moneyCard = i === 6 ? String(scene.moneyCard || '') : '';
     scene.dubbing = String(scene.dubbing || '');
     return scene;
   });
+
+  // Hindari dua adegan berturut-turut yang gambarnya sama persis (penyebab video terasa kaku)
+  const ALT_AKSI = { diam: 'senang', masuk: 'kaget', muncul: 'diam', kaget: 'sedih', sedih: 'diam', senang: 'diam', jalan: 'masuk' };
+  for (let i = 1; i < parsed.scenes.length; i++) {
+    const a = parsed.scenes[i - 1], b = parsed.scenes[i];
+    if (a.bg === b.bg && a.dimas === b.dimas && a.tokoh === b.tokoh && a.aksi === b.aksi) b.aksi = ALT_AKSI[b.aksi] || 'diam';
+    if (a.bg === b.bg && a.dimas === b.dimas && a.tokoh === b.tokoh && i !== 2) {
+      if (b.dimas !== 'bonceng') b.dimas = b.dimas === 'berdiri' ? 'motor' : 'berdiri';
+    }
+  }
 
   // Aturan tetap yang tidak boleh diubah Gemini
   parsed.scenes[0].badge = `Hari ke-${ep.day}`;
@@ -231,9 +288,16 @@ ${recap || 'Ini episode pertama.'}
 
 == PILIHAN VISUAL (WAJIB dari daftar ini saja) ==
 - bg (latar): ${LATAR.join(' | ')}. Latar harus berganti; jangan pakai latar yang sama di dua adegan berturut-turut kecuali adegan 2-3.
-- dimas: ${DIMAS.join(' | ')} (motor = naik motor, berdiri = turun dari motor, dorong = jalan sambil mendorong motor)
+- kejadian: 1 kalimat apa yang benar-benar terjadi dan terlihat di adegan itu (siapa di mana, sedang apa)
+- dimas: ${DIMAS.join(' | ')} (motor = naik motor sendirian, bonceng = sedang mengantar, penumpang DUDUK di belakang Dimas, berdiri = turun dari motor, dorong = jalan sambil mendorong motor)
+- lingkungan: ${LINGKUNGAN.join(' | ')} (kota = gedung-gedung, sepi = pinggiran kosong/bukit/pohon tanpa gedung, kampung = deretan rumah rendah/gang)
+- waktu: ${WAKTU.join(' | ')} atau "" untuk mengikuti suasana episode
+- tokoh2: tokoh kedua yang BERDIRI di dekat Dimas (misalnya tukang parkir saat Dimas sedang membonceng penumpang), pilih dari daftar tokoh
 - tokoh: ${TOKOH.join(' | ')} (parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, penumpang = penumpang umum)
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
+- VARIASI WAJIB: dua adegan berturut-turut tidak boleh punya kombinasi bg + dimas + tokoh yang sama. Selang-seling: naik motor, berdiri, dorong; ganti tokoh atau latar; pakai aksi yang berbeda-beda (masuk, kaget, muncul, sedih, senang).
+- TELEPON/VIDEO CALL/CHAT: tokoh yang menelepon TIDAK berdiri di sebelah Dimas. Isi field "hp": {"dari": "Sari", "pesan": "maks 6 kata isi pesan/ucapan", "call": true untuk video call/telepon, false untuk chat}, dan tokoh = "tidak". Dimas tidak boleh sedang melaju saat memegang HP.
+- LOGIKA NYATA: penumpang yang sedang diantar = dimas "bonceng" + tokoh penumpang (bukan berdiri/jalan). Tempat sepi = lingkungan "sepi" (tanpa gedung). Tukang parkir yang muncul saat Dimas membonceng = tokoh2 "parkir". Hujan/malam = isi waktu.
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
 
 == STRUKTUR 9 ADEGAN ==
@@ -257,7 +321,7 @@ ${recap || 'Ini episode pertama.'}
   "judul": "MAKS 3 KATA KAPITAL",
   "caption": "1-2 kalimat + pertanyaan ke penonton + #DimasNarik Day ${ep.day}",
   "scenes": [
-    { "bg": "...", "dimas": "...", "tokoh": "...", "aksi": "...", "badge": "...", "headline": "...", "moneyCard": "", "note": "...", "dubbing": "..." }
+    { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "", "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "badge": "...", "headline": "...", "moneyCard": "", "hp": null, "note": "...", "dubbing": "..." }
   ]
 }
 Harus tepat 9 objek di dalam "scenes".`;
@@ -498,8 +562,9 @@ function toTemplateData(ep, script) {
     targetTabungan: ep.target,
     teaser: ep.teaser,
     scenes: script.scenes.map((s) => ({
-      bg: s.bg, dimas: s.dimas, tokoh: s.tokoh, aksi: s.aksi,
-      badge: s.badge, headline: s.headline, moneyCard: s.moneyCard
+      bg: s.bg, dimas: s.dimas, tokoh: s.tokoh, tokoh2: s.tokoh2, aksi: s.aksi,
+      lingkungan: s.lingkungan, waktu: s.waktu || undefined,
+      badge: s.badge, headline: s.headline, moneyCard: s.moneyCard, hp: s.hp || null
     }))
   };
 }
