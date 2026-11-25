@@ -3,21 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dimas Narik — Dynamic Episode Template</title>
+<title>Dimas Narik — Production 1080x1920 Template</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --sky-top: #44224a;
-    --sky-mid: #8b4651;
-    --sky-bot: #e6894b;
-    --road: #221c35;
-    --cream: #f8f1e5;
-    --accent-red: #e85a47;
-    --accent-orange: #ffae33;
-    --accent-green: #56b358;
-    --narration-bg: rgba(36, 24, 54, 0.88);
+    --bg-purple: #2B1E4A;
+    --primary-orange: #F2A93B;
+    --text-cream: #FFF4E0;
+    --accent-red: #E8503A;
+    --ojol-green: #4FB27A;
+    --road: #1F1636;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +30,6 @@
     overflow: hidden;
   }
 
-  /* Clean mode for headless 1080x1920 Playwright rendering */
   body.clean-mode {
     display: block;
     min-height: 0;
@@ -55,7 +51,7 @@
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bot) 78%, var(--road) 78%);
+    background: var(--bg-purple);
   }
 
   .stage {
@@ -66,217 +62,296 @@
     left: 0;
     transform-origin: top left;
     overflow: hidden;
-    background: linear-gradient(180deg, #432249 0%, #8e4752 46%, #e78a4a 74%, #221c35 74%);
+    background: linear-gradient(180deg, #2B1E4A 0%, #5B315E 48%, #B85C4F 76%, #1F1636 76%);
   }
 
-  /* Background Skyline (JS-driven parallax for deterministic 30fps render) */
-  .skyline-back {
+  /* Camera Zoom Container (2% - 8% slow zoom per scene) */
+  .camera-rig {
     position: absolute;
-    bottom: 510px;
-    left: 0;
-    width: 2160px;
-    height: 520px;
-    display: flex;
-    align-items: flex-end;
-    gap: 18px;
-    opacity: 0.42;
+    inset: 0;
+    transform-origin: 45% 65%;
     will-change: transform;
   }
-  .bldg-sil {
-    background: #4e2b45;
-    border-radius: 10px 10px 0 0;
+
+  /* Sky & Weather Variations */
+  .sky-backdrop {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #2B1E4A 0%, #633461 48%, #C9654B 76%, #1F1636 76%);
+  }
+  .sky-backdrop.rain {
+    background: linear-gradient(180deg, #1E1A2E 0%, #37314F 52%, #524B6E 76%, #191426 76%);
+  }
+  .sky-backdrop.night {
+    background: linear-gradient(180deg, #140E24 0%, #24193D 52%, #392759 76%, #120D1F 76%);
+  }
+  .sky-backdrop.day {
+    background: linear-gradient(180deg, #432F70 0%, #8E5278 48%, #F2A93B 76%, #241A3D 76%);
+  }
+
+  /* Rain Layer */
+  .rain-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+    z-index: 22;
+  }
+  .rain-layer.show { display: block; }
+
+  /* 3D Blocky Toy Skyline */
+  .skyline-back {
+    position: absolute;
+    bottom: 460px;
+    left: 0;
+    width: 2160px;
+    height: 540px;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    opacity: 0.45;
+    will-change: transform;
+  }
+  .bldg-3d-back {
+    background: #3D285C;
+    border-top: 12px solid #523878;
+    border-right: 18px solid #26183B;
+    border-radius: 14px 14px 0 0;
     flex-shrink: 0;
   }
 
   .skyline-front {
     position: absolute;
-    bottom: 500px;
+    bottom: 455px;
     left: 0;
     width: 2160px;
-    height: 460px;
+    height: 480px;
     display: flex;
     align-items: flex-end;
-    gap: 55px;
+    gap: 60px;
     padding-left: 30px;
     will-change: transform;
   }
-  .bldg-lit {
-    background: #4c3b5c;
-    border-radius: 14px 14px 0 0;
-    padding: 26px 22px;
+  .bldg-3d {
+    background: #4B356B;
+    border-top: 14px solid #664B8C;
+    border-right: 22px solid #2E1F45;
+    border-radius: 18px 18px 0 0;
+    padding: 28px 24px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
-    box-shadow: 12px 0 0 rgba(30, 20, 42, 0.35);
+    box-shadow: 16px 0 0 rgba(18, 12, 30, 0.4);
     flex-shrink: 0;
   }
   .win {
     width: 34px;
     height: 44px;
-    background: #ffd166;
-    border-radius: 5px;
-    box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
+    background: var(--primary-orange);
+    border-radius: 6px;
+    box-shadow: 0 4px 0 #B8741E, 0 0 14px rgba(242, 169, 59, 0.45);
   }
-  .win.off { background: #332742; box-shadow: none; }
+  .win.off { background: #2D1F42; box-shadow: none; }
 
-  /* Road & Sidewalk */
+  /* Sidewalk & Road */
   .sidewalk {
     position: absolute;
-    bottom: 470px;
+    bottom: 420px;
     left: 0;
     width: 100%;
-    height: 42px;
-    background: #736583;
-    border-top: 6px solid #8a7b9c;
+    height: 44px;
+    background: #6D5E87;
+    border-top: 10px solid #8B7AA8;
   }
   .road {
     position: absolute;
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 470px;
+    height: 420px;
     background: var(--road);
   }
   .road-dashes {
     position: absolute;
-    bottom: 220px;
+    bottom: 240px;
     left: 0;
     width: 2160px;
-    height: 16px;
+    height: 18px;
     display: flex;
-    gap: 72px;
+    gap: 76px;
     will-change: transform;
   }
   .dash {
-    width: 96px;
-    height: 16px;
-    background: #8f88a3;
-    border-radius: 8px;
+    width: 100px;
+    height: 18px;
+    background: #9A8FB3;
+    border-radius: 9px;
     flex-shrink: 0;
   }
 
   /* Streetlamp */
   .streetlamp {
     position: absolute;
-    bottom: 475px;
-    left: 160px;
-    z-index: 3;
+    bottom: 425px;
+    left: 110px;
+    z-index: 4;
   }
   .lamp-glow {
     position: absolute;
-    top: 20px;
-    left: 100px;
-    width: 180px;
-    height: 180px;
-    background: radial-gradient(circle, rgba(255,214,102,0.5) 0%, rgba(255,214,102,0) 70%);
+    top: 22px;
+    left: 105px;
+    width: 210px;
+    height: 210px;
+    background: radial-gradient(circle, rgba(242, 169, 59, 0.55) 0%, rgba(242, 169, 59, 0) 70%);
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
 
-  /* Persistent Top Savings Meter */
+  /* Safe Zone Top: 280px top reserved ONLY for Savings Meter */
   .savings-bar {
     position: absolute;
-    top: 190px;
-    left: 72px;
-    width: 936px;
-    background: var(--cream);
+    top: 84px;
+    left: 56px;
+    width: 828px; /* Leaves 140px+ right safe margin clear */
+    background: var(--text-cream);
+    border-top: 8px solid #FFFFFF;
+    border-right: 12px solid #DFD1BA;
+    border-bottom: 12px solid #D1C1A7;
     border-radius: 26px;
-    padding: 26px 34px 28px;
-    box-shadow: 0 14px 30px rgba(20, 10, 30, 0.35), 0 6px 0 #d5c7b4;
+    padding: 20px 28px 22px;
+    box-shadow: 0 16px 32px rgba(15, 10, 28, 0.45);
     z-index: 50;
   }
   .savings-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
   .savings-label {
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 900;
-    color: #2b2135;
+    color: #2B1E4A;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .savings-amount {
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 900;
-    color: #2b2135;
+    color: #2B1E4A;
     font-variant-numeric: tabular-nums;
   }
   .progress-track {
     width: 100%;
     height: 22px;
-    background: #e1d7c8;
-    border-radius: 14px;
+    background: #E2D5C1;
+    border-radius: 12px;
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
     width: 4%;
-    background: linear-gradient(90deg, #ff9f1c, #e85a47);
-    border-radius: 14px;
+    background: linear-gradient(90deg, var(--primary-orange), var(--accent-red));
+    border-radius: 12px;
   }
   .progress-fill.up {
-    background: linear-gradient(90deg, #56b358, #7be06c);
+    background: linear-gradient(90deg, var(--ojol-green), #7CE09B);
   }
   .progress-fill.down {
-    background: linear-gradient(90deg, #e85a47, #c93b2b);
+    background: linear-gradient(90deg, var(--accent-red), #B83221);
   }
 
-  /* Main Scene Text Overlay */
+  /* Scene Text Overlay (Strictly outside bottom 420px & right 140px safe zones) */
   .scene-ui {
     position: absolute;
-    top: 410px;
-    left: 72px;
-    right: 72px;
-    z-index: 25;
+    top: 305px;
+    left: 56px;
+    width: 828px; /* 1080 - 56 - 196 > 140px right safe zone */
+    z-index: 30;
   }
   .pill {
     display: inline-block;
     background: var(--accent-red);
-    color: #fff;
-    font-size: 36px;
-    font-weight: 900;
-    padding: 12px 32px;
+    border-top: 5px solid #FF7A66;
+    border-bottom: 7px solid #A82E1E;
+    color: var(--text-cream);
+    font-size: 42px;
+    font-weight: 800;
+    padding: 10px 28px;
     border-radius: 18px;
-    box-shadow: 0 8px 0 rgba(130, 30, 20, 0.35);
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
   }
-  .pill.green { background: #49a84d; box-shadow: 0 8px 0 rgba(30, 90, 35, 0.35); }
-  .pill.orange { background: #f28522; box-shadow: 0 8px 0 rgba(140, 65, 10, 0.35); }
+  .pill.green {
+    background: var(--ojol-green);
+    border-top-color: #7CE0A4;
+    border-bottom-color: #2E7D50;
+  }
 
+  /* Luckiest Guy with stacked 3D red drop shadows */
   .big-title {
-    font-family: 'Fredoka', sans-serif;
-    font-size: 104px;
-    line-height: 1.04;
-    font-weight: 700;
-    color: #fff7eb;
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 118px;
+    line-height: 1.02;
+    color: var(--text-cream);
     text-transform: uppercase;
-    text-shadow: 0 10px 0 #7a3b2e, 0 18px 28px rgba(0,0,0,0.35);
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    text-shadow:
+      0 5px 0 #C93B28,
+      0 10px 0 #A82E1E,
+      0 15px 0 #7D1E12,
+      0 24px 30px rgba(0,0,0,0.45);
     word-wrap: break-word;
   }
   .big-title.gold {
-    color: #ffbe3b;
-    text-shadow: 0 10px 0 #8a4312, 0 18px 28px rgba(0,0,0,0.35);
+    color: var(--primary-orange);
   }
 
   .narration-box {
-    background: var(--narration-bg);
-    color: #fff;
-    font-size: 38px;
-    line-height: 1.35;
+    display: inline-block;
+    background: rgba(28, 19, 50, 0.88);
+    border-top: 4px solid rgba(255, 244, 224, 0.18);
+    color: var(--text-cream);
+    font-size: 48px;
+    line-height: 1.28;
     font-weight: 800;
-    padding: 26px 34px;
-    border-radius: 24px;
-    margin-top: 28px;
-    box-shadow: 0 12px 26px rgba(0,0,0,0.28);
-    max-width: 936px;
+    padding: 20px 28px;
+    border-radius: 22px;
+    margin-top: 22px;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.35);
+    max-width: 828px;
   }
 
-  /* Dynamic Props Layer */
+  /* Money Card in Scene 7 (110px green '+' or red '-') */
+  .money-card {
+    position: absolute;
+    top: 520px;
+    left: 56px;
+    z-index: 35;
+    display: none;
+    background: var(--ojol-green);
+    border-top: 8px solid #82E6AA;
+    border-right: 12px solid #358759;
+    border-bottom: 12px solid #2A6E48;
+    color: var(--text-cream);
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 110px;
+    padding: 20px 42px;
+    border-radius: 28px;
+    letter-spacing: 2px;
+    text-shadow: 0 6px 0 rgba(0,0,0,0.3);
+    box-shadow: 0 20px 38px rgba(0,0,0,0.45);
+  }
+  .money-card.show { display: inline-block; }
+  .money-card.minus {
+    background: var(--accent-red);
+    border-top-color: #FF8270;
+    border-right-color: #BA3422;
+    border-bottom-color: #962516;
+  }
+
+  /* Dynamic Location Props */
   .props-layer {
     position: absolute;
     inset: 0;
@@ -290,70 +365,101 @@
   .prop-item.show { display: block; }
 
   .minimarket {
-    bottom: 490px;
-    left: 90px;
-    width: 620px;
-    height: 360px;
-    background: #f5efe4;
-    border-radius: 20px 20px 0 0;
-    box-shadow: 16px 0 0 rgba(25,18,38,0.3);
+    bottom: 455px;
+    left: 60px;
+    width: 640px;
+    height: 390px;
+    background: var(--text-cream);
+    border-top: 14px solid #FFFFFF;
+    border-right: 22px solid #D8CBB6;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 18px 0 0 rgba(18,12,30,0.35);
     overflow: hidden;
   }
-  .mm-stripe-red { height: 28px; background: #e63946; }
-  .mm-stripe-blue { height: 22px; background: #2a6f97; }
-  .mm-stripe-yellow { height: 18px; background: #ffb703; }
+  .mm-stripe-red { height: 30px; background: var(--accent-red); }
+  .mm-stripe-orange { height: 22px; background: var(--primary-orange); }
+  .mm-stripe-green { height: 18px; background: var(--ojol-green); }
   .mm-glass {
     margin: 28px 34px;
-    height: 220px;
-    background: linear-gradient(135deg, #ffe8a3 0%, #ffd166 100%);
-    border-radius: 14px;
-    border: 8px solid #d5cbb8;
+    height: 240px;
+    background: linear-gradient(135deg, #FFE4A3 0%, #F2A93B 100%);
+    border-radius: 16px;
+    border: 8px solid #D5C6AE;
     position: relative;
   }
-  .mm-door {
-    position: absolute;
-    right: 34px;
-    bottom: 0;
-    width: 140px;
-    height: 210px;
-    background: rgba(255,255,255,0.45);
-    border-left: 6px solid #c2b6a2;
+
+  .location-sign {
+    bottom: 455px;
+    left: 70px;
+    width: 560px;
+    height: 370px;
+    background: #4B356B;
+    border-top: 14px solid #6D5196;
+    border-right: 22px solid #2E1F45;
+    border-radius: 22px 22px 0 0;
+    padding: 28px;
+  }
+  .sign-banner {
+    background: var(--primary-orange);
+    color: #2B1E4A;
+    font-family: 'Luckiest Guy', cursive;
+    font-size: 46px;
+    text-align: center;
+    padding: 14px;
+    border-radius: 14px;
+    box-shadow: 0 8px 0 #B8741E;
   }
 
+  /* 3D Thick Phone Card */
   .phone-card {
-    right: 90px;
-    bottom: 530px;
-    width: 260px;
-    height: 410px;
-    background: #fdf6e9;
-    border: 14px solid #3c344d;
-    border-radius: 36px;
-    box-shadow: 14px 18px 0 rgba(25, 16, 36, 0.45);
+    left: 560px;
+    bottom: 430px;
+    width: 340px;
+    height: 560px;
+    background: var(--text-cream);
+    border: 16px solid #2B1E4A;
+    border-right-width: 26px;
+    border-bottom-width: 26px;
+    border-radius: 44px;
+    box-shadow: 0 24px 44px rgba(15, 10, 28, 0.55);
     flex-direction: column;
     align-items: center;
-    padding-top: 26px;
-    transform: rotate(6deg);
+    padding: 26px 20px;
+    z-index: 24;
   }
   .phone-card.show { display: flex; }
   .phone-header {
-    width: 82%;
-    background: #56b358;
-    color: #fff;
+    width: 100%;
+    background: var(--ojol-green);
+    color: var(--text-cream);
     font-weight: 900;
-    font-size: 24px;
+    font-size: 32px;
     text-align: center;
-    padding: 8px;
-    border-radius: 12px;
-    margin-bottom: 24px;
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 0 #2E7D50;
+  }
+  .phone-bubble {
+    width: 100%;
+    background: #FFFFFF;
+    border-bottom: 6px solid #E0D3BE;
+    border-radius: 18px;
+    padding: 16px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #2B1E4A;
+    text-align: center;
+    margin-top: 14px;
   }
 
-  /* Characters Layer */
+  /* Characters Layer: Main characters >= half screen height (960px+) in middle-lower third */
   .char-layer {
     position: absolute;
-    bottom: 290px;
+    bottom: 240px; /* Keep characters in middle-lower third, well above bottom edge */
     left: 0;
     width: 100%;
-    height: 620px;
+    height: 1050px;
     z-index: 18;
     pointer-events: none;
   }
@@ -366,45 +472,10 @@
 
   .wave-ring {
     position: absolute;
-    border: 8px solid #ffbe3b;
+    border: 10px solid var(--primary-orange);
     border-radius: 50%;
-    width: 110px;
-    height: 110px;
-  }
-
-  .coin {
-    position: absolute;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: #ffbe3b;
-    border: 6px solid #e08e1b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    color: #8a4312;
-    font-size: 26px;
-  }
-
-  /* Voiceover Subtitle Bar */
-  .subtitle-bar {
-    position: absolute;
-    bottom: 68px;
-    left: 56px;
-    right: 56px;
-    text-align: center;
-    z-index: 60;
-  }
-  .subtitle-text {
-    display: inline-block;
-    background: rgba(20, 14, 30, 0.9);
-    color: #fff;
-    font-size: 34px;
-    font-weight: 800;
-    padding: 16px 30px;
-    border-radius: 18px;
-    line-height: 1.32;
+    width: 130px;
+    height: 130px;
   }
 
   /* Preview Controls */
@@ -420,7 +491,7 @@
     font-size: 13px;
   }
   .controls button {
-    background: #e85a47;
+    background: #E8503A;
     color: #fff;
     border: none;
     padding: 6px 12px;
@@ -430,7 +501,7 @@
     font-family: inherit;
   }
   .controls button.sec { background: #4c3b5c; }
-  .controls input[type="range"] { width: 160px; accent-color: #ffae33; }
+  .controls input[type="range"] { width: 160px; accent-color: #F2A93B; }
 </style>
 </head>
 <body>
@@ -438,76 +509,138 @@
 <div class="viewport" id="viewport">
   <div class="stage" id="stage">
 
-    <!-- Background Cityscape -->
-    <div class="skyline-back" id="skylineBack">
-      <div class="bldg-sil" style="width:160px;height:360px"></div>
-      <div class="bldg-sil" style="width:220px;height:470px"></div>
-      <div class="bldg-sil" style="width:140px;height:290px"></div>
-      <div class="bldg-sil" style="width:240px;height:420px"></div>
-      <div class="bldg-sil" style="width:180px;height:330px"></div>
-      <div class="bldg-sil" style="width:160px;height:360px"></div>
-      <div class="bldg-sil" style="width:220px;height:470px"></div>
-      <div class="bldg-sil" style="width:140px;height:290px"></div>
-      <div class="bldg-sil" style="width:240px;height:420px"></div>
-      <div class="bldg-sil" style="width:180px;height:330px"></div>
+    <div class="camera-rig" id="cameraRig">
+      <!-- Sky Backdrop -->
+      <div class="sky-backdrop" id="skyBackdrop"></div>
+
+      <!-- Background Cityscape (3D Toy Blocks) -->
+      <div class="skyline-back" id="skylineBack">
+        <div class="bldg-3d-back" style="width:180px;height:380px"></div>
+        <div class="bldg-3d-back" style="width:240px;height:490px"></div>
+        <div class="bldg-3d-back" style="width:160px;height:310px"></div>
+        <div class="bldg-3d-back" style="width:250px;height:440px"></div>
+        <div class="bldg-3d-back" style="width:190px;height:350px"></div>
+        <div class="bldg-3d-back" style="width:180px;height:380px"></div>
+        <div class="bldg-3d-back" style="width:240px;height:490px"></div>
+        <div class="bldg-3d-back" style="width:160px;height:310px"></div>
+        <div class="bldg-3d-back" style="width:250px;height:440px"></div>
+        <div class="bldg-3d-back" style="width:190px;height:350px"></div>
+      </div>
+
+      <div class="skyline-front" id="skylineFront">
+        <div class="bldg-3d" style="width:260px;height:360px">
+          <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+          <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+          <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+        </div>
+        <div class="bldg-3d" style="width:300px;height:440px">
+          <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+          <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        </div>
+        <div class="bldg-3d" style="width:250px;height:320px">
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+          <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+        </div>
+        <div class="bldg-3d" style="width:260px;height:360px">
+          <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+          <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+          <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+        </div>
+        <div class="bldg-3d" style="width:300px;height:440px">
+          <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+          <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+          <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        </div>
+      </div>
+
+      <!-- Streetlamp -->
+      <div class="streetlamp">
+        <div class="lamp-glow"></div>
+        <svg width="160" height="400" viewBox="0 0 160 400">
+          <path d="M30 400 L30 60 Q30 20 75 20 L115 20" fill="none" stroke="#22173B" stroke-width="20" stroke-linecap="round"/>
+          <rect x="95" y="14" width="46" height="20" rx="10" fill="#F2A93B"/>
+          <ellipse cx="30" cy="400" rx="60" ry="14" fill="rgba(15,10,28,0.5)"/>
+        </svg>
+      </div>
+
+      <!-- Road -->
+      <div class="sidewalk"></div>
+      <div class="road">
+        <div class="road-dashes" id="roadDashes">
+          <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+          <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+          <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+          <div class="dash"></div><div class="dash"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Location Props -->
+      <div class="props-layer">
+        <div class="prop-item minimarket" id="propMinimarket">
+          <div class="mm-stripe-red"></div>
+          <div class="mm-stripe-orange"></div>
+          <div class="mm-stripe-green"></div>
+          <div class="mm-glass"></div>
+        </div>
+
+        <div class="prop-item location-sign" id="propLocation">
+          <div class="sign-banner" id="locationTitle">PANGKALAN</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;">
+            <div class="win"></div><div class="win"></div><div class="win off"></div>
+            <div class="win off"></div><div class="win"></div><div class="win"></div>
+          </div>
+        </div>
+
+        <div class="prop-item" id="propBush" style="bottom:440px; left:600px; transform-origin:bottom center;">
+          <svg width="320" height="220" viewBox="0 0 320 220">
+            <circle cx="90" cy="135" r="72" fill="#2E7D50"/>
+            <circle cx="165" cy="105" r="88" fill="#4FB27A"/>
+            <circle cx="240" cy="140" r="68" fill="#2E7D50"/>
+            <rect x="40" y="150" width="240" height="65" rx="24" fill="#24633F"/>
+          </svg>
+        </div>
+
+        <div class="prop-item phone-card" id="propPhone">
+          <div class="phone-header" id="phoneHeader">Sari</div>
+          <svg width="180" height="210" viewBox="0 0 180 210">
+            <!-- Faceless 3D Toy Sari (kerudung merah bata, baju krem, kotak kue) -->
+            <path d="M40 85 A50 55 0 0 1 140 85 L146 155 L34 155 Z" fill="#E8503A"/>
+            <circle cx="90" cy="86" r="36" fill="#E09A63"/>
+            <rect x="44" y="142" width="92" height="62" rx="22" fill="#FFF4E0"/>
+            <rect x="58" y="162" width="64" height="36" rx="8" fill="#F2A93B"/>
+          </svg>
+          <div class="phone-bubble" id="phoneBubble">Semangat Mas!</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Actors Layer (Large 3D Toy Figures >= 50% screen height, no eyes/mouth) -->
+      <div class="char-layer">
+        <div class="actor" id="actorDimasScooter" style="left:140px; bottom:20px;"></div>
+        <div class="actor" id="actorScooterOnly" style="left:260px; bottom:70px;"></div>
+        <div class="actor" id="actorDimasStand" style="left:110px; bottom:80px;"></div>
+        <div class="actor" id="actorNpc" style="left:550px; bottom:80px;"></div>
+        <div class="actor" id="actorJarwo" style="left:520px; bottom:60px;"></div>
+
+        <div class="actor" id="fxWaves" style="left:510px; bottom:680px;">
+          <div class="wave-ring" id="wave1"></div>
+          <div class="wave-ring" id="wave2"></div>
+          <div class="wave-ring" id="wave3"></div>
+        </div>
+      </div>
+
+      <!-- Rain overlay -->
+      <svg class="rain-layer" id="rainLayer" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
     </div>
 
-    <div class="skyline-front" id="skylineFront">
-      <div class="bldg-lit" style="width:250px;height:350px">
-        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
-        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
-        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
-      </div>
-      <div class="bldg-lit" style="width:290px;height:420px">
-        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
-        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-      </div>
-      <div class="bldg-lit" style="width:240px;height:310px">
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
-        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
-      </div>
-      <div class="bldg-lit" style="width:250px;height:350px">
-        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
-        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
-        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
-      </div>
-      <div class="bldg-lit" style="width:290px;height:420px">
-        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
-        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
-        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
-      </div>
-    </div>
-
-    <!-- Streetlamp -->
-    <div class="streetlamp">
-      <div class="lamp-glow"></div>
-      <svg width="160" height="400" viewBox="0 0 160 400">
-        <path d="M30 400 L30 60 Q30 20 75 20 L115 20" fill="none" stroke="#2d233d" stroke-width="18" stroke-linecap="round"/>
-        <rect x="95" y="16" width="44" height="18" rx="9" fill="#ffd166"/>
-        <ellipse cx="30" cy="400" rx="58" ry="14" fill="rgba(18,12,28,0.45)"/>
-      </svg>
-    </div>
-
-    <!-- Road -->
-    <div class="sidewalk"></div>
-    <div class="road">
-      <div class="road-dashes" id="roadDashes">
-        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
-        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
-        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
-        <div class="dash"></div><div class="dash"></div>
-      </div>
-    </div>
-
-    <!-- Persistent Savings Meter -->
+    <!-- Persistent Savings Meter (Top Safe Area) -->
     <div class="savings-bar">
       <div class="savings-top">
         <div class="savings-label">💰 Tabungan</div>
@@ -518,69 +651,15 @@
       </div>
     </div>
 
-    <!-- Dynamic Text UI -->
+    <!-- Scene Text UI (Max 1 Big Title + 1 Small Box Text) -->
     <div class="scene-ui" id="sceneUi">
-      <div class="pill" id="uiBadge">Episode 6</div>
-      <div class="big-title" id="uiHeadline">TUKANG PARKIR NINJA</div>
-      <div class="narration-box" id="uiBoxText">Hari kelima. Siap ngejar mahar buat Sari!</div>
+      <div class="pill" id="uiBadge">Hari ke-5</div>
+      <div class="big-title" id="uiHeadline">PARKIR GAIB</div>
+      <div class="narration-box" id="uiBoxText">Lagi semangat ngejar mahar. Saldo awal empat puluh ribu.</div>
     </div>
 
-    <!-- Dynamic Background Props -->
-    <div class="props-layer">
-      <div class="prop-item minimarket" id="propMinimarket">
-        <div class="mm-stripe-red"></div>
-        <div class="mm-stripe-blue"></div>
-        <div class="mm-stripe-yellow"></div>
-        <div class="mm-glass"><div class="mm-door"></div></div>
-      </div>
-
-      <div class="prop-item" id="propBush" style="bottom:470px; right:90px; transform-origin:bottom center;">
-        <svg width="290" height="190" viewBox="0 0 290 190">
-          <circle cx="80" cy="120" r="65" fill="#2e7d32"/>
-          <circle cx="150" cy="95" r="78" fill="#388e3c"/>
-          <circle cx="220" cy="125" r="60" fill="#2e7d32"/>
-          <rect x="35" y="135" width="220" height="55" rx="20" fill="#256528"/>
-        </svg>
-      </div>
-
-      <div class="prop-item phone-card" id="propPhone">
-        <div class="phone-header">❤️ Sari</div>
-        <svg width="160" height="190" viewBox="0 0 160 190">
-          <circle cx="80" cy="70" r="46" fill="#44224a"/>
-          <circle cx="80" cy="76" r="36" fill="#f0b07a"/>
-          <path d="M40 165 Q80 115 120 165 Z" fill="#e85a47"/>
-        </svg>
-        <div style="font-size:24px;font-weight:900;color:#44224a;margin-top:8px;">Semangat Mas!</div>
-      </div>
-    </div>
-
-    <!-- Dynamic Actors Layer -->
-    <div class="char-layer">
-      <div class="actor" id="actorDimasScooter" style="left:280px; bottom:50px;"></div>
-      <div class="actor" id="actorScooterOnly" style="left:450px; bottom:105px;"></div>
-      <div class="actor" id="actorDimasStand" style="left:220px; bottom:135px;"></div>
-      <div class="actor" id="actorNpc" style="left:710px; bottom:135px;"></div>
-      <div class="actor" id="actorJarwo" style="left:650px; bottom:115px;"></div>
-
-      <!-- Soundwave effect -->
-      <div class="actor" id="fxWaves" style="left:650px; bottom:410px;">
-        <div class="wave-ring" id="wave1"></div>
-        <div class="wave-ring" id="wave2"></div>
-        <div class="wave-ring" id="wave3"></div>
-      </div>
-
-      <!-- Flying coins effect -->
-      <div class="actor" id="fxCoins" style="left:480px; bottom:330px;">
-        <div class="coin" id="coin1">Rp</div>
-        <div class="coin" id="coin2">Rp</div>
-        <div class="coin" id="coin3">Rp</div>
-      </div>
-    </div>
-
-    <!-- Voiceover Subtitles -->
-    <div class="subtitle-bar">
-      <div class="subtitle-text" id="subtitleText"></div>
-    </div>
+    <!-- Scene 7 Money Card (+ Rp... or - Rp...) -->
+    <div class="money-card" id="moneyCard">- Rp 10.000</div>
 
   </div>
 </div>
@@ -591,133 +670,167 @@
   <button class="sec" id="btnRestart">Restart</button>
   <input type="range" id="scrubber" min="0" max="60" step="0.1" value="0" />
   <span id="timeDisplay">00:00 / 01:00</span>
-  <button class="sec" id="btnSub">Sub: ON</button>
 </div>
 
 <script>
   // --- Fixed 9-Scene Timing Blueprint (Total: 60s) ---
   const SCENE_SLOTS = [
-    { start: 0,    end: 5,    mode: 'intro',     pill: '',       gold: false, riding: true  },
-    { start: 5,    end: 12,   mode: 'parked',    pill: 'green',  gold: false, riding: false },
-    { start: 12,   end: 18,   mode: 'npc_pop',   pill: '',       gold: true,  riding: false },
-    { start: 18,   end: 25,   mode: 'escalate',  pill: 'orange', gold: true,  riding: false },
-    { start: 25,   end: 31,   mode: 'effort',    pill: 'green',  gold: false, riding: false },
-    { start: 31,   end: 39,   mode: 'climax',    pill: '',       gold: true,  riding: false },
-    { start: 39,   end: 45.5, mode: 'aftermath', pill: '',       gold: true,  riding: false },
-    { start: 45.5, end: 52.5, mode: 'savings',   pill: 'green',  gold: false, riding: true  },
-    { start: 52.5, end: 60,   mode: 'outro',     pill: '',       gold: false, riding: true  }
+    { start: 0,    end: 5,    mode: 'intro',     pill: '',      gold: false, riding: true  },
+    { start: 5,    end: 12,   mode: 'parked',    pill: 'green', gold: false, riding: false },
+    { start: 12,   end: 18,   mode: 'npc_pop',   pill: '',      gold: true,  riding: false },
+    { start: 18,   end: 25,   mode: 'escalate',  pill: '',      gold: true,  riding: true  },
+    { start: 25,   end: 31,   mode: 'effort',    pill: 'green', gold: false, riding: false },
+    { start: 31,   end: 39,   mode: 'climax',    pill: '',      gold: true,  riding: false },
+    { start: 39,   end: 45.5, mode: 'aftermath', pill: '',      gold: true,  riding: false },
+    { start: 45.5, end: 52.5, mode: 'savings',   pill: 'green', gold: false, riding: true  },
+    { start: 52.5, end: 60,   mode: 'outro',     pill: '',      gold: false, riding: true  }
   ];
 
-  // --- Default Fallback Data (Episode 6) ---
   let EPISODE_DATA = {
     number: 6,
     day: 5,
-    arc: 'Arc 1: Mahar Sari',
+    arc: 'Musim 1: Modal Nekat',
     tabunganAwal: 40000,
     tabunganAkhir: 112000,
     targetTabungan: 5000000,
-    judul: 'TUKANG PARKIR NINJA',
+    judul: 'PARKIR GAIB',
     teaser: 'Tips sukses dari Bang Jarwo',
     scenes: [
-      { badge: 'Episode 6',       headline: 'TUKANG PARKIR NINJA', boxText: 'Hari kelima. Siap ngejar mahar buat Sari!', dubbing: 'Hari kelima narik, gue siap ngejar mahar buat Sari.' },
-      { badge: 'Parkir Sepi',     headline: 'AMAN BANGET',         boxText: 'Mampir minimarket bentar, halaman parkir kosong melompong.', dubbing: 'Pagi ini orderan lumayan gacor, mampir beli minum dulu bentar.' },
-      { badge: 'PRIIIT!!',        headline: 'MUNCUL DARI MANA?!',  boxText: 'Pas keluar bawa minum, tiba-tiba ada rompi oranye di belakang!', dubbing: 'Pas datang sepi, pas mau keluar tiba-tiba ada bunyi peluit.' },
-      { badge: 'Makin Parah',     headline: 'ADA DI MANA-MANA!',   boxText: 'Ke ATM ada, gorengan ada, minggir bentar pun tetap ada.', dubbing: 'Ke ATM ada, beli gorengan ada, numpang minggir pun tetap ada.' },
-      { badge: 'Mode Ninja',      headline: 'DORONG PELAN-PELAN',  boxText: 'Matiin mesin, jalan mengendap biar nggak ketahuan.', dubbing: 'Gue coba trik ninja, matiin mesin lalu dorong motor pelan-pelan.' },
-      { badge: 'PRIIIT!!',        headline: 'KENA JUGA!',          boxText: 'Lompat dari semak-semak kayak ninja beneran!', dubbing: 'Eh, tukang parkirnya malah muncul dari semak-semak sambil tiup peluit.' },
-      { badge: 'Boncos Seharian', headline: 'DUIT RECEH LUDES!',   boxText: 'Dompet kosong melompong, sisa debu doang.', dubbing: 'Uang receh gue ludes buat bayar parkir seharian, boncos banget deh.' },
-      { badge: 'Tabungan Naik',   headline: 'RP 112.000',          boxText: 'Rezeki nggak ke mana... tapi ke mana ya?', dubbing: 'Untung masih nambah. Rezeki nggak ke mana... tapi ke mana ya?' },
-      { badge: 'Bersambung',      headline: 'DIMAS NARIK',         boxText: 'Besok: tips sukses dari Bang Jarwo! Follow ya!', dubbing: 'Besok Bang Jarwo mau kasih tips sukses nih. Follow ya!' }
+      { bg: 'jalan',      badge: 'Hari ke-5',       headline: 'PARKIR GAIB',        boxText: 'Lagi semangat ngejar mahar. Saldo empat puluh ribu.', moneyCard: '' },
+      { bg: 'minimarket', badge: 'Order Masuk',     headline: 'DAPAT DUA PULUH',    boxText: 'Mampir minimarket bentar, halaman parkir kosong melompong.', moneyCard: '' },
+      { bg: 'minimarket', badge: 'Masalah Muncul',  headline: 'MUNCUL DARI MANA?!', boxText: 'Pas keluar bawa minum, tiba-tiba ada peluit berbunyi!', moneyCard: '' },
+      { bg: 'pasar',      badge: 'Makin Parah',     headline: 'ADA DI MANA-MANA!',  boxText: 'Ke pasar ada, minggir bentar pun tetap ada.', moneyCard: '' },
+      { bg: 'jalan',      badge: 'Mode Ninja',      headline: 'DORONG PELAN-PELAN', boxText: 'Matiin mesin, dorong motor pelan biar nggak ketahuan.', moneyCard: '' },
+      { bg: 'semak',      badge: 'Puncak Apes',     headline: 'KENA JUGA!',         boxText: 'Lompat dari semak-semak kayak ninja beneran!', moneyCard: '' },
+      { bg: 'jalan',      badge: 'Hasil Hari Ini',  headline: 'RECEH LUDES!',       boxText: 'Uang receh habis buat parkir di mana-mana.', moneyCard: '- Rp 10.000' },
+      { bg: 'hp',         badge: 'Tabungan Naik',   headline: 'RP 112.000',         boxText: 'Rezeki nggak ke mana... tapi ke mana ya?', moneyCard: '' },
+      { bg: 'pangkalan',  badge: 'Bersambung',      headline: 'DIMAS NARIK',        boxText: 'Besok: tips sukses dari Bang Jarwo!', moneyCard: '' }
     ]
   };
 
-  // --- SVG Vector Assets (Episode 5/6 Flat 2D Style) ---
+  // --- Faceless 3D Toy Vector Characters (No eyes/mouth, large >= 50% screen height, scooter facing LEFT) ---
   function svgDimasScooter() {
-    return `<svg width="460" height="360" viewBox="0 0 460 360">
-      <g transform="translate(460, 0) scale(-1, 1)">
-        <ellipse cx="220" cy="336" rx="175" ry="18" fill="rgba(12,8,22,0.45)"/>
-        <circle cx="115" cy="300" r="38" fill="#1e192b"/><circle cx="115" cy="300" r="16" fill="#77708a"/>
-        <circle cx="315" cy="300" r="38" fill="#1e192b"/><circle cx="315" cy="300" r="16" fill="#77708a"/>
-        <path d="M90 285 L325 285 Q348 285 348 258 L335 235 L180 235 L145 145 L110 145 L135 245 L90 255 Z" fill="#e85a47"/>
-        <rect x="96" y="138" width="52" height="18" rx="9" fill="#c94332"/>
-        <rect x="295" y="140" width="115" height="105" rx="14" fill="#56b358" stroke="#3d8e40" stroke-width="6"/>
-        <rect x="295" y="140" width="115" height="24" rx="8" fill="#6cc96e"/>
-        <path d="M235 225 L195 270 L170 270" fill="none" stroke="#3a384c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="205" y="128" width="76" height="110" rx="34" fill="#56b358"/>
-        <path d="M230 155 L145 152" fill="none" stroke="#479b49" stroke-width="24" stroke-linecap="round"/>
-        <circle cx="240" cy="86" r="36" fill="#e69852"/>
-        <path d="M200 84 A42 42 0 0 1 282 84 Z" fill="#56b358"/>
-        <rect x="200" y="78" width="38" height="12" rx="6" fill="#1e1b2e"/>
+    return `<svg width="680" height="720" viewBox="0 0 460 480">
+      <!-- Ground shadow -->
+      <ellipse cx="225" cy="456" rx="185" ry="20" fill="rgba(12,8,24,0.5)"/>
+      <!-- Wheels (Red-brick scooter #E8503A, black seat, orange headlight) -->
+      <circle cx="115" cy="415" r="44" fill="#1A1526"/><circle cx="115" cy="415" r="18" fill="#8E86A6"/>
+      <circle cx="320" cy="415" r="44" fill="#1A1526"/><circle cx="320" cy="415" r="18" fill="#8E86A6"/>
+      <!-- Scooter 3D Body -->
+      <path d="M88 398 L332 398 Q358 398 358 368 L342 338 L182 338 L146 232 L108 232 L134 348 L88 360 Z" fill="#E8503A"/>
+      <path d="M108 232 L146 232 L152 250 L114 250 Z" fill="#FF7B69"/>
+      <!-- Orange Headlight -->
+      <rect x="86" y="246" width="24" height="32" rx="10" fill="#F2A93B"/>
+      <!-- Black Seat -->
+      <rect x="200" y="322" width="115" height="22" rx="11" fill="#1A1526"/>
+      <!-- Delivery Box -->
+      <rect x="302" y="218" width="126" height="122" rx="18" fill="#4FB27A" stroke="#317D52" stroke-width="8"/>
+      <rect x="302" y="218" width="126" height="28" rx="10" fill="#6FD199"/>
+      <!-- Dimas Legs (Dark pants) -->
+      <path d="M238 326 L194 378 L166 378" fill="none" stroke="#262238" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Dimas Torso (Ojol Green #4FB27A) -->
+      <rect x="202" y="205" width="90" height="132" rx="40" fill="#4FB27A"/>
+      <rect x="216" y="212" width="32" height="118" rx="16" fill="#68CC93" opacity="0.45"/>
+      <!-- Dimas Arm -->
+      <path d="M232 238 L142 238" fill="none" stroke="#3D9663" stroke-width="28" stroke-linecap="round"/>
+      <!-- Dimas Head Group (Animated for nod/shake) -->
+      <g id="dimasRideHead" style="transform-origin: 246px 152px;">
+        <circle cx="246" cy="152" r="44" fill="#E09A63"/>
+        <!-- Round Green Helmet (No eyes/mouth!) -->
+        <path d="M198 150 A50 50 0 0 1 296 150 Z" fill="#4FB27A"/>
+        <path d="M204 142 A44 36 0 0 1 288 142 Z" fill="#6FD199" opacity="0.5"/>
+        <rect x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/>
       </g>
     </svg>`;
   }
 
   function svgScooterOnly() {
-    return `<svg width="360" height="260" viewBox="0 0 360 260">
-      <g transform="translate(360, 0) scale(-1, 1)">
-        <ellipse cx="170" cy="240" rx="140" ry="14" fill="rgba(12,8,22,0.4)"/>
-        <circle cx="85" cy="210" r="32" fill="#1e192b"/><circle cx="85" cy="210" r="13" fill="#77708a"/>
-        <circle cx="255" cy="210" r="32" fill="#1e192b"/><circle cx="255" cy="210" r="13" fill="#77708a"/>
-        <path d="M60 198 L265 198 Q285 198 285 175 L270 155 L145 155 L115 80 L85 80 L108 165 L60 175 Z" fill="#e85a47"/>
-        <rect x="235" y="76" width="95" height="86" rx="12" fill="#56b358" stroke="#3d8e40" stroke-width="5"/>
-      </g>
+    return `<svg width="520" height="440" viewBox="0 0 380 320">
+      <ellipse cx="180" cy="296" rx="150" ry="16" fill="rgba(12,8,24,0.45)"/>
+      <circle cx="88" cy="260" r="36" fill="#1A1526"/><circle cx="88" cy="260" r="15" fill="#8E86A6"/>
+      <circle cx="268" cy="260" r="36" fill="#1A1526"/><circle cx="268" cy="260" r="15" fill="#8E86A6"/>
+      <path d="M62 246 L278 246 Q300 246 300 220 L284 196 L150 196 L118 108 L86 108 L110 206 L62 216 Z" fill="#E8503A"/>
+      <rect x="64" y="120" width="20" height="26" rx="8" fill="#F2A93B"/>
+      <rect x="165" y="182" width="95" height="18" rx="9" fill="#1A1526"/>
+      <rect x="248" y="96" width="106" height="102" rx="14" fill="#4FB27A" stroke="#317D52" stroke-width="6"/>
     </svg>`;
   }
 
   function svgDimasStanding() {
-    return `<svg width="180" height="310" viewBox="0 0 180 310">
-      <ellipse cx="90" cy="296" rx="52" ry="12" fill="rgba(12,8,22,0.4)"/>
-      <rect x="66" y="195" width="20" height="96" rx="10" fill="#3a384c"/>
-      <rect x="94" y="195" width="20" height="96" rx="10" fill="#3a384c"/>
-      <rect x="54" y="102" width="72" height="108" rx="30" fill="#56b358"/>
-      <path d="M118 135 L148 160" stroke="#479b49" stroke-width="20" stroke-linecap="round"/>
-      <circle cx="90" cy="64" r="34" fill="#e69852"/>
-      <path d="M52 62 A38 38 0 0 1 128 62 Z" fill="#56b358"/>
-      <rect x="92" y="56" width="34" height="11" rx="5" fill="#1e1b2e"/>
+    return `<svg width="360" height="820" viewBox="0 0 220 500">
+      <ellipse cx="110" cy="482" rx="68" ry="15" fill="rgba(12,8,24,0.45)"/>
+      <rect x="76" y="310" width="28" height="166" rx="14" fill="#262238"/>
+      <rect x="116" y="310" width="28" height="166" rx="14" fill="#262238"/>
+      <rect x="60" y="165" width="100" height="168" rx="42" fill="#4FB27A"/>
+      <rect x="74" y="175" width="34" height="148" rx="17" fill="#6FD199" opacity="0.4"/>
+      <path d="M150 210 L185 255" stroke="#3D9663" stroke-width="26" stroke-linecap="round"/>
+      <g id="dimasStandHead" style="transform-origin: 110px 104px;">
+        <circle cx="110" cy="104" r="46" fill="#E09A63"/>
+        <path d="M60 102 A52 52 0 0 1 160 102 Z" fill="#4FB27A"/>
+        <rect x="112" y="94" width="46" height="14" rx="7" fill="#231D36"/>
+      </g>
     </svg>`;
   }
 
   function svgNpc() {
-    return `<svg width="210" height="310" viewBox="0 0 210 310">
-      <ellipse cx="105" cy="296" rx="56" ry="12" fill="rgba(12,8,22,0.45)"/>
-      <rect x="80" y="195" width="21" height="96" rx="10" fill="#2d293e"/>
-      <rect x="109" y="195" width="21" height="96" rx="10" fill="#2d293e"/>
-      <rect x="66" y="102" width="78" height="108" rx="28" fill="#ff7a1a"/>
-      <rect x="66" y="148" width="78" height="14" fill="#d9e2ec"/>
-      <rect x="66" y="172" width="78" height="14" fill="#d9e2ec"/>
-      <path d="M72 130 L32 88" stroke="#2d293e" stroke-width="20" stroke-linecap="round"/>
-      <circle cx="105" cy="64" r="34" fill="#d98948"/>
-      <path d="M68 56 A38 30 0 0 1 142 56 Z" fill="#2d293e"/>
-      <rect x="58" y="52" width="46" height="10" rx="5" fill="#2d293e"/>
-      <rect x="52" y="72" width="26" height="12" rx="6" fill="#ffd166"/>
+    return `<svg width="380" height="820" viewBox="0 0 230 500">
+      <ellipse cx="115" cy="482" rx="72" ry="15" fill="rgba(12,8,24,0.45)"/>
+      <rect x="80" y="310" width="28" height="166" rx="14" fill="#231D36"/>
+      <rect x="122" y="310" width="28" height="166" rx="14" fill="#231D36"/>
+      <!-- Orange Vest Parking Attendant / NPC (Faceless 3D Toy) -->
+      <rect x="64" y="165" width="102" height="168" rx="40" fill="#F2A93B"/>
+      <rect x="64" y="225" width="102" height="18" fill="#FFF4E0"/>
+      <rect x="64" y="260" width="102" height="18" fill="#FFF4E0"/>
+      <path d="M74 205 L28 145" stroke="#231D36" stroke-width="26" stroke-linecap="round"/>
+      <circle cx="115" cy="104" r="46" fill="#D4884E"/>
+      <path d="M66 94 A50 40 0 0 1 164 94 Z" fill="#231D36"/>
+      <rect x="52" y="88" width="58" height="14" rx="7" fill="#231D36"/>
+      <!-- Whistle hanging at neck -->
+      <rect x="98" y="168" width="34" height="16" rx="8" fill="#E8503A"/>
     </svg>`;
   }
 
   function svgBangJarwo() {
-    return `<svg width="240" height="340" viewBox="0 0 240 340">
-      <ellipse cx="120" cy="324" rx="64" ry="14" fill="rgba(12,8,22,0.45)"/>
-      <rect x="92" y="210" width="24" height="108" rx="12" fill="#2b263c"/>
-      <rect x="124" y="210" width="24" height="108" rx="12" fill="#2b263c"/>
-      <rect x="74" y="108" width="92" height="118" rx="34" fill="#3d8e40"/>
-      <path d="M84 148 L48 164" stroke="#2f7032" stroke-width="22" stroke-linecap="round"/>
-      <rect x="26" y="142" width="32" height="42" rx="6" fill="#f8f1e5"/>
-      <path d="M36 132 Q42 118 36 106 M48 132 Q54 118 48 106" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
-      <circle cx="120" cy="68" r="38" fill="#d88647"/>
-      <path d="M80 60 A42 34 0 0 1 160 60 Z" fill="#221c35"/>
-      <rect x="86" y="58" width="30" height="18" rx="5" fill="#110d18"/>
-      <rect x="122" y="58" width="30" height="18" rx="5" fill="#110d18"/>
-      <line x1="116" y1="65" x2="122" y2="65" stroke="#110d18" stroke-width="4"/>
+    return `<svg width="420" height="860" viewBox="0 0 250 520">
+      <ellipse cx="125" cy="502" rx="80" ry="16" fill="rgba(12,8,24,0.5)"/>
+      <rect x="86" y="325" width="30" height="170" rx="15" fill="#231D36"/>
+      <rect x="134" y="325" width="30" height="170" rx="15" fill="#231D36"/>
+      <!-- Faded green jacket + round belly -->
+      <rect x="62" y="170" width="126" height="180" rx="54" fill="#3B875C"/>
+      <!-- Pointing index finger up (sok bijak) -->
+      <path d="M72 220 L34 155" stroke="#2E6E49" stroke-width="26" stroke-linecap="round"/>
+      <!-- Coffee cup in other hand -->
+      <rect x="172" y="235" width="38" height="48" rx="8" fill="#FFF4E0"/>
+      <circle cx="125" cy="108" r="48" fill="#D4884E"/>
+      <path d="M74 96 A54 44 0 0 1 176 96 Z" fill="#221838"/>
+      <!-- Thick mustache (No eyes/mouth!) -->
+      <path d="M92 126 Q125 112 158 126 Q142 140 125 132 Q108 140 92 126 Z" fill="#221838"/>
     </svg>`;
   }
 
+  // Build diagonal rain lines SVG
+  function buildRainLines() {
+    const svg = document.getElementById('rainLayer');
+    let lines = '';
+    for (let i = 0; i < 48; i++) {
+      const x = (i * 97) % 1080;
+      const y = (i * 173) % 1920;
+      lines += `<line class="rain-drop" data-x="${x}" data-y="${y}" x1="${x}" y1="${y}" x2="${x - 24}" y2="${y + 72}" stroke="#7CC6FE" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
+    }
+    svg.innerHTML = lines;
+  }
+  buildRainLines();
+
   // Mount SVGs
+  const cameraRig = document.getElementById('cameraRig');
+  const skyBackdrop = document.getElementById('skyBackdrop');
+  const rainLayer = document.getElementById('rainLayer');
   const elDimasScooter = document.getElementById('actorDimasScooter');
   const elScooterOnly = document.getElementById('actorScooterOnly');
   const elDimasStand = document.getElementById('actorDimasStand');
   const elNpc = document.getElementById('actorNpc');
   const elJarwo = document.getElementById('actorJarwo');
   const elFxWaves = document.getElementById('fxWaves');
-  const elFxCoins = document.getElementById('fxCoins');
 
   elDimasScooter.innerHTML = svgDimasScooter();
   elScooterOnly.innerHTML = svgScooterOnly();
@@ -725,7 +838,6 @@
   elNpc.innerHTML = svgNpc();
   elJarwo.innerHTML = svgBangJarwo();
 
-  // DOM References
   const stage = document.getElementById('stage');
   const viewport = document.getElementById('viewport');
   const skylineBack = document.getElementById('skylineBack');
@@ -736,17 +848,18 @@
   const uiBadge = document.getElementById('uiBadge');
   const uiHeadline = document.getElementById('uiHeadline');
   const uiBoxText = document.getElementById('uiBoxText');
-  const subtitleText = document.getElementById('subtitleText');
+  const moneyCard = document.getElementById('moneyCard');
   const propMinimarket = document.getElementById('propMinimarket');
+  const propLocation = document.getElementById('propLocation');
+  const locationTitle = document.getElementById('locationTitle');
   const propBush = document.getElementById('propBush');
   const propPhone = document.getElementById('propPhone');
+  const phoneBubble = document.getElementById('phoneBubble');
   const scrubber = document.getElementById('scrubber');
   const timeDisplay = document.getElementById('timeDisplay');
   const btnPlay = document.getElementById('btnPlay');
   const btnRestart = document.getElementById('btnRestart');
-  const btnSub = document.getElementById('btnSub');
 
-  // Helpers
   function parseMoney(val, fallback) {
     if (typeof val === 'number' && !Number.isNaN(val)) return val;
     if (typeof val === 'string') {
@@ -757,16 +870,6 @@
     return fallback;
   }
 
-  function inferTargetFromArc(arcStr) {
-    const s = String(arcStr || '').toLowerCase();
-    if (s.includes('resepsi')) return 25000000;
-    if (s.includes('pengantin')) return 15000000;
-    if (s.includes('ayah')) return 30000000;
-    if (s.includes('warkop')) return 50000000;
-    if (s.includes('rumah')) return 80000000;
-    return 5000000;
-  }
-
   function formatRupiah(num) {
     return 'Rp ' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
@@ -775,12 +878,11 @@
     return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
-  // --- API for pipeline.mjs ---
   window.loadEpisodeData = function(data) {
     if (!data) return;
     const awal = parseMoney(data.tabunganAwal, EPISODE_DATA.tabunganAwal);
     const akhir = parseMoney(data.tabunganAkhir, EPISODE_DATA.tabunganAkhir);
-    const target = parseMoney(data.targetTabungan, inferTargetFromArc(data.arc));
+    const target = parseMoney(data.targetTabungan, 5000000);
 
     EPISODE_DATA = {
       ...EPISODE_DATA,
@@ -798,7 +900,6 @@
   let currentTime = 0;
   let playing = true;
   let lastTs = null;
-  let showSub = true;
 
   function fitStage() {
     const scale = viewport.clientWidth / 1080;
@@ -807,12 +908,13 @@
   window.addEventListener('resize', fitStage);
 
   function hideAllVisuals() {
-    [propMinimarket, propBush, propPhone].forEach(el => el.classList.remove('show'));
-    [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves, elFxCoins]
+    [propMinimarket, propLocation, propBush, propPhone].forEach(el => el.classList.remove('show'));
+    [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves]
       .forEach(el => el.classList.remove('show'));
+    moneyCard.classList.remove('show', 'minus');
+    rainLayer.classList.remove('show');
   }
 
-  // --- 100% Deterministic Frame Renderer (Smooth for Playwright seekTo & Browser) ---
   function renderAt(t) {
     currentTime = Math.max(0, Math.min(60, t));
     scrubber.value = currentTime.toFixed(1);
@@ -820,7 +922,6 @@
     const ss = String(Math.floor(currentTime % 60)).padStart(2, '0');
     timeDisplay.textContent = `${mm}:${ss} / 01:00`;
 
-    // Find active scene index (0..8)
     let idx = SCENE_SLOTS.length - 1;
     for (let i = 0; i < SCENE_SLOTS.length; i++) {
       if (currentTime >= SCENE_SLOTS[i].start && currentTime < SCENE_SLOTS[i].end) {
@@ -834,27 +935,51 @@
     const localT = currentTime - slot.start;
     const duration = slot.end - slot.start;
 
-    // 1. Update Text UI
+    // 1. Slow Camera Zoom (2% - 7% per scene, never static)
+    const zoomAmount = 1.0 + (localT / duration) * 0.055;
+    cameraRig.style.transform = `scale(${zoomAmount.toFixed(4)})`;
+
+    // 2. Sky Weather/Time Mood
+    const temaLower = String(EPISODE_DATA.tema || '').toLowerCase();
+    const bgType = String(sceneData.bg || 'jalan').toLowerCase();
+    if (temaLower.includes('hujan') || temaLower.includes('banjir') || bgType === 'hujan') {
+      skyBackdrop.className = 'sky-backdrop rain';
+      rainLayer.classList.add('show');
+      document.querySelectorAll('.rain-drop').forEach(line => {
+        const bx = parseFloat(line.getAttribute('data-x'));
+        const by = parseFloat(line.getAttribute('data-y'));
+        const ny = (by + currentTime * 950) % 1920;
+        const nx = (bx - currentTime * 310 + 10800) % 1080;
+        line.setAttribute('x1', nx);
+        line.setAttribute('y1', ny);
+        line.setAttribute('x2', nx - 24);
+        line.setAttribute('y2', ny + 72);
+      });
+    } else if (temaLower.includes('malam') || temaLower.includes('subuh')) {
+      skyBackdrop.className = 'sky-backdrop night';
+    } else {
+      skyBackdrop.className = 'sky-backdrop';
+    }
+
+    // 3. Text UI (Max 1 Big Title + 1 Small Box Text, NO bottom subtitles!)
     const isUp = EPISODE_DATA.tabunganAkhir >= EPISODE_DATA.tabunganAwal;
     uiBadge.className = 'pill ' + (idx === 7 ? (isUp ? 'green' : '') : slot.pill);
-    uiBadge.textContent = sceneData.badge || (idx === 0 ? `Episode ${EPISODE_DATA.number}` : `Adegan ${idx + 1}`);
+    uiBadge.textContent = sceneData.badge || (idx === 0 ? `Hari ke-${EPISODE_DATA.day}` : `Adegan ${idx + 1}`);
     uiHeadline.className = 'big-title' + (slot.gold ? ' gold' : '');
     uiHeadline.textContent = sceneData.headline || EPISODE_DATA.judul;
     uiBoxText.textContent = sceneData.boxText || '';
+    uiBoxText.style.display = sceneData.boxText ? 'inline-block' : 'none';
 
-    subtitleText.textContent = sceneData.dubbing || '';
-    subtitleText.style.display = (showSub && sceneData.dubbing) ? 'inline-block' : 'none';
-
-    // 2. Deterministic Parallax Road & Skyline when riding
+    // 4. Parallax Road & Skyline (Scooter faces LEFT, background scrolls RIGHT)
     const scrollPhase = slot.riding ? currentTime : 0;
-    const roadOffset = (scrollPhase * 760) % 1080;
-    const frontOffset = (scrollPhase * 135) % 1080;
-    const backOffset = (scrollPhase * 65) % 1080;
-    roadDashes.style.transform = `translateX(${-roadOffset}px)`;
-    skylineFront.style.transform = `translateX(${-frontOffset}px)`;
-    skylineBack.style.transform = `translateX(${-backOffset}px)`;
+    const roadOffset = (scrollPhase * 780) % 1080;
+    const frontOffset = (scrollPhase * 140) % 1080;
+    const backOffset = (scrollPhase * 70) % 1080;
+    roadDashes.style.transform = `translateX(${(-1080 + roadOffset).toFixed(1)}px)`;
+    skylineFront.style.transform = `translateX(${(-1080 + frontOffset).toFixed(1)}px)`;
+    skylineBack.style.transform = `translateX(${(-1080 + backOffset).toFixed(1)}px)`;
 
-    // 3. Savings Bar Calculation (animates in Scene 8: 45.5s -> 49.0s)
+    // 5. Savings Bar (Only changes in Scene 8: 45.5s -> 49.0s)
     const awal = EPISODE_DATA.tabunganAwal;
     const akhir = EPISODE_DATA.tabunganAkhir;
     const target = Math.max(1, EPISODE_DATA.targetTabungan);
@@ -876,63 +1001,73 @@
     progressFill.style.width = `${pct.toFixed(2)}%`;
     savingsText.textContent = `${formatRupiah(currentSavings)} / ${formatNumberOnly(target)}`;
 
-    // 4. Deterministic Actor & Prop Choreography per Scene
+    // 6. Character & Background Choreography (Different background/pose per scene)
     hideAllVisuals();
-    const bounceY = Math.sin(currentTime * 14) * 8;
-    const popScale = Math.min(1, 0.35 + (localT / 0.45) * 0.65);
-    const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 52 : 0;
+    if (skyBackdrop.classList.contains('rain')) rainLayer.classList.add('show');
 
-    // Posisi dasar motor konsisten di tengah-kiri (230px - 280px) menghadap kanan (maju ke depan)
-    // Pergerakan maju dibuat halus & kompak (+45px) supaya tidak melompat jauh antar adegan
-    const subtleForward = (localT / duration) * 45;
+    const bounceY = Math.sin(currentTime * 15) * 9;
+    const popScale = Math.min(1, 0.35 + (localT / 0.4) * 0.65);
+    const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 58 : 0;
+    const subtleLeftGlide = (localT / duration) * 35;
+
+    // Head body-language (nod when happy, bow when sad, look around when confused)
+    const rideHead = document.getElementById('dimasRideHead');
+    const standHead = document.getElementById('dimasStandHead');
+    if (rideHead) {
+      if (idx === 6) rideHead.style.transform = 'rotate(-16deg)'; // Menunduk sedih
+      else if (idx === 7 || idx === 8) rideHead.style.transform = `rotate(${Math.sin(localT * 10) * 6}deg)`; // Mengangguk senang
+      else rideHead.style.transform = 'rotate(0deg)';
+    }
+    if (standHead) {
+      standHead.style.transform = `rotate(${Math.sin(localT * 6) * 8}deg)`; // Menoleh kiri-kanan
+    }
 
     if (slot.mode === 'intro') {
       elDimasScooter.classList.add('show');
-      const enterProgress = Math.min(1, localT / 1.4);
+      const enterProgress = Math.min(1, localT / 1.1);
       const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
-      const introX = 160 + easedEnter * 90 + subtleForward * 0.5; // Masuk halus dari 160px ke ~272px
+      const introX = 360 - easedEnter * 90 - subtleLeftGlide * 0.4;
       elDimasScooter.style.left = `${introX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'parked') {
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
-      elScooterOnly.style.left = '340px';
+      elScooterOnly.style.left = '360px';
       elDimasStand.classList.add('show');
-      const walkX = Math.min(1, localT / 3.5) * 35;
-      elDimasStand.style.transform = `translateX(${walkX}px)`;
+      elDimasStand.style.left = `${(110 + Math.min(1, localT / 3.5) * 40).toFixed(1)}px`;
     } else if (slot.mode === 'npc_pop') {
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
-      elScooterOnly.style.left = '340px';
+      elScooterOnly.style.left = '360px';
       elDimasStand.classList.add('show');
-      elNpc.classList.add('show');
+      elDimasStand.style.left = '130px';
       elDimasStand.style.transform = `translateY(${shockY}px)`;
-      elNpc.style.left = '690px';
-      elNpc.style.bottom = '135px';
+      elNpc.classList.add('show');
+      elNpc.style.left = '560px';
       elNpc.style.transform = `scale(${popScale})`;
     } else if (slot.mode === 'escalate') {
+      propLocation.classList.add('show');
+      locationTitle.textContent = bgType === 'pasar' ? 'PASAR RAMAI' : bgType === 'kantor' ? 'GEDUNG KANTOR' : 'PINGGIR JALAN';
       elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = `${(150 - subtleLeftGlide * 0.4).toFixed(1)}px`;
+      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
       elNpc.classList.add('show');
-      elDimasScooter.style.left = `${(220 + subtleForward * 0.6).toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${Math.sin(localT * 6) * 4}px)`;
-      const cyclePop = Math.min(1, 0.4 + ((localT % 2.3) / 0.35) * 0.6);
-      elNpc.style.left = '690px';
-      elNpc.style.bottom = '125px';
+      elNpc.style.left = '580px';
+      const cyclePop = Math.min(1, 0.45 + ((localT % 2.3) / 0.35) * 0.55);
       elNpc.style.transform = `scale(${cyclePop})`;
     } else if (slot.mode === 'effort') {
       elDimasScooter.classList.add('show');
-      const pushX = 210 + (localT / duration) * 65; // Maju pelan & pendek (210px -> 275px)
+      const pushX = 240 - (localT / duration) * 65;
       elDimasScooter.style.left = `${pushX.toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -6}px)`;
+      elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -8}px)`;
     } else if (slot.mode === 'climax') {
       propBush.classList.add('show');
       propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '210px';
-      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * 0.08}deg)`;
+      elDimasScooter.style.left = '120px';
+      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * -0.08}deg)`;
       elNpc.classList.add('show');
-      elNpc.style.left = '670px';
-      elNpc.style.bottom = '185px';
+      elNpc.style.left = '550px';
       elNpc.style.transform = `scale(${popScale})`;
       elFxWaves.classList.add('show');
       ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
@@ -943,32 +1078,38 @@
       });
     } else if (slot.mode === 'aftermath') {
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '250px';
-      elDimasScooter.style.transform = 'translateY(8px)';
-      elFxCoins.classList.add('show');
-      const dxList = [-70, 20, 90];
-      ['coin1', 'coin2', 'coin3'].forEach((id, i) => {
-        const phase = ((localT + i * 0.55) % 1.8) / 1.8;
-        const c = document.getElementById(id);
-        c.style.transform = `translate(${dxList[i] * phase}px, ${-290 * phase}px) scale(${1 - phase * 0.4})`;
-        c.style.opacity = `${(1 - phase).toFixed(2)}`;
-      });
+      elDimasScooter.style.left = '210px';
+      elDimasScooter.style.transform = 'translateY(10px)';
+
+      // Show big 110px Money Card (+ Rp... green or - Rp... red)
+      const diff = akhir - awal;
+      const fallbackCard = diff >= 0 ? `+ ${formatRupiah(diff)}` : `- ${formatRupiah(Math.abs(diff))}`;
+      const cardText = (sceneData.moneyCard && /[0-9]/.test(sceneData.moneyCard))
+        ? sceneData.moneyCard.trim()
+        : fallbackCard;
+      moneyCard.textContent = cardText;
+      moneyCard.classList.add('show');
+      if (cardText.startsWith('-')) moneyCard.classList.add('minus');
     } else if (slot.mode === 'savings') {
       propPhone.classList.add('show');
+      const slideUp = Math.max(0, (1 - Math.min(1, localT / 0.5)) * 220);
+      propPhone.style.transform = `translateY(${slideUp.toFixed(1)}px) rotate(4deg)`;
+      phoneBubble.textContent = isUp ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!';
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(220 + subtleForward * 0.6).toFixed(1)}px`;
+      elDimasScooter.style.left = `${(140 - subtleLeftGlide * 0.4).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'outro') {
+      propLocation.classList.add('show');
+      locationTitle.textContent = 'PANGKALAN OJOL';
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(200 + subtleForward * 0.5).toFixed(1)}px`;
+      elDimasScooter.style.left = `${(120 - subtleLeftGlide * 0.4).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
       elJarwo.classList.add('show');
-      elJarwo.style.left = '660px';
+      elJarwo.style.left = '530px';
       elJarwo.style.transform = `scale(${popScale})`;
     }
   }
 
-  // Expose seek API for Playwright frame-by-frame capture
   window.seekTo = function(sec) {
     playing = false;
     btnPlay.textContent = 'Play';
@@ -996,11 +1137,6 @@
     playing = true;
     btnPlay.textContent = 'Pause';
     renderAt(0);
-  };
-  btnSub.onclick = () => {
-    showSub = !showSub;
-    btnSub.textContent = showSub ? 'Sub: ON' : 'Sub: OFF';
-    renderAt(currentTime);
   };
   scrubber.oninput = (e) => {
     renderAt(parseFloat(e.target.value));
