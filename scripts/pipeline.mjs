@@ -33,17 +33,26 @@ const DRIVE_FOLDER_ID = process.env.DRIVE_FOLDER_ID;
 const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL;
 const SHEET_NAME = 'Checklist_Episode';
 
-// Kurva Emosi & Ritme Cerita 9 Adegan (Total 60 detik):
+// Struktur 9 Adegan terkunci sesuai Panduan Produksi (Total 60 detik):
+// 0:00 (5 dtk)   : Hook dan judul episode
+// 0:05 (7 dtk)   : Situasi awal
+// 0:12 (6 dtk)   : Masalah muncul
+// 0:18 (7 dtk)   : Masalah makin parah
+// 0:25 (6 dtk)   : Usaha Dimas
+// 0:31 (8 dtk)   : Puncak kejadian
+// 0:39 (6.5 dtk) : Hasil atau akibat (Kartu uang + / -)
+// 0:45.5 (7 dtk) : Tabungan berubah
+// 0:52.5 (7.5 dtk): Bersambung & ajakan follow
 const SCENE_TIMINGS = [
-  { start: 0.0,  duration: 5.0, sfx: 'whoosh',  rate: '-3%', pitch: '-5Hz', mood: 'warm' },     // 1. Intro senja santai
-  { start: 5.0,  duration: 7.0, sfx: 'whoosh',  rate: '-2%', pitch: '-4Hz', mood: 'warm' },     // 2. Suasana aman / orderan masuk
-  { start: 12.0, duration: 6.0, sfx: 'whistle', rate: '+4%', pitch: '-2Hz', mood: 'tense' },    // 3. Kejutan PRIIIT!
-  { start: 18.0, duration: 7.0, sfx: 'pop',     rate: '+6%', pitch: '-1Hz', mood: 'tense' },    // 4. Eskalasi makin panik
-  { start: 25.0, duration: 6.0, sfx: 'whoosh',  rate: '-4%', pitch: '-6Hz', mood: 'sneak' },    // 5. Mengendap / antre / usaha
-  { start: 31.0, duration: 8.0, sfx: 'whistle', rate: '+7%', pitch: '+0Hz', mood: 'climax' },   // 6. Klimaks masalah!
-  { start: 39.0, duration: 6.5, sfx: 'coins',   rate: '-6%', pitch: '-7Hz', mood: 'sad' },      // 7. Boncos / pasrah
-  { start: 45.5, duration: 7.0, sfx: 'chime',   rate: '+0%', pitch: '-3Hz', mood: 'hopeful' },  // 8. Tabungan berubah & hikmah
-  { start: 52.5, duration: 7.5, sfx: 'pop',     rate: '+3%', pitch: '-2Hz', mood: 'hopeful' }   // 9. Teaser & CTA semangat
+  { start: 0.0,  duration: 5.0, sfx: 'pop',    rate: '-2%', pitch: '-4Hz', mood: 'warm' },     // 1. Hook & judul episode
+  { start: 5.0,  duration: 7.0, sfx: 'whoosh', rate: '-1%', pitch: '-3Hz', mood: 'warm' },     // 2. Situasi awal
+  { start: 12.0, duration: 6.0, sfx: 'ting',   rate: '+4%', pitch: '-2Hz', mood: 'tense' },    // 3. Masalah muncul
+  { start: 18.0, duration: 7.0, sfx: 'pop',    rate: '+6%', pitch: '-1Hz', mood: 'tense' },    // 4. Masalah makin parah
+  { start: 25.0, duration: 6.0, sfx: 'whoosh', rate: '-3%', pitch: '-5Hz', mood: 'sneak' },    // 5. Usaha Dimas
+  { start: 31.0, duration: 8.0, sfx: 'boom',   rate: '+7%', pitch: '+0Hz', mood: 'climax' },   // 6. Puncak kejadian (dentuman apes!)
+  { start: 39.0, duration: 6.5, sfx: 'pop',    rate: '-5%', pitch: '-6Hz', mood: 'sad' },      // 7. Hasil atau akibat (Kartu uang)
+  { start: 45.5, duration: 7.0, sfx: 'ting',   rate: '+0%', pitch: '-3Hz', mood: 'hopeful' },  // 8. Tabungan berubah
+  { start: 52.5, duration: 7.5, sfx: 'pop',    rate: '+3%', pitch: '-2Hz', mood: 'hopeful' }   // 9. Bersambung
 ];
 
 const FALLBACK_TEXT_MODELS = [
@@ -124,7 +133,19 @@ async function generateJsonWithPro(prompt) {
   throw new Error(`Semua model Gemini gagal. Error terakhir: ${lastError?.message}`);
 }
 
-// Render BGM Polifonik & SFX Studio langsung menggunakan Web Audio API di Playwright (instrumen piano elektrik + bass + drum lo-fi + 4 babak emosi)
+function getSeasonTarget(epNum) {
+  if (epNum <= 60) return 5000000;    // Musim 1: Modal Nekat
+  if (epNum <= 150) return 15000000;  // Musim 2: Restu Bapak
+  if (epNum <= 240) return 6000000;   // Musim 3: Rumah Tangga Baru
+  if (epNum <= 330) return 9000000;   // Musim 4: Bangkit Lagi
+  if (epNum <= 420) return 12000000;  // Musim 5: Usaha Kecil
+  if (epNum <= 510) return 20000000;  // Musim 6: Badai Usaha
+  if (epNum <= 600) return 15000000;  // Musim 7: Calon Bapak
+  return 50000000;                    // Musim 8: Rumah Pertama
+}
+
+// Render BGM Marimba 120 BPM + Bass + Drum ringan (turun ke minor saat kejadian apes, ceria saat tabungan naik, hentakan penutup adegan 9)
+// + 4 SFX Wajib: ting (notifikasi HP), pop (teks muncul), whoosh (motor lewat), boom (dentuman momen apes)
 async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
   fs.mkdirSync(sfxDir, { recursive: true });
   const page = await browser.newPage();
@@ -133,7 +154,7 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
     function encodeWav(audioBuffer) {
       const numChannels = audioBuffer.numberOfChannels;
       const sampleRate = audioBuffer.sampleRate;
-      const format = 1; // PCM
+      const format = 1;
       const bitDepth = 16;
       const numFrames = audioBuffer.length;
       const blockAlign = numChannels * (bitDepth / 8);
@@ -179,34 +200,28 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       return btoa(binary);
     }
 
-    // Instrumen Piano Elektrik Hangat (Rhodes-style: fundamental + harmonic + soft lowpass envelope)
-    function playEpiano(ctx, dest, freq, time, dur, gainVal) {
+    // Marimba kayu cerah (fundamental + overtone 4x dengan decay cepat)
+    function playMarimba(ctx, dest, freq, time, dur, gainVal) {
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
       const env = ctx.createGain();
+      const osc2Gain = ctx.createGain();
 
-      osc1.type = 'triangle';
+      osc1.type = 'sine';
       osc2.type = 'sine';
       osc1.frequency.setValueAtTime(freq, time);
-      osc2.frequency.setValueAtTime(freq * 2, time);
+      osc2.frequency.setValueAtTime(freq * 4, time);
 
-      const osc2Gain = ctx.createGain();
-      osc2Gain.gain.setValueAtTime(0.28, time);
-      osc2Gain.gain.exponentialRampToValueAtTime(0.02, time + Math.min(dur, 0.35));
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1800, time);
-      filter.frequency.exponentialRampToValueAtTime(650, time + dur);
+      osc2Gain.gain.setValueAtTime(0.24, time);
+      osc2Gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
 
       env.gain.setValueAtTime(0.0001, time);
-      env.gain.linearRampToValueAtTime(gainVal, time + 0.018);
+      env.gain.linearRampToValueAtTime(gainVal, time + 0.008);
       env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
-      osc1.connect(filter);
+      osc1.connect(env);
       osc2.connect(osc2Gain);
-      osc2Gain.connect(filter);
-      filter.connect(env);
+      osc2Gain.connect(env);
       env.connect(dest);
 
       osc1.start(time);
@@ -215,19 +230,17 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       osc2.stop(time + dur + 0.02);
     }
 
-    // Instrumen Bass Hangat
     function playBass(ctx, dest, freq, time, dur, gainVal) {
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const env = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, time);
-
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(340, time);
+      filter.frequency.setValueAtTime(360, time);
 
       env.gain.setValueAtTime(0.0001, time);
-      env.gain.linearRampToValueAtTime(gainVal, time + 0.02);
+      env.gain.linearRampToValueAtTime(gainVal, time + 0.015);
       env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
       osc.connect(filter);
@@ -237,19 +250,18 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       osc.stop(time + dur + 0.02);
     }
 
-    // Kick & Hi-hat Lo-fi
     function playKick(ctx, dest, time, gainVal) {
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(125, time);
-      osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+      osc.frequency.setValueAtTime(135, time);
+      osc.frequency.exponentialRampToValueAtTime(44, time + 0.13);
       env.gain.setValueAtTime(gainVal, time);
-      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
       osc.connect(env);
       env.connect(dest);
       osc.start(time);
-      osc.stop(time + 0.2);
+      osc.stop(time + 0.18);
     }
 
     function playHat(ctx, dest, noiseBuf, time, gainVal) {
@@ -257,101 +269,94 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       src.buffer = noiseBuf;
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.setValueAtTime(6500, time);
+      hp.frequency.setValueAtTime(7000, time);
       const env = ctx.createGain();
       env.gain.setValueAtTime(gainVal, time);
-      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
       src.connect(hp);
       hp.connect(env);
       env.connect(dest);
       src.start(time);
-      src.stop(time + 0.06);
+      src.stop(time + 0.05);
     }
 
-    // 1. Render BGM 60 detik (4 Babak Emosi Polifonik)
+    // 1. Render BGM 120 BPM (1 beat = 0.50 detik, 1/8 beat = 0.25 detik) selama 60 detik
     const sr = 44100;
     const bgmCtx = new OfflineAudioContext(2, sr * 60, sr);
-    const noiseBuf = bgmCtx.createBuffer(1, sr * 0.2, sr);
+    const noiseBuf = bgmCtx.createBuffer(1, sr * 0.15, sr);
     const nData = noiseBuf.getChannelData(0);
     for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
 
     const master = bgmCtx.createGain();
-    master.gain.setValueAtTime(0.85, 0);
+    master.gain.setValueAtTime(0.88, 0);
     master.connect(bgmCtx.destination);
 
-    // BABAK 1 (0 - 12s): Santai Lo-fi Senja (Cmaj7 -> Am7 -> Fmaj7 -> G6)
-    const act1Chords = [
-      { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88], mel: [523.25, 659.25, 587.33] },
-      { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00], mel: [493.88, 523.25, 440.00] },
-      { bass: 87.31,  notes: [174.61, 220.00, 261.63, 329.63], mel: [440.00, 523.25, 587.33] },
-      { bass: 98.00,  notes: [196.00, 246.94, 293.66, 329.63], mel: [493.88, 392.00, 440.00] }
+    // 0:00 - 0:12 (24 beats @ 120 BPM): Marimba Ceria Mayor (C - G - Am - F)
+    const happyBars = [
+      { bass: 130.81, mel: [523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 659.25, 523.25] },
+      { bass: 98.00,  mel: [587.33, 783.99, 987.77, 783.99, 587.33, 987.77, 783.99, 587.33] },
+      { bass: 110.00, mel: [440.00, 523.25, 659.25, 523.25, 440.00, 659.25, 523.25, 440.00] },
+      { bass: 87.31,  mel: [349.23, 440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00] }
     ];
-    for (let t = 0; t < 12; t += 1.5) {
-      const c = act1Chords[Math.floor(t / 1.5) % act1Chords.length];
-      playBass(bgmCtx, master, c.bass, t, 1.35, 0.24);
-      c.notes.forEach((n, idx) => playEpiano(bgmCtx, master, n, t + idx * 0.04, 1.35, 0.09));
-      c.mel.forEach((m, idx) => playEpiano(bgmCtx, master, m, t + idx * 0.5, 0.55, 0.14));
-      playKick(bgmCtx, master, t, 0.22);
-      playHat(bgmCtx, master, noiseBuf, t + 0.75, 0.06);
+    for (let bar = 0; bar < 6; bar++) {
+      const t0 = bar * 2.0;
+      const b = happyBars[bar % happyBars.length];
+      for (let step = 0; step < 8; step++) {
+        const ts = t0 + step * 0.25;
+        playMarimba(bgmCtx, master, b.mel[step], ts, 0.28, 0.20);
+        if (step % 4 === 0) playBass(bgmCtx, master, b.bass, ts, 0.45, 0.28);
+        if (step % 4 === 2) playBass(bgmCtx, master, b.bass * 1.5, ts, 0.45, 0.22);
+        if (step % 2 === 0) playKick(bgmCtx, master, ts, 0.25);
+        if (step % 2 === 1) playHat(bgmCtx, master, noiseBuf, ts, 0.08);
+      }
     }
 
-    // BABAK 2 (12 - 39s): Komedi Tegang / Kejar-kejaran (Dm -> G -> E7 -> Am, ritme staccato cepat)
-    const act2Chords = [
-      { bass: 146.83, notes: [293.66, 349.23, 440.00], mel: [587.33, 698.46, 880.00, 698.46] },
-      { bass: 98.00,  notes: [246.94, 293.66, 392.00], mel: [659.25, 783.99, 987.77, 783.99] },
-      { bass: 164.81, notes: [246.94, 329.63, 415.30], mel: [659.25, 830.61, 987.77, 830.61] },
-      { bass: 110.00, notes: [220.00, 261.63, 329.63], mel: [523.25, 659.25, 880.00, 659.25] }
+    // 0:12 - 0:45.5 (Kejadian apes & konflik): Turun ke Nada Minor (Am - Dm - E7 - Am)
+    const minorBars = [
+      { bass: 110.00, mel: [440.00, 523.25, 659.25, 523.25, 493.88, 523.25, 440.00, 392.00] },
+      { bass: 146.83, mel: [587.33, 698.46, 880.00, 698.46, 659.25, 587.33, 523.25, 493.88] },
+      { bass: 82.41,  mel: [329.63, 415.30, 493.88, 659.25, 622.25, 493.88, 415.30, 329.63] },
+      { bass: 110.00, mel: [440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 440.00] }
     ];
-    for (let t = 12; t < 39; t += 1.0) {
-      const c = act2Chords[Math.floor(t - 12) % act2Chords.length];
-      playBass(bgmCtx, master, c.bass, t, 0.42, 0.28);
-      playBass(bgmCtx, master, c.bass * 1.5, t + 0.5, 0.42, 0.22);
-      c.notes.forEach(n => playEpiano(bgmCtx, master, n, t + 0.25, 0.22, 0.09));
-      c.notes.forEach(n => playEpiano(bgmCtx, master, n, t + 0.75, 0.22, 0.09));
-      c.mel.forEach((m, idx) => playEpiano(bgmCtx, master, m, t + idx * 0.25, 0.26, 0.16));
-      playKick(bgmCtx, master, t, 0.28);
-      playKick(bgmCtx, master, t + 0.5, 0.24);
-      playHat(bgmCtx, master, noiseBuf, t + 0.25, 0.09);
-      playHat(bgmCtx, master, noiseBuf, t + 0.75, 0.09);
+    for (let t0 = 12.0; t0 < 45.5; t0 += 2.0) {
+      const barIdx = Math.floor((t0 - 12.0) / 2.0);
+      const b = minorBars[barIdx % minorBars.length];
+      // Meredup sedikit di Adegan 7 (39s - 45.5s) saat hasil kerugian/akibat ditampilkan
+      const dynScale = t0 >= 39.0 ? 0.65 : 1.0;
+      for (let step = 0; step < 8; step++) {
+        const ts = t0 + step * 0.25;
+        if (ts >= 45.5) break;
+        playMarimba(bgmCtx, master, b.mel[step], ts, 0.26, 0.21 * dynScale);
+        if (step % 4 === 0) playBass(bgmCtx, master, b.bass, ts, 0.45, 0.28 * dynScale);
+        if (step % 4 === 2) playBass(bgmCtx, master, b.bass * 1.5, ts, 0.45, 0.22 * dynScale);
+        if (step % 2 === 0) playKick(bgmCtx, master, ts, 0.26 * dynScale);
+        if (step % 2 === 1) playHat(bgmCtx, master, noiseBuf, ts, 0.09 * dynScale);
+      }
     }
 
-    // BABAK 3 (39 - 45.5s): Boncos / Melankolis (Am -> F -> Dm -> E, pelan & lembut)
-    const act3Chords = [
-      { bass: 110.00, notes: [220.00, 261.63, 329.63], mel: [440.00, 392.00] },
-      { bass: 87.31,  notes: [174.61, 220.00, 261.63], mel: [349.23, 329.63] },
-      { bass: 73.42,  notes: [146.83, 174.61, 220.00], mel: [293.66, 261.63] },
-      { bass: 82.41,  notes: [164.81, 207.65, 246.94], mel: [246.94, 220.00] }
-    ];
-    for (let step = 0; step < 4; step++) {
-      const t = 39 + step * 1.625;
-      const c = act3Chords[step];
-      playBass(bgmCtx, master, c.bass, t, 1.5, 0.18);
-      c.notes.forEach((n, idx) => playEpiano(bgmCtx, master, n, t + idx * 0.08, 1.5, 0.07));
-      playEpiano(bgmCtx, master, c.mel[0], t, 0.85, 0.12);
-      playEpiano(bgmCtx, master, c.mel[1], t + 0.8, 0.85, 0.11);
+    // 0:45.5 - 0:59.25: Kembali Ceria Mayor saat Tabungan Naik & Teaser Besok
+    for (let t0 = 45.5; t0 < 59.25; t0 += 2.0) {
+      const barIdx = Math.floor((t0 - 45.5) / 2.0);
+      const b = happyBars[barIdx % happyBars.length];
+      for (let step = 0; step < 8; step++) {
+        const ts = t0 + step * 0.25;
+        if (ts >= 59.25) break;
+        playMarimba(bgmCtx, master, b.mel[step], ts, 0.28, 0.23);
+        if (step % 4 === 0) playBass(bgmCtx, master, b.bass, ts, 0.45, 0.30);
+        if (step % 4 === 2) playBass(bgmCtx, master, b.bass * 1.5, ts, 0.45, 0.24);
+        if (step % 2 === 0) playKick(bgmCtx, master, ts, 0.28);
+        if (step % 2 === 1) playHat(bgmCtx, master, noiseBuf, ts, 0.09);
+      }
     }
 
-    // BABAK 4 (45.5 - 60s): Harapan & Optimis (C -> G -> Am -> F, cerah & semangat)
-    const act4Chords = [
-      { bass: 130.81, notes: [261.63, 329.63, 392.00], mel: [523.25, 659.25, 783.99, 1046.50] },
-      { bass: 98.00,  notes: [246.94, 293.66, 392.00], mel: [587.33, 783.99, 987.77, 1174.66] },
-      { bass: 110.00, notes: [220.00, 261.63, 329.63], mel: [659.25, 783.99, 1046.50, 1318.51] },
-      { bass: 87.31,  notes: [174.61, 261.63, 349.23], mel: [783.99, 987.77, 1174.66, 1567.98] }
-    ];
-    for (let t = 45.5; t < 60; t += 1.0) {
-      const c = act4Chords[Math.floor(t - 45.5) % act4Chords.length];
-      playBass(bgmCtx, master, c.bass, t, 0.85, 0.26);
-      c.notes.forEach((n, idx) => playEpiano(bgmCtx, master, n, t + idx * 0.03, 0.85, 0.10));
-      c.mel.forEach((m, idx) => playEpiano(bgmCtx, master, m, t + idx * 0.25, 0.35, 0.16));
-      playKick(bgmCtx, master, t, 0.26);
-      playHat(bgmCtx, master, noiseBuf, t + 0.25, 0.08);
-      playHat(bgmCtx, master, noiseBuf, t + 0.50, 0.09);
-      playHat(bgmCtx, master, noiseBuf, t + 0.75, 0.08);
-    }
+    // Ditutup satu hentakan tegas di akhir Adegan 9 (59.35s)
+    playKick(bgmCtx, master, 59.35, 0.45);
+    playBass(bgmCtx, master, 130.81, 59.35, 0.55, 0.42);
+    [523.25, 659.25, 783.99, 1046.50].forEach(f => playMarimba(bgmCtx, master, f, 59.35, 0.55, 0.28));
 
     const renderedBgm = await bgmCtx.startRendering();
 
-    // 2. Render 5 SFX jernih via Web Audio API
+    // 2. Render 4 Efek Suara Wajib Panduan Produksi: ting, pop, whoosh, boom
     async function renderSfx(durSec, builderFn) {
       const ctx = new OfflineAudioContext(2, Math.ceil(sr * durSec), sr);
       await builderFn(ctx);
@@ -359,6 +364,35 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       return encodeWav(buf);
     }
 
+    // "ting" untuk notifikasi HP & kenaikan tabungan
+    const ting = await renderSfx(0.55, (ctx) => {
+      [1567.98, 2093.00].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, i * 0.09);
+        g.gain.setValueAtTime(0.001, i * 0.09);
+        g.gain.linearRampToValueAtTime(0.52, i * 0.09 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, i * 0.09 + 0.42);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(i * 0.09); osc.stop(i * 0.09 + 0.44);
+      });
+    });
+
+    // "pop" untuk teks / karakter muncul
+    const pop = await renderSfx(0.20, (ctx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(360, 0);
+      osc.frequency.exponentialRampToValueAtTime(980, 0.12);
+      g.gain.setValueAtTime(0.58, 0);
+      g.gain.exponentialRampToValueAtTime(0.001, 0.18);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(0); osc.stop(0.19);
+    });
+
+    // "whoosh" untuk motor lewat
     const whoosh = await renderSfx(0.45, (ctx) => {
       const nb = ctx.createBuffer(1, sr * 0.45, sr);
       const d = nb.getChannelData(0);
@@ -367,79 +401,37 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
       src.buffer = nb;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(300, 0);
-      bp.frequency.exponentialRampToValueAtTime(1400, 0.22);
-      bp.frequency.exponentialRampToValueAtTime(400, 0.45);
-      bp.Q.value = 2.0;
+      bp.frequency.setValueAtTime(280, 0);
+      bp.frequency.exponentialRampToValueAtTime(1450, 0.20);
+      bp.frequency.exponentialRampToValueAtTime(380, 0.44);
+      bp.Q.value = 1.8;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.001, 0);
-      g.gain.linearRampToValueAtTime(0.45, 0.18);
+      g.gain.linearRampToValueAtTime(0.50, 0.16);
       g.gain.exponentialRampToValueAtTime(0.001, 0.44);
       src.connect(bp); bp.connect(g); g.connect(ctx.destination);
       src.start(0);
     });
 
-    const whistle = await renderSfx(0.65, (ctx) => {
-      // Peluit 2 tiupan nyaring (PRIIIT!)
-      [[0.0, 0.20, 2850], [0.24, 0.38, 3050]].forEach(([st, len, f]) => {
-        const osc = ctx.createOscillator();
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        const g = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, st);
-        lfo.frequency.setValueAtTime(36, st);
-        lfoGain.gain.setValueAtTime(95, st);
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-        g.gain.setValueAtTime(0.001, st);
-        g.gain.linearRampToValueAtTime(0.50, st + 0.02);
-        g.gain.setValueAtTime(0.48, st + len - 0.05);
-        g.gain.exponentialRampToValueAtTime(0.001, st + len);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(st); lfo.start(st);
-        osc.stop(st + len); lfo.stop(st + len);
-      });
-    });
-
-    const pop = await renderSfx(0.22, (ctx) => {
+    // "boom" dentuman untuk momen apes
+    const boom = await renderSfx(0.55, (ctx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(340, 0);
-      osc.frequency.exponentialRampToValueAtTime(920, 0.14);
-      g.gain.setValueAtTime(0.55, 0);
-      g.gain.exponentialRampToValueAtTime(0.001, 0.20);
+      osc.frequency.setValueAtTime(160, 0);
+      osc.frequency.exponentialRampToValueAtTime(36, 0.45);
+      g.gain.setValueAtTime(0.75, 0);
+      g.gain.exponentialRampToValueAtTime(0.001, 0.52);
       osc.connect(g); g.connect(ctx.destination);
-      osc.start(0); osc.stop(0.21);
-    });
-
-    const coins = await renderSfx(0.55, (ctx) => {
-      [0, 0.11, 0.22].forEach((st, i) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(2200 + i * 350, st);
-        g.gain.setValueAtTime(0.45, st);
-        g.gain.exponentialRampToValueAtTime(0.001, st + 0.26);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(st); osc.stop(st + 0.27);
-      });
-    });
-
-    const chime = await renderSfx(0.85, (ctx) => {
-      [1046.5, 1318.5, 1568.0, 2093.0].forEach((f, i) => {
-        playEpiano(ctx, ctx.destination, f, i * 0.11, 0.45, 0.45);
-      });
+      osc.start(0); osc.stop(0.54);
     });
 
     return {
       bgm: encodeWav(renderedBgm),
-      whoosh,
-      whistle,
+      ting,
       pop,
-      coins,
-      chime
+      whoosh,
+      boom
     };
   });
 
@@ -447,7 +439,7 @@ async function buildStudioAudioWithWebAudio(browser, outBgmPath, sfxDir) {
 
   fs.writeFileSync(outBgmPath, Buffer.from(audioBase64Map.bgm, 'base64'));
   const sfxFiles = {};
-  for (const key of ['whoosh', 'whistle', 'pop', 'coins', 'chime']) {
+  for (const key of ['ting', 'pop', 'whoosh', 'boom']) {
     const p = path.join(sfxDir, `${key}.wav`);
     fs.writeFileSync(p, Buffer.from(audioBase64Map[key], 'base64'));
     sfxFiles[key] = p;
@@ -460,10 +452,9 @@ function getAudioDuration(filePath) {
   return parseFloat(out) || 0;
 }
 
-// Mix vokal ekspresif per emosi adegan + Web Audio Polifonik BGM + SFX + Sidechain Ducking
 async function buildSyncedAudio(browser, scenes, finalAudioPath) {
   fs.mkdirSync('audio_clips', { recursive: true });
-  const autoBgmPath = 'sfx_clips/studio_bgm.wav';
+  const autoBgmPath = 'sfx_clips/marimba_120bpm_bgm.wav';
   const sfxFiles = await buildStudioAudioWithWebAudio(browser, autoBgmPath, 'sfx_clips');
   const customBgmPath = path.resolve('assets/bgm.mp3');
 
@@ -475,7 +466,7 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
   for (let i = 0; i < SCENE_TIMINGS.length; i++) {
     const slot = SCENE_TIMINGS[i];
     const cleanText = String(scenes[i]?.dubbing || '')
-      .replace(/["`*_#]/g, '')
+      .replace(/["`*_#()[\]]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -496,8 +487,8 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
 
     execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${slot.rate}" --pitch="${slot.pitch}" --file "${tmpTxt}" --write-media "${rawClip}"`);
 
-    const voiceOffset = slot.sfx ? 0.42 : 0.20;
-    const maxAllowedDur = slot.duration - voiceOffset - 0.55;
+    const voiceOffset = slot.sfx ? 0.35 : 0.15;
+    const maxAllowedDur = slot.duration - voiceOffset - 0.45;
     const actualDur = getAudioDuration(rawClip);
 
     if (actualDur > maxAllowedDur && maxAllowedDur > 0.8) {
@@ -510,24 +501,25 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
     const voiceDelayMs = Math.round((slot.start + voiceOffset) * 1000);
     const vIdx = inputs.length;
     inputs.push(`-i "${fitClip}"`);
-    filterParts.push(`[${vIdx}:a]adelay=${voiceDelayMs}|${voiceDelayMs},volume=0.72[v${vIdx}]`);
+    filterParts.push(`[${vIdx}:a]adelay=${voiceDelayMs}|${voiceDelayMs},volume=0.82[v${vIdx}]`);
     voiceLabels.push(`[v${vIdx}]`);
   }
 
+  // Volume musik 35-40% saat ada dubbing sesuai Panduan Produksi
   const chosenBgm = fs.existsSync(customBgmPath) ? customBgmPath : autoBgmPath;
   const bgmIdx = inputs.length;
   inputs.push(`-stream_loop -1 -i "${chosenBgm}"`);
-  filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${fs.existsSync(customBgmPath) ? '0.55' : '1.45'},atrim=0:60[bgm_raw]`);
+  filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${fs.existsSync(customBgmPath) ? '0.45' : '1.15'},atrim=0:60[bgm_raw]`);
 
   const voiceBus = `${voiceLabels.join('')}amix=inputs=${voiceLabels.length}:duration=longest:normalize=0,apad=whole_dur=60,asplit=2[voice_main][voice_sc]`;
-  const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.05:ratio=2.2:attack=50:release=250[bgm_ducked]`;
+  const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.04:ratio=2.8:attack=40:release=260[bgm_ducked]`;
 
   const finalMixInputs = ['[voice_main]', '[bgm_ducked]', ...sfxLabels];
   const filterComplex = `${filterParts.join(';')};${voiceBus};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=60[out]`;
 
   execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
 
-  return `${TTS_VOICE} + WebAudio E-Piano/Lo-fi BGM & SFX`;
+  return `${TTS_VOICE} + Marimba 120BPM & Production SFX`;
 }
 
 async function uploadVideoToDrive(filePath, fileName) {
@@ -596,71 +588,104 @@ async function main() {
 
   const sheetRowNum = rowIndex + 2;
   const row = rows[rowIndex];
+  const epDigits = String(row[0] || '').replace(/\D/g, '') || '0';
+  const epNumInt = parseInt(epDigits, 10) || 1;
+  const calculatedDay = Math.max(1, epNumInt - 1);
+  const seasonTarget = getSeasonTarget(epNumInt);
   const epNumClean = String(row[0] || '').replace(/[^0-9a-zA-Z_-]/g, '') || '0';
+
   const ep = {
     number: epNumClean,
-    day: row[1],
-    arc: row[2],
+    digits: epDigits,
+    day: calculatedDay,
+    arc: row[2] || 'Musim 1: Modal Nekat',
     tema: row[4],
     judul: row[5],
     tabunganAwal: row[6],
     tabunganAkhir: row[7],
+    targetTabungan: seasonTarget,
     teaser: row[8]
   };
 
-  console.log(`Memproses Episode ${ep.number}: ${ep.judul || ep.tema}`);
+  console.log(`Memproses Episode ${ep.number} (Hari ke-${ep.day}): ${ep.judul || ep.tema}`);
   await updateCell(`J${sheetRowNum}`, 'Generating');
 
   let browser;
   try {
-    console.log('2. Generating naskah & adegan ber-alur cerita via Gemini Pro...');
-    const prompt = `Buat naskah animasi TikTok "Dimas Narik" 60 detik (9 adegan) yang PUNYA ALUR CERITA KUAT, LUCU, DAN EMOSIONAL dalam format JSON murni tanpa markdown.
-Data episode:
-- Episode: ${ep.number}, Hari: ${ep.day}, Arc: ${ep.arc}
-- Tema keresahan: ${ep.tema}
-- Tabungan awal: ${ep.tabunganAwal}, Tabungan akhir: ${ep.tabunganAkhir}
-- Teaser berikutnya: ${ep.teaser}
+    console.log('2. Generating naskah & adegan sesuai Panduan Produksi via Gemini Pro...');
+    const prompt = `Kamu adalah sutradara dan penulis naskah seri animasi TikTok "Dimas Narik" (60 detik, 9 adegan). Buat output JSON murni tanpa markdown.
 
-WAJIB IKUTI STRUKTUR 9 ADEGAN BERIKUT AGAR ALURNYA NYAMBUNG DARI AWAL SAMPAI AKHIR:
-- Adegan 1 (0-5s) [Hook & Situasi Awal]: Sebut hari ke-${ep.day}, posisi tabungan awal (${ep.tabunganAwal}, sebut nominalnya), dan niat Dimas mengejar target tabungan.
-- Adegan 2 (5-12s) [Mulai Narik / Orderan Masuk]: Dimas dapat orderan masuk—WAJIB sebutkan nominal ongkos/pemasukan orderannya secara spesifik (misal: "dapat orderan dua belas ribu" atau "ongkos delapan belas ribu") di dubbing maupun boxText!
-- Adegan 3 (12-18s) [Masalah Pertama Muncul]: Tiba-tiba muncul gangguan/kejutan pertama yang bikin Dimas kaget.
-- Adegan 4 (18-25s) [Eskalasi / Makin Parah]: Masalahnya berulang atau makin runyam di beberapa tempat/situasi (jika ada order tambahan atau potongan biaya, sebut nominalnya).
-- Adegan 5 (25-31s) [Usaha / Trik Dimas]: Dimas mencoba akal-akalan atau sabar menghadapi situasi itu.
-- Adegan 6 (31-39s) [Klimaks Apes!]: Usaha Dimas gagal total atau terjadi puncak kejadian paling kocak/apes!
-- Adegan 7 (39-45.5s) [Dampak Langsung & Hitungan Uang]: Sebutkan dampak ke dompet/pendapatan hari ini dengan nominal jelas (misal: "dipotong parkir enam ribu", "boncos lima belas ribu", atau "sisa bersih tujuh puluh dua ribu").
-- Adegan 8 (45.5-52.5s) [Resolusi & Tabungan]: Hitung dan sebutkan kenaikan/perubahan tabungan dari ${ep.tabunganAwal} menjadi ${ep.tabunganAkhir} (sebut selisih pemasukan bersihnya + total tabungan akhir dengan huruf) dan wajib tutup dengan kalimat "Rezeki nggak ke mana... tapi ke mana ya?"
-- Adegan 9 (52.5-60s) [Teaser Besok & CTA]: Bocorkan kelanjutan cerita untuk besok (${ep.teaser}) dan wajib diakhiri "Follow ya!"
+== DATA EPISODE ==
+- Nomor episode (internal, JANGAN ditulis di layar/dubbing): ${ep.digits}
+- Hari ke: ${ep.day} (selalu episode dikurangi 1)
+- Musim/Arc: ${ep.arc}
+- Judul target: ${ep.judul || 'OTOMATIS'}
+- Inti cerita / keresahan: ${ep.tema}
+- Saldo awal: ${ep.tabunganAwal}
+- Saldo akhir: ${ep.tabunganAkhir}
+- Target musim: Rp ${seasonTarget.toLocaleString('id-ID')}
+- Teaser besok: ${ep.teaser}
 
-Aturan ketat dubbing & catatan angka:
-- Setiap kali ada order masuk, pemasukan, atau pengeluaran/potongan di cerita, WAJIB dicatat nominal rupiahnya secara eksplisit (jangan cuma bilang "dapat orderan" atau "boncos", tapi tulis/ucapkan nominalnya seperti "orderan lima belas ribu" atau "keluar dua ribu").
-- Pastikan hitungan selisih antara tabungan awal (${ep.tabunganAwal}) dan tabungan akhir (${ep.tabunganAkhir}) konsisten dengan pemasukan/pengeluaran yang diceritakan di adegan 2–7.
-- Tulis angka nominal di teks dubbing menggunakan huruf agar natural dibaca narator (misal: "lima belas ribu", "seratus dua belas ribu"), sedangkan di boxText dan badge boleh ditulis format angka ringkas (misal: "+Rp 15.000", "-Rp 6.000").
-- Setiap adegan hanya 6 sampai 11 kata singkat dengan tanda baca ekspresif (koma, "...", atau "!").
-- Sudut pandang orang ketiga ("Dimas..."), kalimat antar adegan wajib saling menyambung sebab-akibat.
+== ATURAN CERITA & KONSISTENSI ==
+1. Berangkat dari keresahan nyata ojol/pekerja ("gue banget"). Dimas polos, pantang menyerah, tidak pernah curang; kesialannya datang dari luar.
+2. DILARANG menyebut merek aplikasi ojol, bank, atau toko sungguhan (pakai "aplikasi", "bank", "minimarket").
+3. JANGAN pernah menulis atau mengucapkan kata "Episode" di badge, teks layar, maupun dubbing. Pembuka selalu pakai hari ke-${ep.day} dan suasana hati (mood) Dimas.
+4. Catat setiap nominal pemasukan/order atau pengeluaran secara eksplisit dan konsisten dengan perubahan saldo dari ${ep.tabunganAwal} ke ${ep.tabunganAkhir}.
+5. Pilih latar dan pose berbeda di tiap adegan dari daftar berikut: "jalan", "minimarket", "pangkalan", "pasar", "kantor", "kos", "hp", "semak".
+
+== STRUKTUR 9 ADEGAN WAJIB ==
+- Adegan 1 (0:00 - 5 dtk) [Hook & Situasi Awal]: Badge maks 3 kata (contoh: "Hari ke-${ep.day}"), teks besar maks 4 kata, teks kecil maks 8 kata berisi suasana hati Dimas + saldo awal. Dubbing dibuka dengan "Hari ke-${ep.day}..."
+- Adegan 2 (0:05 - 7 dtk) [Situasi Awal / Order Masuk]: Latar tempat kejadian, sebut nominal orderan/pemasukan awal yang masuk.
+- Adegan 3 (0:12 - 6 dtk) [Masalah Pertama Muncul]: Pemicu masalah muncul (tukang parkir, notifikasi HP, cuaca, penumpang).
+- Adegan 4 (0:18 - 7 dtk) [Masalah Makin Parah]: Latar berbeda dari adegan 3, eskalasi kejadian (jika ada order/biaya tambahan sebut nominalnya).
+- Adegan 5 (0:25 - 6 dtk) [Usaha Dimas]: Dimas melakukan usaha/trik jujur menghadapi masalah itu.
+- Adegan 6 (0:31 - 8 dtk) [Puncak Kejadian]: Momen paling lucu atau paling apes, teks besar paling heboh (maks 4 kata).
+- Adegan 7 (0:39 - 6.5 dtk) [Hasil / Akibat]: Wajib isi field "moneyCard" berisi satu angka kartu uang hijau "+ Rp..." atau merah "- Rp..." (contoh: "- Rp 10.000" atau "+ Rp 72.000").
+- Adegan 8 (0:45.5 - 7 dtk) [Tabungan Berubah]: Saldo berubah dari ${ep.tabunganAwal} ke ${ep.tabunganAkhir}. Dubbing menyebut total akhir dengan huruf dan memuat kalimat khas Dimas: "Rezeki nggak ke mana... tapi ke mana ya?"
+- Adegan 9 (0:52.5 - 7.5 dtk) [Bersambung]: Badge wajib "Bersambung", teks besar wajib "DIMAS NARIK", teks kecil berisi teaser besok (${ep.teaser}), dan dubbing diakhiri teaser + "Follow ya!"
+
+== ATURAN TEKS & DUBBING ==
+- Setiap adegan maksimal 1 teks besar (MAX 4 KATA) dan 1 teks kecil (MAX 8 KATA). Tidak ada teks yang sama di dua adegan berturut-turut.
+- Dubbing: 9 paragraf polos (tanpa tanda kurung, tanpa nama pembicara, tanpa bintang), maksimal 12 kata per adegan. Tulis angka dengan huruf (contoh: "dua belas ribu", "seratus dua belas ribu").
 
 Format JSON wajib:
 {
   "judul": "MAX 3 KATA KAPITAL",
-  "caption": "1-2 kalimat cerita + pertanyaan ke penonton + #DimasNarik",
+  "caption": "1-2 kalimat cerita + pertanyaan ke penonton + #DimasNarik Day ${ep.day}",
   "scenes": [
-    { "badge": "teks badge singkat", "headline": "MAX 4 KATA", "boxText": "narasi pendek layar", "dubbing": "kalimat dubbing 6-10 kata" }
+    {
+      "bg": "jalan|minimarket|pangkalan|pasar|kantor|kos|hp|semak",
+      "badge": "MAX 3 KATA",
+      "headline": "MAX 4 KATA",
+      "boxText": "MAX 8 KATA",
+      "moneyCard": "+ Rp 0 atau kosong kecuali adegan 7",
+      "dubbing": "maksimal 12 kata tanpa angka digit"
+    }
   ]
 }
 Harus tepat 9 objek di dalam array scenes.`;
 
     const { data: scriptData, usedModel } = await generateJsonWithPro(prompt);
+    if (Array.isArray(scriptData.scenes)) {
+      if (scriptData.scenes[0]) {
+        scriptData.scenes[0].badge = `Hari ke-${ep.day}`;
+      }
+      if (scriptData.scenes[8]) {
+        scriptData.scenes[8].badge = 'Bersambung';
+        scriptData.scenes[8].headline = 'DIMAS NARIK';
+      }
+    }
 
     browser = await chromium.launch();
 
-    console.log('3. Generating dubbing dinamis + Web Audio Polifonik BGM & SFX...');
+    console.log('3. Generating dubbing + Marimba 120 BPM BGM & SFX...');
     const usedVoice = await buildSyncedAudio(browser, scriptData.scenes, 'audio.mp3');
     console.log(`Audio selesai: ${usedVoice}`);
 
-    console.log('4. Rendering frames 720p HD (Playwright + FFmpeg)...');
+    console.log('4. Rendering frames 1080x1920 Full HD (Playwright + FFmpeg)...');
     fs.mkdirSync('frames', { recursive: true });
     const templateUrl = 'file://' + path.resolve('template/episode-template.html') + '?clean=1';
-    const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
     await page.goto(templateUrl, { waitUntil: 'networkidle' });
     await page.evaluate((data) => {
       if (window.loadEpisodeData) window.loadEpisodeData(data);
@@ -678,7 +703,7 @@ Harus tepat 9 objek di dalam array scenes.`;
     }
     await browser.close();
 
-    const outputMp4 = `DimasNarik_${ep.number}_720p.mp4`;
+    const outputMp4 = `DimasNarik_Day${ep.day}_${ep.number}_1080p.mp4`;
     execSync(`ffmpeg -y -framerate ${fps} -i frames/frame_%04d.png -i audio.mp3 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest "${outputMp4}"`);
 
     console.log('5. Mengunggah video ke Google Drive...');
@@ -691,10 +716,11 @@ Harus tepat 9 objek di dalam array scenes.`;
       valueInputOption: 'USER_ENTERED',
       requestBody: { values: [[scriptData.judul]] }
     });
+    const kartuUang = scriptData.scenes?.[6]?.moneyCard || '';
     const rincianNominal = (scriptData.scenes || [])
       .map((s, idx) => `S${idx + 1}: ${s.boxText}`)
       .filter(txt => /rp|ribu|order|tarik|boncos|tabungan/i.test(txt))
-      .slice(0, 4)
+      .slice(0, 3)
       .join(' | ');
 
     await sheets.spreadsheets.values.update({
@@ -710,12 +736,12 @@ Harus tepat 9 objek di dalam array scenes.`;
           false,
           videoLink,
           scriptData.caption,
-          `${rincianNominal ? rincianNominal + ' || ' : ''}Model: ${usedModel}`
+          `${kartuUang ? 'Kartu: ' + kartuUang + ' | ' : ''}${rincianNominal ? rincianNominal + ' || ' : ''}Model: ${usedModel}`
         ]]
       }
     });
 
-    console.log(`Selesai! Episode ${ep.number} berhasil di-upload (${usedModel}): ${videoLink}`);
+    console.log(`Selesai! Hari ke-${ep.day} (Ep ${ep.number}) berhasil di-upload (${usedModel}): ${videoLink}`);
   } catch (err) {
     if (browser) await browser.close().catch(() => {});
     console.error('Terjadi error:', err);
