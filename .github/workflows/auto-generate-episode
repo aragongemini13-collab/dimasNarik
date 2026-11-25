@@ -1,0 +1,46 @@
+name: Auto Generate Episode Dimas Narik
+
+on:
+  schedule:
+    # Jalan otomatis setiap hari jam 06:00 WIB (23:00 UTC)
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      episode_number:
+        description: 'Nomor episode spesifik (kosongkan untuk ambil baris pertama berstatus Ready)'
+        required: false
+
+jobs:
+  generate-episode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python (untuk fallback TTS gratis edge-tts)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies (Playwright, FFmpeg, edge-tts)
+        run: |
+          npm install
+          npx playwright install chromium
+          pip install edge-tts
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Jalankan Pipeline Otomatis (Sheet -> Script -> Dubbing -> Video 720p HD -> Drive)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          TARGET_EPISODE: ${{ github.event.inputs.episode_number }}
+        run: node scripts/pipeline.mjs
