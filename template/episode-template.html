@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dimas Narik — Production 1080x1920 Template</title>
+<title>Dimas Narik — Template Episode v2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -616,27 +616,9 @@
         </div>
 
         <!-- Latar 2: Depan Warung (papan di atas, tidak menutupi kepala Dimas) -->
-        <div class="prop-item location-sign" id="propWarung" style="bottom:740px; left:70px; background:#5C3A2E; border-top-color:#825343; border-right-color:#3B231B; width:580px; height:320px;">
-          <div class="sign-banner" style="background:#E8503A; color:#FFF4E0; box-shadow:0 8px 0 #9E2B1B;">WARUNG KOPI</div>
-          <div style="margin-top:20px; height:175px; background:#F2A93B; border-radius:14px; border:8px solid #3B231B; position:relative; overflow:hidden;">
-            <div style="height:38px; background:repeating-linear-gradient(90deg, #E8503A 0 40px, #FFF4E0 40px 80px);"></div>
-            <div style="position:absolute; bottom:0; width:100%; height:56px; background:#7A4938;"></div>
-          </div>
-        </div>
-
-        <!-- Latar 3: Parkiran Ruko -->
-        <div class="prop-item location-sign" id="propRuko" style="bottom:740px; left:70px; background:#3A4766; border-top-color:#566994; border-right-color:#222A3D; width:620px; height:320px;">
-          <div class="sign-banner" style="background:#F2A93B; color:#2B1E4A; box-shadow:0 8px 0 #B8741E;">PARKIRAN RUKO</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px;">
-            <div style="height:155px;background:#222A3D;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
-            <div style="height:155px;background:#222A3D;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
-            <div style="height:155px;background:#F2A93B;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
-          </div>
-        </div>
-
-        <!-- Latar 4: Pangkalan Ojol (Outro, papan di atas agar tidak menutup kepala) -->
-        <div class="prop-item location-sign" id="propLocation" style="bottom:740px; left:70px; width:580px; height:320px;">
-          <div class="sign-banner" id="locationTitle">PANGKALAN OJOL</div>
+        <!-- Papan tempat generik: nama & warna dari data. Selalu di atas kepala tokoh. -->
+        <div class="prop-item location-sign" id="propPlace" style="bottom:760px; left:70px; width:600px; height:300px;">
+          <div class="sign-banner" id="placeTitle">PANGKALAN OJOL</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px;">
             <div class="win"></div><div class="win"></div><div class="win off"></div>
             <div class="win off"></div><div class="win"></div><div class="win"></div>
@@ -673,8 +655,7 @@
         <div class="actor" id="actorScooterOnly" style="left:260px; bottom:70px;"></div>
         <div class="actor" id="actorDimasStand" style="left:110px; bottom:80px;"></div>
         <div class="actor" id="actorNpc" style="left:550px; bottom:80px;"></div>
-        <div class="actor" id="actorJarwo" style="left:520px; bottom:60px;"></div>
-
+        
         <div class="actor" id="fxWaves" style="left:510px; bottom:680px;">
           <div class="wave-ring" id="wave1"></div>
           <div class="wave-ring" id="wave2"></div>
@@ -722,42 +703,61 @@
 </div>
 
 <script>
-  // --- Fixed 9-Scene Timing Blueprint (Total: 60s) ---
-  const SCENE_SLOTS = [
-    { start: 0,    end: 5,    mode: 'intro',     pill: '',      gold: false, riding: true  },
-    { start: 5,    end: 12,   mode: 'parked',    pill: 'green', gold: false, riding: false },
-    { start: 12,   end: 18,   mode: 'npc_pop',   pill: '',      gold: true,  riding: false },
-    { start: 18,   end: 25,   mode: 'escalate',  pill: '',      gold: true,  riding: true  },
-    { start: 25,   end: 31,   mode: 'effort',    pill: 'green', gold: false, riding: false },
-    { start: 31,   end: 39,   mode: 'climax',    pill: '',      gold: true,  riding: false },
-    { start: 39,   end: 45.5, mode: 'aftermath', pill: '',      gold: true,  riding: false },
-    { start: 45.5, end: 52.5, mode: 'savings',   pill: 'green', gold: false, riding: true  },
-    { start: 52.5, end: 60,   mode: 'outro',     pill: '',      gold: false, riding: true  }
-  ];
+  /* =====================================================================
+     DIMAS NARIK — TEMPLATE EPISODE v2
+     Yang perlu diganti setiap episode HANYA objek EPISODE di bawah ini.
+     Jangan ubah kode di bawah garis "MESIN TEMPLATE".
 
-  let EPISODE_DATA = {
-    number: 6,
-    day: 5,
-    arc: 'Musim 1: Modal Nekat',
+     Pilihan per adegan:
+       latar : 'jalan' | 'minimarket' | 'semak' | 'tempat' | 'hp'
+       tempat: nama papan (dipakai kalau latar 'tempat'), mis. 'WARUNG KOPI', 'PASAR', 'KOS BU RATMI'
+       warna : warna papan tempat: 'coklat' | 'biru' | 'merah' | 'hijau' | 'ungu'
+       dimas : 'motor' | 'berdiri' | 'dorong' | 'tidak'
+       tokoh : 'tidak' | 'parkir' | 'jarwo' | 'ratmi' | 'harjo' | 'penumpang' | 'sari'
+       aksi  : 'jalan' | 'masuk' | 'kaget' | 'muncul' | 'sedih' | 'senang' | 'diam'
+       label : teks pil kecil (maks 3 kata)
+       judul : teks besar (maks 4 kata)
+       kartuUang: '' atau '+ Rp 80.000' / '- Rp 8.000' (biasanya di adegan 7)
+       hp    : null atau { judul: 'Sari', pesan: 'Semangat Mas!' }
+     cuaca episode: 'senja' | 'hujan' | 'malam'
+     ===================================================================== */
+  const EPISODE = {
+    nomor: 6,
+    hari: 5,
+    cuaca: 'senja',
     tabunganAwal: 40000,
     tabunganAkhir: 112000,
-    targetTabungan: 5000000,
-    judul: 'PARKIR GAIB',
-    teaser: 'Tips sukses dari Bang Jarwo',
-    scenes: [
-      { bg: 'jalan',      badge: 'Hari ke-5',       headline: 'PARKIR GAIB',        boxText: 'Lagi semangat ngejar mahar. Saldo empat puluh ribu.', moneyCard: '' },
-      { bg: 'minimarket', badge: 'Order Masuk',     headline: 'DAPAT DUA PULUH',    boxText: 'Mampir minimarket bentar, halaman parkir kosong melompong.', moneyCard: '' },
-      { bg: 'minimarket', badge: 'Masalah Muncul',  headline: 'MUNCUL DARI MANA?!', boxText: 'Pas keluar bawa minum, tiba-tiba ada peluit berbunyi!', moneyCard: '' },
-      { bg: 'pasar',      badge: 'Makin Parah',     headline: 'ADA DI MANA-MANA!',  boxText: 'Ke pasar ada, minggir bentar pun tetap ada.', moneyCard: '' },
-      { bg: 'jalan',      badge: 'Mode Ninja',      headline: 'DORONG PELAN-PELAN', boxText: 'Matiin mesin, dorong motor pelan biar nggak ketahuan.', moneyCard: '' },
-      { bg: 'semak',      badge: 'Puncak Apes',     headline: 'KENA JUGA!',         boxText: 'Lompat dari semak-semak kayak ninja beneran!', moneyCard: '' },
-      { bg: 'jalan',      badge: 'Hasil Hari Ini',  headline: 'RECEH LUDES!',       boxText: 'Uang receh habis buat parkir di mana-mana.', moneyCard: '- Rp 10.000' },
-      { bg: 'hp',         badge: 'Tabungan Naik',   headline: 'RP 112.000',         boxText: 'Rezeki nggak ke mana... tapi ke mana ya?', moneyCard: '' },
-      { bg: 'pangkalan',  badge: 'Bersambung',      headline: 'DIMAS NARIK',        boxText: 'Besok: tips sukses dari Bang Jarwo!', moneyCard: '' }
+    target: 5000000,
+    teaser: 'tips sukses dari Bang Jarwo',
+    adegan: [
+      { latar: 'jalan',      dimas: 'motor',   tokoh: 'tidak',  aksi: 'jalan',  label: 'Hari ke-5',      judul: 'Parkir Gaib' },
+      { latar: 'minimarket', dimas: 'berdiri', tokoh: 'tidak',  aksi: 'masuk',  label: 'Orderan Masuk',  judul: 'Dapat Orderan Bagus' },
+      { latar: 'minimarket', dimas: 'berdiri', tokoh: 'parkir', aksi: 'muncul', label: 'Parkir Pertama', judul: 'Muncul Dari Mana?!' },
+      { latar: 'tempat', tempat: 'WARUNG KOPI', warna: 'coklat', dimas: 'motor', tokoh: 'parkir', aksi: 'kaget', label: 'Makin Parah', judul: 'Ada Di Mana-Mana' },
+      { latar: 'tempat', tempat: 'PINGGIR JALAN', warna: 'ungu', dimas: 'dorong', tokoh: 'tidak', aksi: 'jalan', label: 'Trik Dimas', judul: 'Dorong Pelan-Pelan' },
+      { latar: 'semak',      dimas: 'motor',   tokoh: 'parkir', aksi: 'muncul', label: 'Puncak Apes',    judul: 'Keluar Dari Semak' },
+      { latar: 'tempat', tempat: 'PARKIRAN RUKO', warna: 'biru', dimas: 'motor', tokoh: 'tidak', aksi: 'sedih', label: 'Hasil Bersih', judul: 'Masih Untung', kartuUang: '+ Rp 72.000' },
+      { latar: 'jalan',      dimas: 'motor',   tokoh: 'tidak',  aksi: 'senang', label: 'Tabungan Naik',  judul: '', hp: { judul: 'Sari', pesan: 'Alhamdulillah nambah!' } },
+      { latar: 'tempat', tempat: 'PANGKALAN OJOL', warna: 'merah', dimas: 'motor', tokoh: 'jarwo', aksi: 'masuk', label: 'Bersambung', judul: 'Dimas Narik' }
     ]
   };
 
-  // --- Faceless 3D Toy Vector Characters (No eyes/mouth, large >= 50% screen height, scooter facing LEFT) ---
+  /* =========================== MESIN TEMPLATE =========================== */
+
+  const SLOTS = [
+    { start: 0, end: 5 }, { start: 5, end: 12 }, { start: 12, end: 18 },
+    { start: 18, end: 25 }, { start: 25, end: 31 }, { start: 31, end: 39 },
+    { start: 39, end: 45.5 }, { start: 45.5, end: 52.5 }, { start: 52.5, end: 60 }
+  ];
+  const DURATION = 60;
+  const SIGN_COLORS = {
+    coklat: ['#5C3A2E', '#825343', '#3B231B', '#E8503A', '#FFF4E0', '#9E2B1B'],
+    biru:   ['#3A4766', '#566994', '#222A3D', '#F2A93B', '#2B1E4A', '#B8741E'],
+    merah:  ['#6E2F36', '#9A4550', '#45191F', '#F2A93B', '#2B1E4A', '#B8741E'],
+    hijau:  ['#2F5C45', '#43815F', '#1C3A2B', '#FFF4E0', '#2B1E4A', '#C9B99E'],
+    ungu:   ['#4B356B', '#664B8C', '#2E1F45', '#E8503A', '#FFF4E0', '#9E2B1B']
+  };
+
   function svgDimasScooter() {
     return `<svg width="680" height="720" viewBox="0 0 460 480">
       <!-- Ground shadow -->
@@ -857,379 +857,330 @@
     </svg>`;
   }
 
-  // Build diagonal rain lines SVG
+  
+
+  // Pemeran pendukung tambahan, gaya sama: figur mainan tanpa wajah
+  function svgPerson(o) {
+    return `<svg width="380" height="820" viewBox="0 0 230 500">
+      <ellipse cx="115" cy="482" rx="72" ry="15" fill="rgba(12,8,24,0.45)"/>
+      <rect x="80" y="310" width="28" height="166" rx="14" fill="${o.legs || '#231D36'}"/>
+      <rect x="122" y="310" width="28" height="166" rx="14" fill="${o.legs || '#231D36'}"/>
+      ${o.dress ? `<path d="M58 180 Q115 150 172 180 L186 400 L44 400 Z" fill="${o.body}"/>` : `<rect x="64" y="165" width="102" height="168" rx="40" fill="${o.body}"/>`}
+      ${o.pattern || ''}
+      <path d="M74 205 L40 270" stroke="${o.arm || o.body}" stroke-width="26" stroke-linecap="round"/>
+      <circle cx="115" cy="104" r="46" fill="${o.skin || '#D4884E'}"/>
+      ${o.head || '<path d="M66 94 A50 40 0 0 1 164 94 Z" fill="#231D36"/>'}
+      ${o.extra || ''}
+    </svg>`;
+  }
+  const NPC_SVG = {
+    parkir: () => svgNpc(),
+    jarwo: () => svgBangJarwo(),
+    penumpang: () => svgPerson({ body: '#5FA0D8', head: '<path d="M66 94 A50 40 0 0 1 164 94 Z" fill="#231D36"/>' }),
+    ratmi: () => svgPerson({ body: '#D86A8C', dress: true, legs: '#E09A63',
+      pattern: '<circle cx="90" cy="230" r="10" fill="#FFF4E0"/><circle cx="140" cy="270" r="10" fill="#FFF4E0"/><circle cx="100" cy="330" r="10" fill="#FFF4E0"/><circle cx="150" cy="360" r="10" fill="#FFF4E0"/>',
+      head: '<path d="M68 96 A48 44 0 0 1 162 96 Z" fill="#3A2A2A"/><circle cx="92" cy="62" r="14" fill="#F2A93B"/><circle cx="122" cy="56" r="14" fill="#F2A93B"/><circle cx="150" cy="66" r="14" fill="#F2A93B"/>',
+      extra: '<rect x="150" y="230" width="52" height="66" rx="6" fill="#FFF4E0" stroke="#2B1E4A" stroke-width="5"/>' }),
+    harjo: () => svgPerson({ body: '#8A5A2E',
+      pattern: '<path d="M70 200 h92 M70 240 h92 M70 280 h92" stroke="#F2A93B" stroke-width="8" stroke-dasharray="14 10"/>',
+      head: '<rect x="70" y="50" width="90" height="40" rx="10" fill="#1A1526"/><rect x="74" y="104" width="34" height="18" rx="9" fill="none" stroke="#1A1526" stroke-width="5"/><rect x="118" y="104" width="34" height="18" rx="9" fill="none" stroke="#1A1526" stroke-width="5"/>' }),
+    sari: () => svgPerson({ body: '#FFF4E0', legs: '#2B1E4A', arm: '#E8D7BC',
+      head: '<path d="M62 120 A53 70 0 0 1 168 120 L172 200 L58 200 Z" fill="#E8503A"/><circle cx="115" cy="110" r="38" fill="#E09A63"/>',
+      extra: '<rect x="20" y="250" width="70" height="52" rx="8" fill="#F2A93B" stroke="#B8741E" stroke-width="5"/>' })
+  };
+
   function buildRainLines() {
     const svg = document.getElementById('rainLayer');
     let lines = '';
-    for (let i = 0; i < 48; i++) {
-      const x = (i * 97) % 1080;
-      const y = (i * 173) % 1920;
-      lines += `<line class="rain-drop" data-x="${x}" data-y="${y}" x1="${x}" y1="${y}" x2="${x - 24}" y2="${y + 72}" stroke="#7CC6FE" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 97) % 1080, y = (i * 173) % 1920;
+      lines += `<line class="rain-drop" data-x="${x}" data-y="${y}" stroke="#7CC6FE" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
     }
     svg.innerHTML = lines;
   }
   buildRainLines();
 
-  // Mount SVGs
-  const cameraRig = document.getElementById('cameraRig');
-  const skyBackdrop = document.getElementById('skyBackdrop');
-  const rainLayer = document.getElementById('rainLayer');
-  const elDimasScooter = document.getElementById('actorDimasScooter');
-  const elScooterOnly = document.getElementById('actorScooterOnly');
-  const elDimasStand = document.getElementById('actorDimasStand');
-  const elNpc = document.getElementById('actorNpc');
-  const elJarwo = document.getElementById('actorJarwo');
-  const elFxWaves = document.getElementById('fxWaves');
-
-  elDimasScooter.innerHTML = svgDimasScooter();
-  elScooterOnly.innerHTML = svgScooterOnly();
-  elDimasStand.innerHTML = svgDimasStanding();
-  elNpc.innerHTML = svgNpc();
-  elJarwo.innerHTML = svgBangJarwo();
-
-  const stage = document.getElementById('stage');
-  const viewport = document.getElementById('viewport');
-  const skylineBack = document.getElementById('skylineBack');
-  const skylineFront = document.getElementById('skylineFront');
-  const roadDashes = document.getElementById('roadDashes');
-  const savingsText = document.getElementById('savingsText');
-  const progressFill = document.getElementById('progressFill');
-  const uiBadge = document.getElementById('uiBadge');
-  const uiHeadline = document.getElementById('uiHeadline');
-  const outroLines = document.getElementById('outroLines');
-  const outroLineMain = document.getElementById('outroLineMain');
-  const outroLineCta = document.getElementById('outroLineCta');
-  const moneyCard = document.getElementById('moneyCard');
-  const propMinimarket = document.getElementById('propMinimarket');
-  const propWarung = document.getElementById('propWarung');
-  const propRuko = document.getElementById('propRuko');
-  const propLocation = document.getElementById('propLocation');
-  const locationTitle = document.getElementById('locationTitle');
-  const propBush = document.getElementById('propBush');
-  const propPhone = document.getElementById('propPhone');
-  const phoneBubble = document.getElementById('phoneBubble');
-  const scrubber = document.getElementById('scrubber');
-  const timeDisplay = document.getElementById('timeDisplay');
-  const btnPlay = document.getElementById('btnPlay');
-  const btnRestart = document.getElementById('btnRestart');
-
-  function parseMoney(val, fallback) {
-    if (typeof val === 'number' && !Number.isNaN(val)) return val;
-    if (typeof val === 'string') {
-      const cleaned = val.replace(/[^0-9-]/g, '');
-      const parsed = parseInt(cleaned, 10);
-      if (!Number.isNaN(parsed)) return parsed;
-    }
-    return fallback;
-  }
-
-  function formatRupiah(num) {
-    return 'Rp ' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
-
-  function formatNumberOnly(num) {
-    return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
-
-  window.loadEpisodeData = function(data) {
-    if (!data) return;
-    const awal = parseMoney(data.tabunganAwal, EPISODE_DATA.tabunganAwal);
-    const akhir = parseMoney(data.tabunganAkhir, EPISODE_DATA.tabunganAkhir);
-    const target = parseMoney(data.targetTabungan, 5000000);
-
-    EPISODE_DATA = {
-      ...EPISODE_DATA,
-      ...data,
-      tabunganAwal: awal,
-      tabunganAkhir: akhir,
-      targetTabungan: target,
-      scenes: Array.isArray(data.scenes) && data.scenes.length >= 9
-        ? data.scenes.slice(0, 9)
-        : EPISODE_DATA.scenes
-    };
-    renderAt(currentTime);
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    stage: $('stage'), viewport: $('viewport'), rig: $('cameraRig'), sky: $('skyBackdrop'), rain: $('rainLayer'),
+    back: $('skylineBack'), front: $('skylineFront'), dashes: $('roadDashes'),
+    savings: $('savingsText'), fill: $('progressFill'), badge: $('uiBadge'), title: $('uiHeadline'),
+    outro: $('outroLines'), outroMain: $('outroLineMain'), outroCta: $('outroLineCta'), money: $('moneyCard'),
+    mini: $('propMinimarket'), place: $('propPlace'), placeTitle: $('placeTitle'), bush: $('propBush'),
+    phone: $('propPhone'), phoneHead: $('phoneHeader'), phoneMsg: $('phoneBubble'),
+    ride: $('actorDimasScooter'), scooter: $('actorScooterOnly'), stand: $('actorDimasStand'), npc: $('actorNpc'), waves: $('fxWaves'),
+    scrub: $('scrubber'), time: $('timeDisplay'), play: $('btnPlay'), restart: $('btnRestart')
   };
+  // Semak dipindah ke lapisan tokoh supaya tukang parkir benar-benar bisa muncul dari BALIK semak
+  document.querySelector('.char-layer').appendChild(el.bush);
+  el.bush.style.bottom = '190px';
+  el.ride.innerHTML = svgDimasScooter();
+  el.scooter.innerHTML = svgScooterOnly();
+  el.stand.innerHTML = svgDimasStanding();
+  let npcType = '';
 
-  let currentTime = 0;
-  let playing = true;
-  let lastTs = null;
+  const rupiah = (n) => 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const angka = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
 
-  function fitStage() {
-    const scale = viewport.clientWidth / 1080;
-    stage.style.transform = `scale(${scale})`;
+  // Cek data supaya kesalahan kelihatan di console, bukan di video
+  (function validate() {
+    if (!Array.isArray(EPISODE.adegan) || EPISODE.adegan.length !== 9) console.warn('EPISODE.adegan harus berisi tepat 9 adegan.');
+    EPISODE.adegan.forEach((a, i) => {
+      if ((a.judul || '').split(/\s+/).filter(Boolean).length > 4) console.warn(`Adegan ${i + 1}: judul lebih dari 4 kata.`);
+      if (a.latar === 'tempat' && !a.tempat) console.warn(`Adegan ${i + 1}: latar 'tempat' butuh nama tempat.`);
+    });
+  })();
+
+  // Semua elemen dikembalikan ke keadaan awal tiap frame, supaya tidak ada posisi yang "bocor" antar adegan
+  function resetAll() {
+    [el.mini, el.place, el.bush, el.phone, el.ride, el.scooter, el.stand, el.npc, el.waves].forEach((e) => {
+      e.classList.remove('show');
+      e.style.transform = '';
+    });
+    el.npc.style.bottom = '80px'; el.npc.style.zIndex = ''; el.npc.style.left = '600px';
+    el.bush.style.zIndex = '21';
+    el.outro.classList.remove('show');
+    el.money.classList.remove('show', 'minus');
+    el.rain.classList.remove('show');
   }
-  window.addEventListener('resize', fitStage);
 
-  function hideAllVisuals() {
-    [propMinimarket, propWarung, propRuko, propLocation, propBush, propPhone].forEach(el => el.classList.remove('show'));
-    [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves]
-      .forEach(el => el.classList.remove('show'));
-    outroLines.classList.remove('show');
-    moneyCard.classList.remove('show', 'minus');
-    rainLayer.classList.remove('show');
+  function setNpc(type) {
+    if (type !== npcType) { el.npc.innerHTML = (NPC_SVG[type] || NPC_SVG.penumpang)(); npcType = type; }
   }
+
+  function setPlace(a) {
+    const c = SIGN_COLORS[a.warna] || SIGN_COLORS.ungu;
+    el.place.style.background = c[0]; el.place.style.borderTopColor = c[1]; el.place.style.borderRightColor = c[2];
+    el.placeTitle.style.background = c[3]; el.placeTitle.style.color = c[4]; el.placeTitle.style.boxShadow = `0 8px 0 ${c[5]}`;
+    el.placeTitle.textContent = (a.tempat || '').toUpperCase();
+    // Tokoh berdiri lebih tinggi dari Dimas di motor: naikkan papan supaya tidak tertutup kepala
+    const tall = a.dimas === 'berdiri' || a.dimas === 'dorong' || (a.tokoh && a.tokoh !== 'tidak');
+    el.place.style.bottom = tall ? '990px' : '760px';
+    el.place.style.height = tall ? '230px' : '300px';
+    el.place.classList.add('show');
+  }
+
+  let current = 0, playing = true, lastTs = null, externalControl = false;
 
   function renderAt(t) {
-    currentTime = Math.max(0, Math.min(60, t));
-    scrubber.value = currentTime.toFixed(1);
-    const mm = String(Math.floor(currentTime / 60)).padStart(2, '0');
-    const ss = String(Math.floor(currentTime % 60)).padStart(2, '0');
-    timeDisplay.textContent = `${mm}:${ss} / 01:00`;
+    current = Math.max(0, Math.min(DURATION, t));
+    el.scrub.value = current.toFixed(1);
+    el.time.textContent = `00:${String(Math.floor(current)).padStart(2, '0')} / 01:00`.replace('00:60', '01:00');
 
-    let idx = SCENE_SLOTS.length - 1;
-    for (let i = 0; i < SCENE_SLOTS.length; i++) {
-      if (currentTime >= SCENE_SLOTS[i].start && currentTime < SCENE_SLOTS[i].end) {
-        idx = i;
-        break;
-      }
-    }
+    let idx = SLOTS.findIndex((s) => current >= s.start && current < s.end);
+    if (idx < 0) idx = 8;
+    const slot = SLOTS[idx], a = EPISODE.adegan[idx] || {};
+    const lt = current - slot.start, dur = slot.end - slot.start;
+    resetAll();
 
-    const slot = SCENE_SLOTS[idx];
-    const sceneData = EPISODE_DATA.scenes[idx] || {};
-    const localT = currentTime - slot.start;
-    const duration = slot.end - slot.start;
+    // Kamera selalu zoom pelan
+    el.rig.style.transform = `scale(${(1 + (lt / dur) * 0.055).toFixed(4)})`;
 
-    // 1. Slow Camera Zoom (2% - 7% per scene, never static)
-    const zoomAmount = 1.0 + (localT / duration) * 0.055;
-    cameraRig.style.transform = `scale(${zoomAmount.toFixed(4)})`;
-
-    // 2. Sky Weather/Time Mood
-    const temaLower = String(EPISODE_DATA.tema || '').toLowerCase();
-    const bgType = String(sceneData.bg || 'jalan').toLowerCase();
-    if (temaLower.includes('hujan') || temaLower.includes('banjir') || bgType === 'hujan') {
-      skyBackdrop.className = 'sky-backdrop rain';
-      rainLayer.classList.add('show');
-      document.querySelectorAll('.rain-drop').forEach(line => {
-        const bx = parseFloat(line.getAttribute('data-x'));
-        const by = parseFloat(line.getAttribute('data-y'));
-        const ny = (by + currentTime * 950) % 1920;
-        const nx = (bx - currentTime * 310 + 10800) % 1080;
-        line.setAttribute('x1', nx);
-        line.setAttribute('y1', ny);
-        line.setAttribute('x2', nx - 24);
-        line.setAttribute('y2', ny + 72);
+    // Cuaca
+    const cuaca = EPISODE.cuaca || 'senja';
+    el.sky.className = 'sky-backdrop' + (cuaca === 'hujan' ? ' rain' : cuaca === 'malam' ? ' night' : '');
+    if (cuaca === 'hujan') {
+      el.rain.classList.add('show');
+      document.querySelectorAll('.rain-drop').forEach((l) => {
+        const ny = (+l.dataset.y + current * 950) % 1920, nx = (+l.dataset.x - current * 310 + 10800) % 1080;
+        l.setAttribute('x1', nx); l.setAttribute('y1', ny); l.setAttribute('x2', nx - 24); l.setAttribute('y2', ny + 72);
       });
-    } else if (temaLower.includes('malam') || temaLower.includes('subuh')) {
-      skyBackdrop.className = 'sky-backdrop night';
-    } else {
-      skyBackdrop.className = 'sky-backdrop';
     }
 
-    // 3. Text UI (Only Label + Big Title, NO small narration boxes)
-    const isUp = EPISODE_DATA.tabunganAkhir >= EPISODE_DATA.tabunganAwal;
-    uiBadge.className = 'pill ' + (idx === 7 ? (isUp ? 'green' : '') : slot.pill);
-    uiBadge.textContent = sceneData.badge || (idx === 0 ? `Hari ke-${EPISODE_DATA.day}` : `Adegan ${idx + 1}`);
-    uiHeadline.className = 'big-title' + (slot.gold ? ' gold' : '');
-    uiHeadline.textContent = sceneData.headline || EPISODE_DATA.judul;
-    if (idx === 8) {
-      const teaserText = EPISODE_DATA.teaser || 'tips sukses dari Bang Jarwo';
-      outroLineMain.textContent = teaserText.toLowerCase().startsWith('besok:') ? teaserText : `Besok: ${teaserText}`;
-      outroLineCta.textContent = 'Follow biar nggak ketinggalan!';
-      outroLines.classList.add('show');
-    }
+    // Teks: hanya label + judul
+    const naik = EPISODE.tabunganAkhir >= EPISODE.tabunganAwal;
+    const goodNews = ['senang', 'masuk'].includes(a.aksi) && idx !== 8;
+    el.badge.className = 'pill' + ((idx === 7 && naik) || goodNews ? ' green' : '');
+    el.badge.textContent = a.label || (idx === 0 ? `Hari ke-${EPISODE.hari}` : '');
+    el.title.className = 'big-title' + (['kaget', 'muncul', 'sedih'].includes(a.aksi) ? ' gold' : '');
+    el.title.textContent = a.judul || '';
 
-    // 4. Parallax Road & Skyline (Scooter faces LEFT, background scrolls RIGHT)
-    const scrollPhase = slot.riding ? currentTime : 0;
-    const roadOffset = (scrollPhase * 780) % 1080;
-    const frontOffset = (scrollPhase * 140) % 1080;
-    const backOffset = (scrollPhase * 70) % 1080;
-    roadDashes.style.transform = `translateX(${(-1080 + roadOffset).toFixed(1)}px)`;
-    skylineFront.style.transform = `translateX(${(-1080 + frontOffset).toFixed(1)}px)`;
-    skylineBack.style.transform = `translateX(${(-1080 + backOffset).toFixed(1)}px)`;
+    // Jalan bergerak hanya saat Dimas melaju
+    const melaju = a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'dorong');
+    const sp = melaju ? current : 0;
+    el.dashes.style.transform = `translateX(${(-1080 + (sp * (a.dimas === 'dorong' ? 180 : 780)) % 1080).toFixed(1)}px)`;
+    el.front.style.transform = `translateX(${(-1080 + (sp * 140) % 1080).toFixed(1)}px)`;
+    el.back.style.transform = `translateX(${(-1080 + (sp * 70) % 1080).toFixed(1)}px)`;
 
-    // 5. Savings Bar (Only changes in Scene 8: 45.5s -> 49.0s, rounded to nearest 1.000!)
-    const awal = EPISODE_DATA.tabunganAwal;
-    const akhir = EPISODE_DATA.tabunganAkhir;
-    const target = Math.max(1, EPISODE_DATA.targetTabungan);
-    let currentSavings = awal;
+    // Meteran: hanya berubah di adegan 8, dibulatkan ke ribuan
+    const awal = EPISODE.tabunganAwal, akhir = EPISODE.tabunganAkhir, target = Math.max(1, EPISODE.target);
+    let saldo = awal;
+    if (current >= 45.5) {
+      const p = clamp01((current - 45.5) / 3.5);
+      saldo = p >= 1 ? akhir : Math.round((awal + (akhir - awal) * easeOut(p)) / 1000) * 1000;
+      el.fill.className = 'progress-fill ' + (naik ? 'up' : 'down');
+      if (idx === 7 && !a.judul) el.title.textContent = rupiah(saldo);
+    } else el.fill.className = 'progress-fill';
+    el.fill.style.width = `${Math.max(3, Math.min(100, (saldo / target) * 100)).toFixed(2)}%`;
+    el.savings.textContent = `${rupiah(saldo)} / ${angka(target)}`;
 
-    if (currentTime >= 45.5) {
-      const p = Math.min(1, (currentTime - 45.5) / 3.5);
-      const eased = 1 - Math.pow(1 - p, 3);
-      const rawSavings = awal + (akhir - awal) * eased;
-      currentSavings = p >= 1 ? akhir : Math.round(rawSavings / 1000) * 1000;
-      progressFill.className = 'progress-fill ' + (isUp ? 'up' : 'down');
-      if (idx === 7) {
-        uiHeadline.textContent = formatRupiah(currentSavings).toUpperCase();
-      }
-    } else {
-      progressFill.className = 'progress-fill';
-    }
+    // Latar
+    if (a.latar === 'minimarket') el.mini.classList.add('show');
+    if (a.latar === 'tempat') setPlace(a);
+    if (a.latar === 'semak') { el.bush.classList.add('show'); el.bush.style.left = '540px'; el.bush.style.transform = `rotate(${Math.sin(lt * (a.aksi === 'muncul' ? 26 : 4)) * (a.aksi === 'muncul' && lt < 1.6 ? 5 : 1.5)}deg)`; }
 
-    const pct = Math.max(3, Math.min(100, (currentSavings / target) * 100));
-    progressFill.style.width = `${pct.toFixed(2)}%`;
-    savingsText.textContent = `${formatRupiah(currentSavings)} / ${formatNumberOnly(target)}`;
+    // Gerak umum
+    const bob = Math.sin(current * 15) * 9;
+    const kaget = lt < 0.6 ? -Math.sin((lt / 0.6) * Math.PI) * 58 : 0;
+    const masuk = easeOut(lt / 1.1);
+    const pop = Math.min(1, 0.35 + (lt / 0.4) * 0.65);
 
-    // 6. Character & Background Choreography
-    hideAllVisuals();
-    if (skyBackdrop.classList.contains('rain')) rainLayer.classList.add('show');
-
-    const bounceY = Math.sin(currentTime * 15) * 9;
-    const popScale = Math.min(1, 0.35 + (localT / 0.4) * 0.65);
-    const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 58 : 0;
-    const subtleLeftGlide = (localT / duration) * 35;
-
+    // Dimas
     const rideHead = document.getElementById('dimasRideHead');
     const standHead = document.getElementById('dimasStandHead');
-    if (rideHead) {
-      if (idx === 6) rideHead.style.transform = 'rotate(-16deg)';
-      else if (idx === 7 || idx === 8) rideHead.style.transform = `rotate(${Math.sin(localT * 10) * 6}deg)`;
-      else rideHead.style.transform = 'rotate(0deg)';
-    }
-    if (standHead) {
-      standHead.style.transform = `rotate(${Math.sin(localT * 6) * 8}deg)`;
+    const headRot = a.aksi === 'sedih' ? -16 : a.aksi === 'senang' ? Math.sin(lt * 10) * 6 : a.aksi === 'kaget' && lt < 0.8 ? 10 : Math.sin(lt * 2) * 3;
+    if (rideHead) rideHead.style.transform = `rotate(${headRot}deg)`;
+    if (standHead) standHead.style.transform = `rotate(${headRot}deg)`;
+    const jump = (a.aksi === 'kaget' || (a.aksi === 'muncul' && a.tokoh !== 'tidak')) ? kaget : 0;
+
+    if (a.dimas === 'motor') {
+      el.ride.classList.add('show');
+      const x = a.aksi === 'masuk' ? 520 - masuk * 380 : a.aksi === 'jalan' ? 230 - (lt / dur) * 30 : 110;
+      el.ride.style.left = `${x.toFixed(1)}px`;
+      el.ride.style.transform = `translateY(${((a.aksi === 'jalan' || a.aksi === 'masuk' ? bob : 0) + jump).toFixed(1)}px)`;
+    } else if (a.dimas === 'berdiri') {
+      el.scooter.classList.add('show'); el.scooter.style.left = '360px';
+      el.stand.classList.add('show');
+      el.stand.style.left = `${(a.aksi === 'masuk' ? 60 + masuk * 70 : 130).toFixed(1)}px`;
+      el.stand.style.transform = `translateY(${jump.toFixed(1)}px)`;
+    } else if (a.dimas === 'dorong') {
+      const step = (lt / dur) * 90, walk = Math.abs(Math.sin(lt * 9)) * -10;
+      el.scooter.classList.add('show'); el.scooter.style.left = `${(260 - step).toFixed(1)}px`;
+      el.scooter.style.transform = `translateY(${(walk * 0.4).toFixed(1)}px)`;
+      el.stand.classList.add('show'); el.stand.style.left = `${(395 - step).toFixed(1)}px`;
+      el.stand.style.transform = `translateY(${walk.toFixed(1)}px) rotate(-6deg)`;
     }
 
-    if (slot.mode === 'intro') {
-      // Adegan 1: Jalan kota senja
-      elDimasScooter.classList.add('show');
-      const enterProgress = Math.min(1, localT / 1.1);
-      const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
-      const introX = 360 - easedEnter * 90 - subtleLeftGlide * 0.4;
-      elDimasScooter.style.left = `${introX.toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
-    } else if (slot.mode === 'parked') {
-      // Adegan 2: Parkir depan minimarket
-      propMinimarket.classList.add('show');
-      elScooterOnly.classList.add('show');
-      elScooterOnly.style.left = '360px';
-      elDimasStand.classList.add('show');
-      elDimasStand.style.left = `${(110 + Math.min(1, localT / 3.5) * 40).toFixed(1)}px`;
-    } else if (slot.mode === 'npc_pop') {
-      // Adegan 3 (Latar 1): Depan Minimarket
-      propMinimarket.classList.add('show');
-      elScooterOnly.classList.add('show');
-      elScooterOnly.style.left = '360px';
-      elDimasStand.classList.add('show');
-      elDimasStand.style.left = '130px';
-      elDimasStand.style.transform = `translateY(${shockY}px)`;
-      elNpc.classList.add('show');
-      elNpc.style.left = '560px';
-      elNpc.style.transform = `scale(${popScale})`;
-    } else if (slot.mode === 'escalate') {
-      // Adegan 4 (Latar 2): Pinggir Jalan Dekat Semak
-      propBush.classList.add('show');
-      propBush.style.left = '460px';
-      propBush.style.transform = `rotate(${Math.sin(localT * 10) * 3}deg)`;
-      elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(130 - subtleLeftGlide * 0.4).toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
-      elNpc.classList.add('show');
-      elNpc.style.left = '600px';
-      const cyclePop = Math.min(1, 0.45 + ((localT % 2.3) / 0.35) * 0.55);
-      elNpc.style.transform = `scale(${cyclePop})`;
-    } else if (slot.mode === 'effort') {
-      // Adegan 5 (Latar 3): Depan Warung + Dimas BERJALAN sambil MENDORONG motor (bukan naik motor)
-      propWarung.classList.add('show');
-      const walkStep = (localT / duration) * 90;
-      const walkBob = Math.abs(Math.sin(localT * 9)) * -10;
-      elScooterOnly.classList.add('show');
-      elScooterOnly.style.left = `${(260 - walkStep).toFixed(1)}px`;
-      elScooterOnly.style.transform = `translateY(${(walkBob * 0.4).toFixed(1)}px)`;
-      elDimasStand.classList.add('show');
-      // Dimas berjalan di samping kanan setang motor sambil mendorong ke kiri
-      elDimasStand.style.left = `${(395 - walkStep).toFixed(1)}px`;
-      elDimasStand.style.transform = `translateY(${walkBob.toFixed(1)}px) rotate(-6deg)`;
-    } else if (slot.mode === 'climax') {
-      // Adegan 6 ("Keluar dari Semak"): Semak hijau besar di samping jalan & tukang parkir muncul dari balik semak
-      elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '90px';
-      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * -0.08}deg)`;
-      const emergeProgress = Math.min(1, localT / 1.4);
-      const emergeX = 630 - emergeProgress * 120;
-      const emergeLift = emergeProgress * 95;
-      elNpc.classList.add('show');
-      elNpc.style.zIndex = '19';
-      elNpc.style.left = `${emergeX.toFixed(1)}px`;
-      elNpc.style.bottom = `${(55 + emergeLift).toFixed(1)}px`;
-      elNpc.style.transform = `scale(${popScale})`;
-      propBush.classList.add('show');
-      propBush.style.zIndex = '21';
-      propBush.style.left = '540px';
-      propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
-      elFxWaves.classList.add('show');
-      ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
-        const phase = (localT + i * 0.3) % 0.9 / 0.9;
-        const w = document.getElementById(id);
-        w.style.transform = `scale(${0.4 + phase * 2.0})`;
-        w.style.opacity = `${(1 - phase).toFixed(2)}`;
-      });
-    } else if (slot.mode === 'aftermath') {
-      // Adegan 7: Kartu uang tampil di bawah judul tanpa menimpa judul
-      elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '210px';
-      elDimasScooter.style.transform = 'translateY(10px)';
+    // Tokoh pendukung
+    if (a.tokoh && a.tokoh !== 'tidak') {
+      setNpc(a.tokoh);
+      el.npc.classList.add('show');
+      if (a.latar === 'semak' && a.aksi === 'muncul') {
+        const e = easeOut(lt / 1.4);
+        el.npc.style.zIndex = '19';
+        el.npc.style.left = `${(640 - e * 120).toFixed(1)}px`;
+        el.npc.style.bottom = `${(-60 + e * 150).toFixed(1)}px`;
+      } else {
+        el.npc.style.left = a.dimas === 'tidak' ? '350px' : '620px';
+      }
+      el.npc.style.transform = `scale(${a.aksi === 'muncul' || a.aksi === 'masuk' ? pop : 1})`;
+      if (a.aksi === 'muncul' || a.aksi === 'kaget') {
+        el.waves.classList.add('show');
+        ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
+          const ph = ((lt + i * 0.3) % 0.9) / 0.9, w = $(id);
+          w.style.transform = `scale(${0.4 + ph * 2})`; w.style.opacity = (1 - ph).toFixed(2);
+        });
+      }
+    }
 
-      const diff = akhir - awal;
-      const fallbackCard = diff >= 0 ? `+ ${formatRupiah(diff)}` : `- ${formatRupiah(Math.abs(diff))}`;
-      const cardText = (sceneData.moneyCard && /[0-9]/.test(sceneData.moneyCard))
-        ? sceneData.moneyCard.trim()
-        : fallbackCard;
-      moneyCard.textContent = cardText;
-      moneyCard.classList.add('show');
-      if (cardText.startsWith('-')) moneyCard.classList.add('minus');
-    } else if (slot.mode === 'savings') {
-      // Adegan 8: Dimas di kiri (left: 20px), HP Sari di samping kanannya (left: 635px) tidak menutupi badan Dimas
-      propPhone.classList.add('show');
-      const slideUp = Math.max(0, (1 - Math.min(1, localT / 0.5)) * 220);
-      propPhone.style.transform = `translateY(${slideUp.toFixed(1)}px) rotate(3deg)`;
-      phoneBubble.textContent = isUp ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!';
-      elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(20 - subtleLeftGlide * 0.3).toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
-    } else if (slot.mode === 'outro') {
-      // Adegan 9: Pangkalan Ojol + Bang Jarwo
-      propLocation.classList.add('show');
-      locationTitle.textContent = 'PANGKALAN OJOL';
-      elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(90 - subtleLeftGlide * 0.4).toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
-      elJarwo.classList.add('show');
-      elJarwo.style.left = '540px';
-      elJarwo.style.transform = `scale(${popScale})`;
+    // Layar HP
+    if (a.latar === 'hp' || a.hp) {
+      el.phone.classList.add('show');
+      el.phoneHead.textContent = (a.hp && a.hp.judul) || 'Notifikasi';
+      el.phoneMsg.textContent = (a.hp && a.hp.pesan) || '';
+      const up = Math.max(0, (1 - clamp01(lt / 0.5)) * 220);
+      el.phone.style.transform = a.latar === 'hp'
+        ? `translate(-330px, ${(-260 + up).toFixed(1)}px) scale(1.7) rotate(-2deg)`
+        : `translateY(${up.toFixed(1)}px) rotate(3deg)`;
+    }
+
+    // Kartu uang
+    if (a.kartuUang && /\d/.test(a.kartuUang)) {
+      el.money.textContent = a.kartuUang.trim();
+      el.money.classList.add('show');
+      if (a.kartuUang.trim().startsWith('-')) el.money.classList.add('minus');
+      el.money.style.transform = `scale(${Math.min(1, 0.4 + (lt / 0.35) * 0.6).toFixed(3)})`;
+    }
+
+    // Penutup: teaser + ajakan follow selalu ada
+    if (idx === 8) {
+      const tz = (EPISODE.teaser || '').replace(/^besok:\s*/i, '');
+      el.outroMain.textContent = `Besok: ${tz}`;
+      el.outroCta.textContent = 'Follow biar nggak ketinggalan!';
+      el.outro.classList.add('show');
     }
   }
 
-  window.seekTo = function(sec) {
-    playing = false;
-    btnPlay.textContent = 'Play';
-    renderAt(sec);
+  /* Kompatibel dengan pipeline lama: pipeline.mjs boleh tetap memanggil window.loadEpisodeData(data)
+     dengan format lama (number, day, tabunganAwal, tabunganAkhir, targetTabungan, teaser, tema, scenes[])
+     ATAU format baru (objek EPISODE di atas). */
+  const PLACE_NAMES = { pasar: ['PASAR', 'coklat'], warung: ['WARUNG KOPI', 'coklat'], ruko: ['PARKIRAN RUKO', 'biru'],
+    pangkalan: ['PANGKALAN OJOL', 'merah'], kos: ['KOS BU RATMI', 'hijau'], kantor: ['KANTOR', 'biru'], bengkel: ['BENGKEL', 'ungu'] };
+  // Pola bawaan per adegan kalau data lama tidak menyebut tokoh/aksi
+  const OLD_DEFAULT = [
+    { dimas: 'motor', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'berdiri', tokoh: 'tidak', aksi: 'masuk' },
+    { dimas: 'berdiri', tokoh: 'parkir', aksi: 'muncul' }, { dimas: 'motor', tokoh: 'parkir', aksi: 'kaget' },
+    { dimas: 'dorong', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'motor', tokoh: 'parkir', aksi: 'muncul' },
+    { dimas: 'motor', tokoh: 'tidak', aksi: 'sedih' }, { dimas: 'motor', tokoh: 'tidak', aksi: 'senang' },
+    { dimas: 'motor', tokoh: 'jarwo', aksi: 'masuk' }];
+  const num = (v, d) => { if (typeof v === 'number') return v; const n = parseInt(String(v || '').replace(/[^0-9-]/g, ''), 10); return isNaN(n) ? d : n; };
+  window.loadEpisodeData = function (d) {
+    if (!d) return;
+    externalControl = true; playing = false;
+    if (Array.isArray(d.adegan)) { Object.assign(EPISODE, d); renderAt(current); return; }
+    const tema = String(d.tema || '').toLowerCase();
+    EPISODE.nomor = d.number ?? EPISODE.nomor;
+    EPISODE.hari = d.day ?? EPISODE.hari;
+    EPISODE.cuaca = /hujan|banjir/.test(tema) ? 'hujan' : /malam|subuh/.test(tema) ? 'malam' : 'senja';
+    EPISODE.tabunganAwal = num(d.tabunganAwal, EPISODE.tabunganAwal);
+    EPISODE.tabunganAkhir = num(d.tabunganAkhir, EPISODE.tabunganAkhir);
+    EPISODE.target = num(d.targetTabungan, EPISODE.target);
+    EPISODE.teaser = d.teaser || EPISODE.teaser;
+    if (Array.isArray(d.scenes) && d.scenes.length >= 9) {
+      EPISODE.adegan = d.scenes.slice(0, 9).map((sc, i) => {
+        const bg = String(sc.bg || 'jalan').toLowerCase();
+        const a = Object.assign({}, OLD_DEFAULT[i], { label: sc.badge || '', judul: sc.headline || '', kartuUang: sc.moneyCard || '' });
+        ['dimas', 'tokoh', 'aksi'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        if (bg === 'minimarket' || bg === 'semak') a.latar = bg;
+        else if (PLACE_NAMES[bg]) { a.latar = 'tempat'; a.tempat = PLACE_NAMES[bg][0]; a.warna = PLACE_NAMES[bg][1]; }
+        else if (bg === 'hp') { a.latar = 'jalan'; a.hp = { judul: 'Sari', pesan: EPISODE.tabunganAkhir >= EPISODE.tabunganAwal ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!' }; }
+        else if (bg === 'hujan') { a.latar = 'jalan'; EPISODE.cuaca = 'hujan'; }
+        else if (sc.tempat) { a.latar = 'tempat'; a.tempat = sc.tempat; a.warna = sc.warna || 'ungu'; }
+        else a.latar = 'jalan';
+        if (a.latar === 'semak' && a.tokoh === 'tidak') a.tokoh = 'parkir';
+        if (i === 7 && /^rp\s*[\d.]+$/i.test(a.judul.trim())) a.judul = '';
+        return a;
+      });
+    }
+    renderAt(current);
   };
+
+  function fitStage() { el.stage.style.transform = `scale(${el.viewport.clientWidth / 1080})`; }
+  window.addEventListener('resize', fitStage);
+
+  // Pipeline (Playwright) memanggil seekTo per frame: begitu dipanggil, putar otomatis dimatikan supaya tidak ada frame yang meleset
+  window.seekTo = (sec) => { externalControl = true; playing = false; el.play.textContent = 'Play'; renderAt(sec); };
+  window.playFromStart = () => { current = 0; lastTs = null; playing = true; el.play.textContent = 'Pause'; };
 
   function tick(ts) {
     if (lastTs === null) lastTs = ts;
-    const dt = (ts - lastTs) / 1000;
-    lastTs = ts;
+    const dt = (ts - lastTs) / 1000; lastTs = ts;
     if (playing) {
-      currentTime += dt;
-      if (currentTime >= 60) currentTime = 0;
-      renderAt(currentTime);
+      current += dt;
+      if (current >= DURATION) { current = DURATION - 0.001; playing = !document.body.classList.contains('clean-mode'); if (playing) current = 0; }
+      renderAt(current);
     }
     requestAnimationFrame(tick);
   }
 
-  btnPlay.onclick = () => {
-    playing = !playing;
-    btnPlay.textContent = playing ? 'Pause' : 'Play';
-  };
-  btnRestart.onclick = () => {
-    currentTime = 0;
-    playing = true;
-    btnPlay.textContent = 'Pause';
-    renderAt(0);
-  };
-  scrubber.oninput = (e) => {
-    renderAt(parseFloat(e.target.value));
-  };
+  el.play.onclick = () => { playing = !playing; el.play.textContent = playing ? 'Pause' : 'Play'; lastTs = null; };
+  el.restart.onclick = () => window.playFromStart();
+  el.scrub.oninput = (e) => renderAt(parseFloat(e.target.value));
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); el.play.click(); } });
 
-  if (new URLSearchParams(location.search).get('clean') === '1') {
-    document.body.classList.add('clean-mode');
-    playing = false;
-  }
-
+  // Mode rekam: ?clean=1 -> layar penuh tanpa tombol, mulai otomatis 1 detik setelah huruf termuat, berhenti di akhir
+  const clean = new URLSearchParams(location.search).get('clean') === '1';
   fitStage();
+  if (clean) { document.body.classList.add('clean-mode'); playing = false; fitStage(); }
   renderAt(0);
-  if (playing) requestAnimationFrame(tick);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    renderAt(0);
+    if (clean) setTimeout(() => { if (!externalControl) window.playFromStart(); }, 1000);
+  });
+  requestAnimationFrame(tick);
+
 </script>
 </body>
 </html>
