@@ -541,7 +541,8 @@ async function uploadVideoToDrive(filePath, fileName) {
     try {
       json = JSON.parse(rawText);
     } catch {
-      throw new Error(`Webhook mengembalikan HTML (HTTP ${resp.status}). Pastikan Web App diset "Execute as: Me" & "Who has access: Anyone".`);
+      console.error('Respons mentah dari Webhook:', rawText.slice(0, 500));
+      throw new Error(`Webhook mengembalikan HTML (HTTP ${resp.status}). Cek izin Web App "Who has access: Anyone" & URL /exec.`);
     }
     if (!json.ok || !json.viewUrl) {
       throw new Error(`Apps Script Webhook gagal: ${JSON.stringify(json)}`);
