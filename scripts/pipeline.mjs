@@ -34,8 +34,8 @@ const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL;
 const SHEET_NAME = 'Checklist_Episode';
 
 // Kurva Emosi & Ritme Cerita 9 Adegan (Total 60 detik):
-// 0-12s  : Santai / hangat (mulai narik, suasana senja)
-// 12-31s : Tegang / komedi cepat (konflik muncul, makin panik)
+// 0-12s   : Santai / hangat (mulai narik, suasana senja)
+// 12-31s  : Tegang / komedi cepat (konflik muncul, makin panik)
 // 31-45.5s: Klimaks & melankolis (kena juga, receh habis, BGM ngedrop/sunyi dramatis)
 // 45.5-60s: Harapan & optimis (tabungan naik, teaser besok penuh semangat)
 const SCENE_TIMINGS = [
@@ -148,52 +148,48 @@ function buildSoundEffects(sfxDir) {
   return files;
 }
 
-// BGM Dinamis Mengikuti Alur Cerita (4 Babak Emosi dalam 60 Detik):
-// Babak 1 (0 - 12s)   : Santai senja (tempo tenang, akord hangat C - Am)
-// Babak 2 (12 - 39s)  : Tegang / komedi cepat (tempo 2x lebih rapat, akord naik Dm - G - E - Am)
-// Babak 3 (39 - 45.5s): Boncos / sedih (musik melambat & meredup dramatis)
-// Babak 4 (45.5 - 60s): Harapan / semangat (musik bangkit cerah C - G - Am - F - G)
+// BGM Dinamis Mengikuti Alur Cerita (4 Babak Emosi dalam 60 Detik)
 function buildStoryDrivenBgm(outBgmPath) {
-  // Babak 1: Santai (12 detik = 3 loop x 4 detik, ketukan 0.5s lembut)
+  // Babak 1: Santai (12 detik = detik 0..12)
   const act1Mel = [523.25, 659.25, 587.33, 523.25, 440.00, 523.25, 493.88, 440.00];
   const act1In = act1Mel.map(f => `-f lavfi -i "sine=f=${f}:r=44100:d=0.48"`).join(' ');
   const act1F = act1Mel.map((_, i) => `[${i}:a]afade=t=in:st=0:d=0.04,afade=t=out:st=0.22:d=0.26,volume=0.32[a${i}]`).join(';') +
     ';' + act1Mel.map((_, i) => `[a${i}]`).join('') + `concat=n=${act1Mel.length}:v=0:a=1,aloop=loop=2:size=176400,atrim=0:12[act1]`;
-  execSync(`ffmpeg -y ${act1In} -filter_complex "${act1F}" "sfx_clips/bgm_act1.wav"`);
+  execSync(`ffmpeg -y ${act1In} -filter_complex "${act1F}" -map "[act1]" "sfx_clips/bgm_act1.wav"`);
 
-  // Babak 2: Tegang / Kejar-kejaran (27 detik = detik 12..39, ketukan cepat 0.25s + ritme staccato)
+  // Babak 2: Tegang / Kejar-kejaran (27 detik = detik 12..39)
   const act2Mel = [
-    587.33, 698.46, 880.00, 698.46,  // Dm
-    659.25, 783.99, 987.77, 783.99,  // Em/G
-    659.25, 830.61, 987.77, 830.61,  // E7 (tegang!)
-    523.25, 659.25, 880.00, 659.25   // Am
+    587.33, 698.46, 880.00, 698.46,
+    659.25, 783.99, 987.77, 783.99,
+    659.25, 830.61, 987.77, 830.61,
+    523.25, 659.25, 880.00, 659.25
   ];
   const act2In = act2Mel.map(f => `-f lavfi -i "triangle=f=${f}:r=44100:d=0.23"`).join(' ');
   const act2F = act2Mel.map((_, i) => `[${i}:a]afade=t=in:st=0:d=0.01,afade=t=out:st=0.09:d=0.14,volume=0.42[b${i}]`).join(';') +
     ';' + act2Mel.map((_, i) => `[b${i}]`).join('') + `concat=n=${act2Mel.length}:v=0:a=1,aloop=loop=6:size=176400,atrim=0:27[act2]`;
-  execSync(`ffmpeg -y ${act2In} -filter_complex "${act2F}" "sfx_clips/bgm_act2.wav"`);
+  execSync(`ffmpeg -y ${act2In} -filter_complex "${act2F}" -map "[act2]" "sfx_clips/bgm_act2.wav"`);
 
-  // Babak 3: Boncos / Melankolis (6.5 detik = detik 39..45.5, nada turun lambat & redup)
+  // Babak 3: Boncos / Melankolis (6.5 detik = detik 39..45.5)
   const act3Mel = [440.00, 392.00, 349.23, 329.63, 293.66, 261.63];
   const act3In = act3Mel.map(f => `-f lavfi -i "sine=f=${f}:r=44100:d=1.08"`).join(' ');
   const act3F = act3Mel.map((_, i) => `[${i}:a]afade=t=in:st=0:d=0.08,afade=t=out:st=0.6:d=0.48,lowpass=f=500,volume=0.22[c${i}]`).join(';') +
     ';' + act3Mel.map((_, i) => `[c${i}]`).join('') + `concat=n=${act3Mel.length}:v=0:a=1,atrim=0:6.5[act3]`;
-  execSync(`ffmpeg -y ${act3In} -filter_complex "${act3F}" "sfx_clips/bgm_act3.wav"`);
+  execSync(`ffmpeg -y ${act3In} -filter_complex "${act3F}" -map "[act3]" "sfx_clips/bgm_act3.wav"`);
 
-  // Babak 4: Harapan & Optimis (14.5 detik = detik 45.5..60, nada naik cerah & hangat)
+  // Babak 4: Harapan & Optimis (14.5 detik = detik 45.5..60)
   const act4Mel = [
-    523.25, 659.25, 783.99, 1046.50, // C naik
-    587.33, 783.99, 987.77, 1174.66, // G naik
-    659.25, 783.99, 1046.50, 1318.51,// C cerah
-    783.99, 987.77, 1174.66, 1567.98 // G resolusi semangat
+    523.25, 659.25, 783.99, 1046.50,
+    587.33, 783.99, 987.77, 1174.66,
+    659.25, 783.99, 1046.50, 1318.51,
+    783.99, 987.77, 1174.66, 1567.98
   ];
   const act4In = act4Mel.map(f => `-f lavfi -i "sine=f=${f}:r=44100:d=0.25"`).join(' ');
   const act4F = act4Mel.map((_, i) => `[${i}:a]afade=t=in:st=0:d=0.015,afade=t=out:st=0.1:d=0.15,volume=0.42[d${i}]`).join(';') +
     ';' + act4Mel.map((_, i) => `[d${i}]`).join('') + `concat=n=${act4Mel.length}:v=0:a=1,aloop=loop=3:size=176400,atrim=0:14.5[act4]`;
-  execSync(`ffmpeg -y ${act4In} -filter_complex "${act4F}" "sfx_clips/bgm_act4.wav"`);
+  execSync(`ffmpeg -y ${act4In} -filter_complex "${act4F}" -map "[act4]" "sfx_clips/bgm_act4.wav"`);
 
   // Gabungkan ke-4 babak secara mulus menjadi 60 detik utuh
-  execSync(`ffmpeg -y -i "sfx_clips/bgm_act1.wav" -i "sfx_clips/bgm_act2.wav" -i "sfx_clips/bgm_act3.wav" -i "sfx_clips/bgm_act4.wav" -filter_complex "[0:a][1:a][2:a][3:a]concat=n=4:v=0:a=1,atrim=0:60,afade=t=in:st=0:d=1.0,afade=t=out:st=58.5:d=1.5,pan=stereo|c0=c0|c1=c0" "${outBgmPath}"`);
+  execSync(`ffmpeg -y -i "sfx_clips/bgm_act1.wav" -i "sfx_clips/bgm_act2.wav" -i "sfx_clips/bgm_act3.wav" -i "sfx_clips/bgm_act4.wav" -filter_complex "[0:a][1:a][2:a][3:a]concat=n=4:v=0:a=1,atrim=0:60,afade=t=in:st=0:d=1.0,afade=t=out:st=58.5:d=1.5,pan=stereo|c0=c0|c1=c0[out]" -map "[out]" "${outBgmPath}"`);
 }
 
 function getAudioDuration(filePath) {
@@ -239,7 +235,7 @@ async function buildSyncedAudio(scenes, finalAudioPath) {
     const tmpTxt = `audio_clips/line_${i}.txt`;
     fs.writeFileSync(tmpTxt, cleanText, 'utf-8');
 
-    // Intonasi & tempo vokal berubah dinamis mengikuti emosi adegan (santai -> panik -> pelan -> sedih -> semangat)
+    // Intonasi & tempo vokal berubah dinamis mengikuti emosi adegan
     execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${slot.rate}" --pitch="${slot.pitch}" --file "${tmpTxt}" --write-media "${rawClip}"`);
 
     const voiceOffset = slot.sfx ? 0.42 : 0.20;
@@ -260,13 +256,12 @@ async function buildSyncedAudio(scenes, finalAudioPath) {
     voiceLabels.push(`[v${vIdx}]`);
   }
 
-  // 2. BGM dengan Sidechain Ducking (musik otomatis merunduk saat narator bicara, lalu naik mengisi jeda antar kalimat!)
+  // 2. BGM dengan Sidechain Ducking
   const chosenBgm = fs.existsSync(customBgmPath) ? customBgmPath : storyBgmPath;
   const bgmIdx = inputs.length;
   inputs.push(`-stream_loop -1 -i "${chosenBgm}"`);
   filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${fs.existsSync(customBgmPath) ? '0.32' : '1.0'},atrim=0:60[bgm_raw]`);
 
-  // Gabungkan semua track vokal dulu untuk memicu sidechaincompress pada BGM
   const voiceBus = `${voiceLabels.join('')}amix=inputs=${voiceLabels.length}:duration=longest:normalize=0,apad=whole_dur=60,asplit=2[voice_main][voice_sc]`;
   const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.03:ratio=4.5:attack=40:release=350[bgm_ducked]`;
 
