@@ -483,7 +483,7 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
       const sfxIdx = inputs.length;
       const sfxDelay = Math.round(slot.start * 1000);
       inputs.push(`-i "${sfxFiles[slot.sfx]}"`);
-      filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.05[sfx${sfxIdx}]`);
+      filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.45[sfx${sfxIdx}]`);
       sfxLabels.push(`[sfx${sfxIdx}]`);
     }
 
@@ -510,17 +510,17 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
     const voiceDelayMs = Math.round((slot.start + voiceOffset) * 1000);
     const vIdx = inputs.length;
     inputs.push(`-i "${fitClip}"`);
-    filterParts.push(`[${vIdx}:a]adelay=${voiceDelayMs}|${voiceDelayMs},volume=1.12[v${vIdx}]`);
+    filterParts.push(`[${vIdx}:a]adelay=${voiceDelayMs}|${voiceDelayMs},volume=0.72[v${vIdx}]`);
     voiceLabels.push(`[v${vIdx}]`);
   }
 
   const chosenBgm = fs.existsSync(customBgmPath) ? customBgmPath : autoBgmPath;
   const bgmIdx = inputs.length;
   inputs.push(`-stream_loop -1 -i "${chosenBgm}"`);
-  filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${fs.existsSync(customBgmPath) ? '0.32' : '0.95'},atrim=0:60[bgm_raw]`);
+  filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${fs.existsSync(customBgmPath) ? '0.55' : '1.45'},atrim=0:60[bgm_raw]`);
 
   const voiceBus = `${voiceLabels.join('')}amix=inputs=${voiceLabels.length}:duration=longest:normalize=0,apad=whole_dur=60,asplit=2[voice_main][voice_sc]`;
-  const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.03:ratio=4.2:attack=40:release=350[bgm_ducked]`;
+  const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.05:ratio=2.2:attack=50:release=250[bgm_ducked]`;
 
   const finalMixInputs = ['[voice_main]', '[bgm_ducked]', ...sfxLabels];
   const filterComplex = `${filterParts.join(';')};${voiceBus};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=60[out]`;
