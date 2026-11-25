@@ -103,6 +103,23 @@
   .env-layer { position: absolute; left: 0; bottom: 455px; width: 1080px; height: 760px; display: none; will-change: transform; }
   .env-layer.show { display: block; }
 
+  /* Baju Dimas dikendalikan dari atribut data di lapisan tokoh */
+  .dm-batik, .dm-apron, .dm-collar, .dm-hair { display: none; }
+  .char-layer[data-baju="batik"] .dm-batik, .char-layer[data-baju="celemek"] .dm-apron,
+  .char-layer[data-baju="kemeja"] .dm-collar, .char-layer[data-baju="pengantin"] .dm-collar { display: inline; }
+  .char-layer[data-helm="0"] .dm-helmet { display: none; }
+  .char-layer[data-helm="0"] .dm-hair { display: inline; }
+  .char-layer[data-box="0"] .dm-box { display: none; }
+
+  /* Cuaca & waktu */
+  .celestial, .cloud-layer, .weather-tint, .flood, .traffic { position: absolute; pointer-events: none; }
+  .celestial { inset: 0; }
+  .cloud-layer { left: 0; top: 0; width: 2160px; height: 900px; will-change: transform; }
+  .weather-tint { inset: 0; z-index: 21; }
+  .flood { left: 0; bottom: 0; width: 100%; height: 470px; z-index: 23; display: none; }
+  .flood.show { display: block; }
+  .traffic { left: 0; bottom: 270px; width: 100%; height: 120px; z-index: 5; }
+
   /* 3D Blocky Toy Skyline */
   .skyline-back {
     position: absolute;
@@ -539,6 +556,14 @@
     <div class="camera-rig" id="cameraRig">
       <!-- Sky Backdrop -->
       <div class="sky-backdrop" id="skyBackdrop"></div>
+      <svg class="celestial" id="celestial" viewBox="0 0 1080 1920" width="1080" height="1920">
+        <g id="stars"><circle cx="0" cy="60" r="2" fill="#FFF4E0" opacity="0.40"/><circle cx="137" cy="271" r="3" fill="#FFF4E0" opacity="0.52"/><circle cx="274" cy="482" r="4" fill="#FFF4E0" opacity="0.64"/><circle cx="411" cy="693" r="2" fill="#FFF4E0" opacity="0.76"/><circle cx="548" cy="264" r="3" fill="#FFF4E0" opacity="0.88"/><circle cx="685" cy="475" r="4" fill="#FFF4E0" opacity="0.40"/><circle cx="822" cy="686" r="2" fill="#FFF4E0" opacity="0.52"/><circle cx="959" cy="257" r="3" fill="#FFF4E0" opacity="0.64"/><circle cx="16" cy="468" r="4" fill="#FFF4E0" opacity="0.76"/><circle cx="153" cy="679" r="2" fill="#FFF4E0" opacity="0.88"/><circle cx="290" cy="250" r="3" fill="#FFF4E0" opacity="0.40"/><circle cx="427" cy="461" r="4" fill="#FFF4E0" opacity="0.52"/><circle cx="564" cy="672" r="2" fill="#FFF4E0" opacity="0.64"/><circle cx="701" cy="243" r="3" fill="#FFF4E0" opacity="0.76"/><circle cx="838" cy="454" r="4" fill="#FFF4E0" opacity="0.88"/><circle cx="975" cy="665" r="2" fill="#FFF4E0" opacity="0.40"/><circle cx="32" cy="236" r="3" fill="#FFF4E0" opacity="0.52"/><circle cx="169" cy="447" r="4" fill="#FFF4E0" opacity="0.64"/><circle cx="306" cy="658" r="2" fill="#FFF4E0" opacity="0.76"/><circle cx="443" cy="229" r="3" fill="#FFF4E0" opacity="0.88"/><circle cx="580" cy="440" r="4" fill="#FFF4E0" opacity="0.40"/><circle cx="717" cy="651" r="2" fill="#FFF4E0" opacity="0.52"/><circle cx="854" cy="222" r="3" fill="#FFF4E0" opacity="0.64"/><circle cx="991" cy="433" r="4" fill="#FFF4E0" opacity="0.76"/><circle cx="48" cy="644" r="2" fill="#FFF4E0" opacity="0.88"/><circle cx="185" cy="215" r="3" fill="#FFF4E0" opacity="0.40"/><circle cx="322" cy="426" r="4" fill="#FFF4E0" opacity="0.52"/><circle cx="459" cy="637" r="2" fill="#FFF4E0" opacity="0.64"/><circle cx="596" cy="208" r="3" fill="#FFF4E0" opacity="0.76"/><circle cx="733" cy="419" r="4" fill="#FFF4E0" opacity="0.88"/><circle cx="870" cy="630" r="2" fill="#FFF4E0" opacity="0.40"/><circle cx="1007" cy="201" r="3" fill="#FFF4E0" opacity="0.52"/><circle cx="64" cy="412" r="4" fill="#FFF4E0" opacity="0.64"/><circle cx="201" cy="623" r="2" fill="#FFF4E0" opacity="0.76"/><circle cx="338" cy="194" r="3" fill="#FFF4E0" opacity="0.88"/><circle cx="475" cy="405" r="4" fill="#FFF4E0" opacity="0.40"/></g>
+        <g id="sunGroup"><circle id="sunGlow" r="190" fill="#FFD27A" opacity="0.25"/><circle id="sunDisc" r="95" fill="#FFD27A"/></g>
+        <g id="moonGroup"><circle r="70" fill="#FFF4E0"/><circle cx="26" cy="-14" r="62" fill="#24193D"/></g>
+      </svg>
+      <svg class="cloud-layer" id="cloudLayer" viewBox="0 0 2160 900" width="2160" height="900">
+        <g transform="translate(150 180) scale(1.1)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(520 120) scale(0.8)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(900 240) scale(1.3)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(1300 150) scale(1.0)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(1700 230) scale(1.2)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(2050 130) scale(0.9)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(380 360) scale(0.7)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(1150 380) scale(0.9)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g><g transform="translate(1900 400) scale(0.8)"><ellipse cx="0" cy="0" rx="160" ry="52" class="cl-a"/><ellipse cx="-80" cy="18" rx="110" ry="40" class="cl-b"/><ellipse cx="90" cy="20" rx="120" ry="42" class="cl-b"/><ellipse cx="10" cy="-30" rx="90" ry="50" class="cl-a"/></g>
+      </svg>
 
       <!-- Background Cityscape (3D Toy Blocks) -->
       <div class="skyline-back" id="skylineBack">
@@ -554,6 +579,17 @@
         <div class="bldg-3d-back" style="width:190px;height:350px"></div>
       </div>
 
+<!-- Ikon kota Jakarta di kejauhan: tugu, rel kereta layang, jembatan penyeberangan, papan iklan -->
+      <svg class="env-layer jkt" id="jktMonas" viewBox="0 0 1080 760" width="1080" height="760" style="bottom:455px">
+        <g transform="translate(820 0)" opacity="0.85">
+          <path d="M-70 760 L-40 600 L40 600 L70 760 Z" fill="#3F2D5E"/>
+          <rect x="-110" y="590" width="220" height="24" fill="#4B356B"/>
+          <path d="M-16 600 L-8 210 L8 210 L16 600 Z" fill="#4B356B"/>
+          <rect x="-26" y="196" width="52" height="20" rx="4" fill="#5A4280"/>
+          <path d="M0 120 C-26 150 -22 190 0 198 C22 190 26 150 0 120 Z" fill="#F2A93B"/>
+          <path d="M0 132 C-12 152 -10 182 0 190 C10 182 12 152 0 132 Z" fill="#FFE08A"/>
+        </g>
+      </svg>
       <div class="skyline-front" id="skylineFront">
         <div class="bldg-3d" style="width:260px;height:360px">
           <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
@@ -607,6 +643,25 @@
         </svg>
       </div>
 
+      <!-- Rel kereta layang + kereta komuter lewat -->
+      <svg class="env-layer jkt" id="jktKrl" viewBox="0 0 1080 760" width="1080" height="760" style="bottom:455px">
+        <rect x="0" y="470" width="1080" height="26" fill="#5B4A78"/><rect x="0" y="496" width="1080" height="10" fill="#3A2D50"/>
+        <rect x="60" y="506" width="34" height="260" fill="#4B3B66"/><rect x="300" y="506" width="34" height="260" fill="#4B3B66"/><rect x="540" y="506" width="34" height="260" fill="#4B3B66"/><rect x="780" y="506" width="34" height="260" fill="#4B3B66"/><rect x="1020" y="506" width="34" height="260" fill="#4B3B66"/>
+        <g id="krlTrain"><g transform="translate(0 0)"><rect x="0" y="380" width="250" height="92" rx="16" fill="#E9E4EE"/><rect x="0" y="440" width="250" height="14" fill="#E8503A"/><rect x="0" y="456" width="250" height="8" fill="#F2A93B"/><rect x="18" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="76" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="134" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="192" y="396" width="42" height="34" rx="6" fill="#4B5A82"/></g><g transform="translate(262 0)"><rect x="0" y="380" width="250" height="92" rx="16" fill="#E9E4EE"/><rect x="0" y="440" width="250" height="14" fill="#E8503A"/><rect x="0" y="456" width="250" height="8" fill="#F2A93B"/><rect x="18" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="76" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="134" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="192" y="396" width="42" height="34" rx="6" fill="#4B5A82"/></g><g transform="translate(524 0)"><rect x="0" y="380" width="250" height="92" rx="16" fill="#E9E4EE"/><rect x="0" y="440" width="250" height="14" fill="#E8503A"/><rect x="0" y="456" width="250" height="8" fill="#F2A93B"/><rect x="18" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="76" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="134" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="192" y="396" width="42" height="34" rx="6" fill="#4B5A82"/></g><g transform="translate(786 0)"><rect x="0" y="380" width="250" height="92" rx="16" fill="#E9E4EE"/><rect x="0" y="440" width="250" height="14" fill="#E8503A"/><rect x="0" y="456" width="250" height="8" fill="#F2A93B"/><rect x="18" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="76" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="134" y="396" width="42" height="34" rx="6" fill="#4B5A82"/><rect x="192" y="396" width="42" height="34" rx="6" fill="#4B5A82"/></g></g>
+      </svg>
+      <svg class="env-layer jkt" id="jktJpo" viewBox="0 0 1080 760" width="1080" height="760" style="bottom:455px;z-index:6">
+        <rect x="80" y="430" width="30" height="330" fill="#6D5E87"/><rect x="960" y="430" width="30" height="330" fill="#6D5E87"/>
+        <rect x="40" y="400" width="1000" height="40" rx="8" fill="#8B7AA8"/><rect x="40" y="380" width="1000" height="22" fill="#6D5E87" opacity="0.8"/>
+        <rect x="50" y="342" width="8" height="40" fill="#6D5E87"/><rect x="96" y="342" width="8" height="40" fill="#6D5E87"/><rect x="142" y="342" width="8" height="40" fill="#6D5E87"/><rect x="188" y="342" width="8" height="40" fill="#6D5E87"/><rect x="234" y="342" width="8" height="40" fill="#6D5E87"/><rect x="280" y="342" width="8" height="40" fill="#6D5E87"/><rect x="326" y="342" width="8" height="40" fill="#6D5E87"/><rect x="372" y="342" width="8" height="40" fill="#6D5E87"/><rect x="418" y="342" width="8" height="40" fill="#6D5E87"/><rect x="464" y="342" width="8" height="40" fill="#6D5E87"/><rect x="510" y="342" width="8" height="40" fill="#6D5E87"/><rect x="556" y="342" width="8" height="40" fill="#6D5E87"/><rect x="602" y="342" width="8" height="40" fill="#6D5E87"/><rect x="648" y="342" width="8" height="40" fill="#6D5E87"/><rect x="694" y="342" width="8" height="40" fill="#6D5E87"/><rect x="740" y="342" width="8" height="40" fill="#6D5E87"/><rect x="786" y="342" width="8" height="40" fill="#6D5E87"/><rect x="832" y="342" width="8" height="40" fill="#6D5E87"/><rect x="878" y="342" width="8" height="40" fill="#6D5E87"/><rect x="924" y="342" width="8" height="40" fill="#6D5E87"/><rect x="970" y="342" width="8" height="40" fill="#6D5E87"/><rect x="1016" y="342" width="8" height="40" fill="#6D5E87"/>
+        <path d="M40 342 H1040" stroke="#6D5E87" stroke-width="8"/>
+      </svg>
+      <svg class="env-layer jkt" id="jktBillboard" viewBox="0 0 1080 760" width="1080" height="760" style="bottom:455px">
+        <rect x="700" y="300" width="22" height="460" fill="#3A2D50"/><rect x="900" y="300" width="22" height="460" fill="#3A2D50"/>
+        <rect x="600" y="150" width="420" height="200" rx="10" fill="#FFF4E0" stroke="#3A2D50" stroke-width="12"/>
+        <rect x="620" y="170" width="380" height="70" rx="6" fill="#E8503A"/>
+        <text x="810" y="220" text-anchor="middle" font-family="Luckiest Guy, sans-serif" font-size="48" fill="#FFF4E0">PROMO GAJIAN</text>
+        <text x="810" y="300" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="46" fill="#2B1E4A">DISKON 70%</text>
+      </svg>
       <!-- Streetlamp -->
       <div class="streetlamp">
         <div class="lamp-glow"></div>
@@ -617,6 +672,13 @@
         </svg>
       </div>
 
+      <!-- Lalu lintas latar (kota) -->
+      <svg class="traffic" id="traffic" viewBox="0 0 1080 120" width="1080" height="120">
+        <g id="car1"><rect x="0" y="40" width="170" height="52" rx="18" fill="#3A4766"/><rect x="30" y="16" width="100" height="36" rx="12" fill="#566994"/><circle cx="40" cy="96" r="18" fill="#141020"/><circle cx="130" cy="96" r="18" fill="#141020"/><rect x="0" y="54" width="14" height="12" rx="4" fill="#F2A93B"/></g>
+        <g id="car2"><rect x="0" y="50" width="120" height="40" rx="14" fill="#7A3A45"/><circle cx="30" cy="94" r="14" fill="#141020"/><circle cx="92" cy="94" r="14" fill="#141020"/><rect x="40" y="30" width="44" height="24" rx="8" fill="#9C5260"/></g>
+        <g id="bus"><rect x="0" y="0" width="330" height="96" rx="16" fill="#C8443A"/><rect x="0" y="62" width="330" height="12" fill="#2F5FA8"/><rect x="16" y="14" width="48" height="36" rx="6" fill="#BFD6EE"/><rect x="78" y="14" width="48" height="36" rx="6" fill="#BFD6EE"/><rect x="140" y="14" width="48" height="36" rx="6" fill="#BFD6EE"/><rect x="202" y="14" width="48" height="36" rx="6" fill="#BFD6EE"/><rect x="264" y="14" width="48" height="36" rx="6" fill="#BFD6EE"/><circle cx="60" cy="100" r="18" fill="#141020"/><circle cx="270" cy="100" r="18" fill="#141020"/></g>
+        <g id="angkot"><rect x="0" y="34" width="150" height="58" rx="14" fill="#5CB6D9"/><rect x="12" y="44" width="40" height="22" rx="5" fill="#E6F4FA"/><rect x="60" y="44" width="40" height="22" rx="5" fill="#E6F4FA"/><rect x="108" y="44" width="30" height="22" rx="5" fill="#E6F4FA"/><rect x="40" y="18" width="70" height="18" rx="5" fill="#FFF4E0"/><text x="75" y="32" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#2B1E4A">M 44</text><circle cx="32" cy="96" r="14" fill="#141020"/><circle cx="118" cy="96" r="14" fill="#141020"/></g>
+      </svg>
       <!-- Road -->
       <div class="sidewalk"></div>
       <div class="road">
@@ -686,6 +748,13 @@
         </div>
       </div>
 
+      <svg class="env-layer" id="jamLayer" viewBox="0 0 1080 300" width="1080" height="300" style="bottom:300px;height:300px;z-index:17">
+        <g transform="translate(-60 110)"><rect x="0" y="40" width="200" height="62" rx="18" fill="#3A4766"/><rect x="40" y="12" width="110" height="40" rx="12" fill="#3A4766" opacity="0.85"/><rect x="50" y="18" width="90" height="26" rx="8" fill="#BFD6EE"/><circle cx="34" cy="104" r="18" fill="#141020"/><circle cx="166" cy="104" r="18" fill="#141020"/><rect x="0" y="58" width="16" height="14" rx="4" fill="#E8503A"/></g><g transform="translate(170 130)"><rect x="0" y="40" width="170" height="62" rx="18" fill="#7A3A45"/><rect x="34" y="12" width="94" height="40" rx="12" fill="#7A3A45" opacity="0.85"/><rect x="42" y="18" width="76" height="26" rx="8" fill="#BFD6EE"/><circle cx="34" cy="104" r="18" fill="#141020"/><circle cx="136" cy="104" r="18" fill="#141020"/><rect x="0" y="58" width="16" height="14" rx="4" fill="#E8503A"/></g><g transform="translate(370 110)"><rect x="0" y="40" width="220" height="62" rx="18" fill="#5C7A4F"/><rect x="44" y="12" width="121" height="40" rx="12" fill="#5C7A4F" opacity="0.85"/><rect x="55" y="18" width="99" height="26" rx="8" fill="#BFD6EE"/><circle cx="34" cy="104" r="18" fill="#141020"/><circle cx="186" cy="104" r="18" fill="#141020"/><rect x="0" y="58" width="16" height="14" rx="4" fill="#E8503A"/></g><g transform="translate(620 130)"><rect x="0" y="40" width="180" height="62" rx="18" fill="#3A4766"/><rect x="36" y="12" width="99" height="40" rx="12" fill="#3A4766" opacity="0.85"/><rect x="45" y="18" width="81" height="26" rx="8" fill="#BFD6EE"/><circle cx="34" cy="104" r="18" fill="#141020"/><circle cx="146" cy="104" r="18" fill="#141020"/><rect x="0" y="58" width="16" height="14" rx="4" fill="#E8503A"/></g><g transform="translate(830 110)"><rect x="0" y="40" width="210" height="62" rx="18" fill="#8A6A3A"/><rect x="42" y="12" width="116" height="40" rx="12" fill="#8A6A3A" opacity="0.85"/><rect x="52" y="18" width="94" height="26" rx="8" fill="#BFD6EE"/><circle cx="34" cy="104" r="18" fill="#141020"/><circle cx="176" cy="104" r="18" fill="#141020"/><rect x="0" y="58" width="16" height="14" rx="4" fill="#E8503A"/></g>
+        <text id="honk1" x="620" y="60" font-family="Luckiest Guy, sans-serif" font-size="72" fill="#FFF4E0" stroke="#E8503A" stroke-width="3">TIN!</text>
+        <text id="honk2" x="40" y="90" font-family="Luckiest Guy, sans-serif" font-size="60" fill="#FFF4E0" stroke="#E8503A" stroke-width="3">TIN TIN!</text>
+      </svg>
+      <div class="weather-tint" id="weatherTint"></div>
+      <div class="flood" id="flood"><svg width="1080" height="470" viewBox="0 0 1080 470"><path id="floodWave" fill="rgba(110,160,215,0.55)"/><path id="floodWave2" fill="rgba(160,200,240,0.35)"/></svg></div>
       <!-- Rain overlay -->
       <svg class="rain-layer" id="rainLayer" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
     </div>
@@ -796,22 +865,22 @@
       <!-- Black Seat -->
       <rect x="200" y="322" width="115" height="22" rx="11" fill="#1A1526"/>
       <!-- Delivery Box -->
-      <rect x="302" y="218" width="126" height="122" rx="18" fill="#4FB27A" stroke="#317D52" stroke-width="8"/>
-      <rect x="302" y="218" width="126" height="28" rx="10" fill="#6FD199"/>
+      <rect class="dm-box" x="302" y="218" width="126" height="122" rx="18" fill="#4FB27A" stroke="#317D52" stroke-width="8"/>
+      <rect class="dm-box" x="302" y="218" width="126" height="28" rx="10" fill="#6FD199"/>
       <!-- Dimas Legs (Dark pants) -->
       <path d="M238 326 L194 378 L166 378" fill="none" stroke="#262238" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
       <!-- Dimas Torso (Ojol Green #4FB27A) -->
-      <rect x="202" y="205" width="90" height="132" rx="40" fill="#4FB27A"/>
-      <rect x="216" y="212" width="32" height="118" rx="16" fill="#68CC93" opacity="0.45"/>
+      <rect x="202" y="205" width="90" height="132" rx="40" fill="var(--dm-body,#4FB27A)"/><g class="dm-batik"><path d="M210 230 h76 M210 262 h76 M210 294 h76" stroke="#F2A93B" stroke-width="7" stroke-dasharray="12 9"/></g><g class="dm-apron"><path d="M222 250 h52 v82 h-52 Z" fill="#E8503A"/><path d="M230 250 q18 -26 36 0" fill="none" stroke="#E8503A" stroke-width="6"/></g>
+      <rect x="216" y="212" width="32" height="118" rx="16" fill="var(--dm-hi,#68CC93)" opacity="0.45"/>
       <!-- Dimas Arm -->
-      <path d="M232 238 L142 238" fill="none" stroke="#3D9663" stroke-width="28" stroke-linecap="round"/>
+      <path d="M232 238 L142 238" fill="none" stroke="var(--dm-arm,#3D9663)" stroke-width="28" stroke-linecap="round"/>
       <!-- Dimas Head Group (Animated for nod/shake) -->
       <g id="dimasRideHead" style="transform-origin: 246px 152px;">
         <circle cx="246" cy="152" r="44" fill="#E09A63"/>
         <!-- Round Green Helmet (No eyes/mouth!) -->
-        <path d="M198 150 A50 50 0 0 1 296 150 Z" fill="#4FB27A"/>
-        <path d="M204 142 A44 36 0 0 1 288 142 Z" fill="#6FD199" opacity="0.5"/>
-        <rect x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/>
+        <path class="dm-helmet" d="M198 150 A50 50 0 0 1 296 150 Z" fill="var(--dm-helm,#4FB27A)"/>
+        <path class="dm-helmet" d="M204 142 A44 36 0 0 1 288 142 Z" fill="#FFFFFF" opacity="0.25"/>
+        <rect class="dm-helmet" x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/><path class="dm-hair" d="M200 146 q-4 -50 46 -52 q46 2 48 42 q-24 -16 -52 -12 q-26 6 -42 22 Z" fill="#231D36"/>
       </g>
     </svg>`;
   }
@@ -824,7 +893,7 @@
       <path d="M62 246 L278 246 Q300 246 300 220 L284 196 L150 196 L118 108 L86 108 L110 206 L62 216 Z" fill="#E8503A"/>
       <rect x="64" y="120" width="20" height="26" rx="8" fill="#F2A93B"/>
       <rect x="165" y="182" width="95" height="18" rx="9" fill="#1A1526"/>
-      <rect x="248" y="96" width="106" height="102" rx="14" fill="#4FB27A" stroke="#317D52" stroke-width="6"/>
+      <rect class="dm-box" x="248" y="96" width="106" height="102" rx="14" fill="#4FB27A" stroke="#317D52" stroke-width="6"/>
     </svg>`;
   }
 
@@ -833,13 +902,13 @@
       <ellipse cx="110" cy="482" rx="68" ry="15" fill="rgba(12,8,24,0.45)"/>
       <g id="dimasLegA" style="transform-origin:90px 316px"><rect x="76" y="310" width="28" height="166" rx="14" fill="#262238"/></g>
       <g id="dimasLegB" style="transform-origin:130px 316px"><rect x="116" y="310" width="28" height="166" rx="14" fill="#262238"/></g>
-      <rect x="60" y="165" width="100" height="168" rx="42" fill="#4FB27A"/>
-      <rect x="74" y="175" width="34" height="148" rx="17" fill="#6FD199" opacity="0.4"/>
-      <g id="dimasArm" style="transform-origin:150px 210px"><path d="M150 210 L185 255" stroke="#3D9663" stroke-width="26" stroke-linecap="round"/></g>
+      <rect x="60" y="165" width="100" height="168" rx="42" fill="var(--dm-body,#4FB27A)"/><g class="dm-batik"><path d="M68 200 h84 M68 240 h84 M68 280 h84" stroke="#F2A93B" stroke-width="8" stroke-dasharray="14 10"/></g><g class="dm-apron"><path d="M80 220 h60 v100 h-60 Z" fill="#E8503A"/><path d="M88 220 q22 -30 44 0" fill="none" stroke="#E8503A" stroke-width="7"/></g><g class="dm-collar"><path d="M86 168 l24 26 l24 -26" fill="none" stroke="#FFF4E0" stroke-width="8"/></g>
+      <rect x="74" y="175" width="34" height="148" rx="17" fill="var(--dm-hi,#6FD199)" opacity="0.4"/>
+      <g id="dimasArm" style="transform-origin:150px 210px"><path d="M150 210 L185 255" stroke="var(--dm-arm,#3D9663)" stroke-width="26" stroke-linecap="round"/></g>
       <g id="dimasStandHead" style="transform-origin: 110px 104px;">
         <circle cx="110" cy="104" r="46" fill="#E09A63"/>
-        <path d="M60 102 A52 52 0 0 1 160 102 Z" fill="#4FB27A"/>
-        <rect x="112" y="94" width="46" height="14" rx="7" fill="#231D36"/>
+        <path class="dm-helmet" d="M60 102 A52 52 0 0 1 160 102 Z" fill="var(--dm-helm,#4FB27A)"/>
+        <rect class="dm-helmet" x="112" y="94" width="46" height="14" rx="7" fill="#231D36"/><path class="dm-hair" d="M62 100 q-4 -56 50 -58 q50 2 52 48 q-26 -18 -56 -14 q-28 6 -46 24 Z" fill="#231D36"/>
       </g>
     </svg>`;
   }
@@ -888,6 +957,10 @@
     ratmi: { body: '#D86A8C', head: '<path d="M-44 -6 A44 40 0 0 1 44 -6 Z" fill="#3A2A2A"/><circle cx="-20" cy="-40" r="12" fill="#F2A93B"/><circle cx="8" cy="-46" r="12" fill="#F2A93B"/>' },
     harjo: { body: '#8A5A2E', head: '<rect x="-40" y="-56" width="80" height="34" rx="9" fill="#1A1526"/>' },
     sari: { body: '#FFF4E0', head: '<path d="M-50 14 A50 64 0 0 1 50 14 L54 74 L-54 74 Z" fill="#E8503A"/>' },
+    rina: { body: '#FFF4E0', head: '<path d="M-46 -4 A46 42 0 0 1 46 -4 L50 26 L-50 26 Z" fill="#3A2A2A"/>' },
+    hendra: { body: '#F2C94C', head: '<path d="M-44 -8 A46 34 0 0 1 44 -8 Z" fill="#1A1526"/>' },
+    ibu: { body: '#3F8F6B', head: '<path d="M-50 14 A50 64 0 0 1 50 14 L54 74 L-54 74 Z" fill="#2F6E52"/>' },
+    pelanggan: { body: '#8E6BD1', head: '<path d="M-48 -4 q-4 -56 52 -60 q52 2 54 46 q-26 -18 -60 -14 q-30 6 -46 28 Z" fill="#231D36"/>' },
     jarwo: { body: '#3B875C', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#221838"/>' },
     parkir: { body: '#F2A93B', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#231D36"/>' }
   };
@@ -909,14 +982,14 @@
         <g id="paxRideHead" style="transform-origin:324px 160px"><g transform="translate(324 162)"><circle cx="0" cy="0" r="40" fill="#D4884E"/>${L.head}</g></g>
       </g>
       <path d="M238 326 L194 378 L166 378" fill="none" stroke="#262238" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="202" y="205" width="90" height="132" rx="40" fill="#4FB27A"/>
-      <rect x="216" y="212" width="32" height="118" rx="16" fill="#68CC93" opacity="0.45"/>
-      <path d="M232 238 L142 238" fill="none" stroke="#3D9663" stroke-width="28" stroke-linecap="round"/>
+      <rect x="202" y="205" width="90" height="132" rx="40" fill="var(--dm-body,#4FB27A)"/><g class="dm-batik"><path d="M210 230 h76 M210 262 h76 M210 294 h76" stroke="#F2A93B" stroke-width="7" stroke-dasharray="12 9"/></g><g class="dm-apron"><path d="M222 250 h52 v82 h-52 Z" fill="#E8503A"/><path d="M230 250 q18 -26 36 0" fill="none" stroke="#E8503A" stroke-width="6"/></g>
+      <rect x="216" y="212" width="32" height="118" rx="16" fill="var(--dm-hi,#68CC93)" opacity="0.45"/>
+      <path d="M232 238 L142 238" fill="none" stroke="var(--dm-arm,#3D9663)" stroke-width="28" stroke-linecap="round"/>
       <g id="dimasRideHead" style="transform-origin: 246px 152px;">
         <circle cx="246" cy="152" r="44" fill="#E09A63"/>
-        <path d="M198 150 A50 50 0 0 1 296 150 Z" fill="#4FB27A"/>
-        <path d="M204 142 A44 36 0 0 1 288 142 Z" fill="#6FD199" opacity="0.5"/>
-        <rect x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/>
+        <path class="dm-helmet" d="M198 150 A50 50 0 0 1 296 150 Z" fill="var(--dm-helm,#4FB27A)"/>
+        <path class="dm-helmet" d="M204 142 A44 36 0 0 1 288 142 Z" fill="#FFFFFF" opacity="0.25"/>
+        <rect class="dm-helmet" x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/><path class="dm-hair" d="M200 146 q-4 -50 46 -52 q46 2 48 42 q-24 -16 -52 -12 q-26 6 -42 22 Z" fill="#231D36"/>
       </g>
     </svg>`;
   }
@@ -946,6 +1019,30 @@
     harjo: () => svgPerson({ body: '#8A5A2E',
       pattern: '<path d="M70 200 h92 M70 240 h92 M70 280 h92" stroke="#F2A93B" stroke-width="8" stroke-dasharray="14 10"/>',
       head: '<rect x="70" y="50" width="90" height="40" rx="10" fill="#1A1526"/><rect x="74" y="104" width="34" height="18" rx="9" fill="none" stroke="#1A1526" stroke-width="5"/><rect x="118" y="104" width="34" height="18" rx="9" fill="none" stroke="#1A1526" stroke-width="5"/>' }),
+    rina: () => svgPerson({ body: '#FFF4E0', arm: '#E8D7BC',
+      pattern: '<path d="M76 200 h78 v120 h-78 Z" fill="#E8503A"/><path d="M84 200 q31 -34 62 0" fill="none" stroke="#E8503A" stroke-width="7"/>',
+      head: '<path d="M66 96 A50 46 0 0 1 164 96 L168 130 L62 130 Z" fill="#3A2A2A"/>' }),
+    hendra: () => svgPerson({ body: '#F2C94C', arm: '#D9AE34',
+      head: '<path d="M68 90 A48 36 0 0 1 162 90 Z" fill="#1A1526"/><rect x="76" y="104" width="34" height="16" rx="8" fill="none" stroke="#1A1526" stroke-width="5"/><rect x="120" y="104" width="34" height="16" rx="8" fill="none" stroke="#1A1526" stroke-width="5"/>' }),
+    ibu: () => svgPerson({ body: '#3F8F6B', dress: true, legs: '#2B1E4A', arm: '#367C5C',
+      head: '<path d="M60 124 A55 72 0 0 1 170 124 L176 210 L54 210 Z" fill="#2F6E52"/><circle cx="115" cy="112" r="38" fill="#D4884E"/>' }),
+    pedagang: () => svgPerson({ body: '#E8503A',
+      pattern: '<path d="M64 205 h102 M64 240 h102 M64 275 h102" stroke="#FFF4E0" stroke-width="10"/>',
+      head: '<path d="M40 92 L115 46 L190 92 Z" fill="#D9B25A"/>' }),
+    pelanggan: () => svgPerson({ body: '#8E6BD1', head: '<path d="M64 98 q-4 -60 52 -62 q54 2 56 48 q-28 -20 -62 -16 q-30 6 -46 30 Z" fill="#231D36"/>' }),
+    ondel: () => `<svg width="420" height="900" viewBox="0 0 250 540">
+      <ellipse cx="125" cy="522" rx="80" ry="16" fill="rgba(12,8,24,0.45)"/>
+      <rect x="95" y="440" width="24" height="80" rx="10" fill="#231D36"/><rect x="132" y="440" width="24" height="80" rx="10" fill="#231D36"/>
+      <path d="M40 450 Q125 150 210 450 Z" fill="#E8503A"/><path d="M60 450 Q125 230 190 450" fill="none" stroke="#F2A93B" stroke-width="10"/>
+      <path d="M70 360 h110 M80 410 h90" stroke="#FFF4E0" stroke-width="8" stroke-dasharray="10 8"/>
+      <circle cx="125" cy="150" r="66" fill="#B8341F"/>
+      <circle cx="98" cy="140" r="14" fill="#FFF4E0"/><circle cx="152" cy="140" r="14" fill="#FFF4E0"/>
+      <path d="M100 182 q25 18 50 0" stroke="#FFF4E0" stroke-width="7" fill="none"/>
+      <g class="npc-arm" style="transform-origin:125px 70px">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M125 90 L${70+i*16} ${10+(i%2)*14}" stroke="${['#F2A93B','#4FB27A','#E8503A','#FFF4E0'][i%4]}" stroke-width="8" stroke-linecap="round"/>`).join('')}</g>
+    </svg>`,
+    satpam: () => svgPerson({ body: '#2F3E66', arm: '#26324F',
+      pattern: '<rect x="120" y="190" width="30" height="20" rx="4" fill="#F2A93B"/>',
+      head: '<rect x="64" y="52" width="102" height="36" rx="10" fill="#26324F"/><rect x="56" y="80" width="118" height="12" rx="6" fill="#1A1526"/>' }),
     sari: () => svgPerson({ body: '#FFF4E0', legs: '#2B1E4A', arm: '#E8D7BC',
       head: '<path d="M62 120 A53 70 0 0 1 168 120 L172 200 L58 200 Z" fill="#E8503A"/><circle cx="115" cy="110" r="38" fill="#E09A63"/>',
       extra: '<rect x="20" y="250" width="70" height="52" rx="8" fill="#F2A93B" stroke="#B8741E" stroke-width="5"/>' })
@@ -1067,24 +1164,114 @@
     el.rig.style.transform = `translateX(${(CAM.x[0] + (CAM.x[1] - CAM.x[0]) * camP + shake).toFixed(1)}px) scale(${(CAM.s[0] + (CAM.s[1] - CAM.s[0]) * camP).toFixed(4)})`;
 
     // Cuaca
-    const cuaca = a.waktu || EPISODE.cuaca || 'senja';
-    el.sky.className = 'sky-backdrop' + (cuaca === 'hujan' ? ' rain' : cuaca === 'malam' ? ' night' : cuaca === 'siang' ? ' day' : '');
+    // ---- Waktu & cuaca Jakarta ----
+    const OLD_W = { senja: 'sore' };
+    let waktu = OLD_W[a.waktu] || a.waktu || OLD_W[EPISODE.waktu] || EPISODE.waktu || 'sore';
+    let cuaca = a.cuaca || EPISODE.cuacaDefault || 'cerah';
+    if (a.waktu === 'hujan' || EPISODE.cuaca === 'hujan') { cuaca = a.cuaca || 'hujan'; if (waktu === 'hujan') waktu = 'sore'; }
+    if (!['pagi', 'siang', 'sore', 'malam'].includes(waktu)) waktu = 'sore';
+    const SKY = {
+      pagi:  ['#6B7FB8', '#E9A98E', '#FFE1A8'],
+      siang: ['#4F86C6', '#8FC0E6', '#DCEBF2'],
+      sore:  ['#2B1E4A', '#633461', '#C9654B'],
+      malam: ['#140E24', '#24193D', '#392759']
+    }[waktu];
+    const gloomy = ['mendung', 'gerimis', 'hujan', 'banjir'].includes(cuaca);
+    const mix = (c, t) => `color-mix(in srgb, ${c} ${100 - t}%, #5C5A70)`;
+    const g = gloomy ? SKY.map((c) => mix(c, cuaca === 'mendung' ? 45 : 60)) : SKY;
+    el.sky.className = 'sky-backdrop';
+    el.sky.style.background = `linear-gradient(180deg, ${g[0]} 0%, ${g[1]} 48%, ${g[2]} 76%, #1F1636 76%)`;
+    // Matahari / bulan / bintang
+    const sunPos = { pagi: [820, 980], siang: [760, 420], sore: [260, 900] }[waktu];
+    $('sunGroup').style.display = sunPos && !gloomy ? '' : 'none';
+    if (sunPos) {
+      $('sunGroup').setAttribute('transform', `translate(${sunPos[0]} ${sunPos[1] + Math.sin(current * 0.4) * 6})`);
+      $('sunDisc').setAttribute('fill', waktu === 'sore' ? '#F7B267' : '#FFE08A');
+      $('sunGlow').setAttribute('r', cuaca === 'terik' ? 300 + Math.sin(current * 3) * 14 : 190);
+      $('sunGlow').setAttribute('opacity', cuaca === 'terik' ? 0.38 : 0.22);
+    }
+    $('moonGroup').style.display = waktu === 'malam' && !gloomy ? '' : 'none';
+    $('moonGroup').setAttribute('transform', 'translate(820 300)');
+    $('stars').style.display = waktu === 'malam' && !gloomy ? '' : 'none';
+    // Awan: tipis saat cerah, tebal & gelap saat mendung/hujan, bergerak pelan
+    const cl = $('cloudLayer');
+    const cloudA = gloomy ? '#4A4660' : waktu === 'malam' ? '#3A2F58' : '#FFF4E0';
+    const cloudB = gloomy ? '#3A3650' : waktu === 'malam' ? '#2F2648' : '#F1E3D0';
+    cl.querySelectorAll('.cl-a').forEach((e) => e.setAttribute('fill', cloudA));
+    cl.querySelectorAll('.cl-b').forEach((e) => e.setAttribute('fill', cloudB));
+    cl.style.opacity = { cerah: 0.35, terik: 0.12, mendung: 0.95, gerimis: 0.95, hujan: 1, banjir: 1 }[cuaca] ?? 0.35;
+    cl.style.transform = `translateX(${(-(current * (gloomy ? 18 : 8)) % 1080).toFixed(1)}px)`;
+    // Warna suasana di atas segalanya
+    const TINT = { terik: 'rgba(255,180,80,0.10)', mendung: 'rgba(60,60,80,0.18)', gerimis: 'rgba(50,60,90,0.22)', hujan: 'rgba(30,35,60,0.32)', banjir: 'rgba(30,40,70,0.32)' };
+    const NIGHT = waktu === 'malam' ? 'rgba(10,8,30,0.28)' : waktu === 'pagi' ? 'rgba(255,200,150,0.06)' : '';
+    $('weatherTint').style.background = [TINT[cuaca], NIGHT].filter(Boolean).map((c) => `linear-gradient(${c},${c})`).join(',') || 'none';
+    // Hujan & banjir
+    const rainAmt = { gerimis: 0.35, hujan: 1, banjir: 1 }[cuaca] || 0;
+    if (rainAmt) {
+      el.rain.classList.add('show');
+      document.querySelectorAll('.rain-drop').forEach((l, i) => {
+        const on = i / 60 < rainAmt; l.style.display = on ? '' : 'none';
+        if (!on) return;
+        const sp = cuaca === 'gerimis' ? 600 : 1050;
+        const ny = (+l.dataset.y + current * sp) % 1920, nx = (+l.dataset.x - current * sp * 0.33 + 10800) % 1080;
+        l.setAttribute('x1', nx); l.setAttribute('y1', ny); l.setAttribute('x2', nx - (cuaca === 'gerimis' ? 12 : 24)); l.setAttribute('y2', ny + (cuaca === 'gerimis' ? 40 : 76));
+      });
+    }
+    const flood = $('flood');
+    flood.classList.toggle('show', cuaca === 'banjir');
+    if (cuaca === 'banjir') {
+      const w = (ph, amp, base) => { let d = `M0 ${base}`; for (let x = 0; x <= 1080; x += 60) d += ` L${x} ${(base + Math.sin(x / 90 + current * 2 + ph) * amp).toFixed(1)}`; return d + ' L1080 470 L0 470 Z'; };
+      $('floodWave').setAttribute('d', w(0, 10, 300));
+      $('floodWave2').setAttribute('d', w(1.5, 7, 320));
+    }
 
     // Lingkungan: kota / sepi / kampung (dari data, atau ditebak dari latar)
-    const ENV_OF = { kos: 'kampung', gang: 'kampung', sepi: 'sepi', sawah: 'sepi' };
+    const ENV_OF = { kos: 'kampung', gang: 'kampung', rumah: 'kampung', sepi: 'sepi', sawah: 'sepi' };
     const env = a.lingkungan || ENV_OF[String(a.tempatKey || '').toLowerCase()] || 'kota';
     const isCity = env === 'kota';
     el.front.style.display = isCity ? '' : 'none';
     el.back.style.display = env === 'sepi' ? 'none' : '';
     envSepi.classList.toggle('show', env === 'sepi');
     envKampung.classList.toggle('show', env === 'kampung');
-    if (cuaca === 'hujan') {
-      el.rain.classList.add('show');
-      document.querySelectorAll('.rain-drop').forEach((l) => {
-        const ny = (+l.dataset.y + current * 950) % 1920, nx = (+l.dataset.x - current * 310 + 10800) % 1080;
-        l.setAttribute('x1', nx); l.setAttribute('y1', ny); l.setAttribute('x2', nx - 24); l.setAttribute('y2', ny + 72);
-      });
+    // Lalu lintas lewat di belakang hanya di kota
+    $('traffic').style.display = isCity && cuaca !== 'banjir' && !a.macet ? '' : 'none';
+    // Ikon Jakarta: dipilih dari data, atau bergiliran per adegan supaya tiap adegan kota terasa beda
+    const IKON = ['monas', 'krl', 'billboard', 'jpo'];
+    const ikon = isCity ? (a.ikon || IKON[idx % 4]) : '';
+    $('jktMonas').classList.toggle('show', ikon === 'monas' || (isCity && waktu === 'malam' && idx % 2 === 0));
+    $('jktKrl').classList.toggle('show', ikon === 'krl');
+    $('jktJpo').classList.toggle('show', ikon === 'jpo');
+    $('jktBillboard').classList.toggle('show', ikon === 'billboard');
+    if (ikon === 'krl') $('krlTrain').setAttribute('transform', `translate(${(((lt * 520) % 2400) - 1100).toFixed(1)} 0)`);
+    $('bus').setAttribute('transform', `translate(${(((current * 150 + 900) % 1900) - 400).toFixed(1)} 4)`);
+    $('angkot').setAttribute('transform', `translate(${(1300 - ((current * 230 + 200) % 1700)).toFixed(1)} 10)`);
+    // Macet: barisan mobil berhenti dan klakson bersahutan
+    const jam = !!a.macet;
+    $('jamLayer').classList.toggle('show', jam);
+    if (jam) {
+      $('honk1').style.opacity = (Math.sin(lt * 5) > 0 ? 1 : 0.15);
+      $('honk2').style.opacity = (Math.sin(lt * 5 + 2) > 0 ? 1 : 0.15);
     }
+    $('car1').setAttribute('transform', `translate(${(((current * 260) % 1500) - 250).toFixed(1)} 0)`);
+    $('car2').setAttribute('transform', `translate(${(1250 - ((current * 180 + 600) % 1500)).toFixed(1)} 6)`);
+
+    // ---- Baju Dimas mengikuti cerita ----
+    const BAJU = {
+      ojol: ['#4FB27A', '#6FD199', '#3D9663'], kaos: ['#E9DCC3', '#FFF4E0', '#CDBF9F'], kemeja: ['#6C8FD6', '#8FB0EE', '#5574B8'],
+      batik: ['#8A5A2E', '#B07A45', '#6E4622'], jashujan: ['#3F7FD1', '#6AA4EA', '#2F64A8'], celemek: ['#E9DCC3', '#FFF4E0', '#CDBF9F'],
+      pengantin: ['#FFF4E0', '#FFFFFF', '#E5D9C4']
+    };
+    let baju = a.baju || EPISODE.baju || 'ojol';
+    if (!BAJU[baju]) baju = 'ojol';
+    if (rainAmt && (a.dimas === 'motor' || a.dimas === 'bonceng') && !a.baju) baju = 'jashujan';
+    const charLayer = document.querySelector('.char-layer');
+    const [cb, ch, ca] = BAJU[baju];
+    charLayer.style.setProperty('--dm-body', cb); charLayer.style.setProperty('--dm-hi', ch); charLayer.style.setProperty('--dm-arm', ca);
+    charLayer.style.setProperty('--dm-helm', baju === 'ojol' ? '#4FB27A' : '#3A4766');
+    const riding = a.dimas === 'motor' || a.dimas === 'bonceng';
+    charLayer.dataset.baju = baju;
+    charLayer.dataset.helm = riding || baju === 'ojol' || baju === 'jashujan' ? '1' : '0'; // selalu pakai helm saat naik motor
+    charLayer.dataset.box = baju === 'ojol' || baju === 'jashujan' ? '1' : '0';
 
     // Teks: hanya label + judul
     const naik = EPISODE.tabunganAkhir >= EPISODE.tabunganAwal;
@@ -1095,7 +1282,7 @@
     el.title.textContent = a.judul || '';
 
     // Jalan bergerak hanya saat Dimas melaju
-    const melaju = a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'bonceng' || a.dimas === 'dorong');
+    const melaju = !a.macet && a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'bonceng' || a.dimas === 'dorong');
     const sp = melaju ? current : 0;
     el.dashes.style.transform = `translateX(${(-1080 + (sp * (a.dimas === 'dorong' ? 180 : 780)) % 1080).toFixed(1)}px)`;
     el.front.style.transform = `translateX(${(-1080 + (sp * 140) % 1080).toFixed(1)}px)`;
@@ -1250,7 +1437,9 @@
      dengan format lama (number, day, tabunganAwal, tabunganAkhir, targetTabungan, teaser, tema, scenes[])
      ATAU format baru (objek EPISODE di atas). */
   const PLACE_NAMES = { pasar: ['PASAR', 'coklat'], warung: ['WARUNG KOPI', 'coklat'], ruko: ['PARKIRAN RUKO', 'biru'],
-    pangkalan: ['PANGKALAN OJOL', 'merah'], kos: ['KOS BU RATMI', 'hijau'], kantor: ['KANTOR', 'biru'], bengkel: ['BENGKEL', 'ungu'] };
+    pangkalan: ['PANGKALAN OJOL', 'merah'], kos: ['KOS BU RATMI', 'hijau'], kantor: ['KANTOR', 'biru'], bengkel: ['BENGKEL', 'ungu'],
+    gerobak: ['GEROBAK KOPI DIMAS', 'merah'], halte: ['HALTE BUS KOTA', 'biru'], warteg: ['WARTEG', 'hijau'], jpo: ['JEMBATAN PENYEBERANGAN', 'ungu'], kios: ['KIOS KOPI DIMAS', 'hijau'], rumah: ['RUMAH', 'coklat'], gang: ['GANG KAMPUNG', 'ungu'],
+    klinik: ['KLINIK', 'biru'], stasiun: ['STASIUN', 'biru'], sekolah: ['SEKOLAH', 'merah'], spbu: ['POM BENSIN', 'merah'] };
   // Pola bawaan per adegan kalau data lama tidak menyebut tokoh/aksi
   const OLD_DEFAULT = [
     { dimas: 'motor', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'berdiri', tokoh: 'tidak', aksi: 'masuk' },
@@ -1267,6 +1456,9 @@
     EPISODE.nomor = d.number ?? EPISODE.nomor;
     EPISODE.hari = d.day ?? EPISODE.hari;
     EPISODE.cuaca = /hujan|banjir/.test(tema) ? 'hujan' : /malam|subuh/.test(tema) ? 'malam' : 'senja';
+    if (d.waktu) EPISODE.waktu = d.waktu;
+    if (d.cuaca && d.cuaca !== 'hujan') EPISODE.cuacaDefault = d.cuaca;
+    if (d.baju) EPISODE.baju = d.baju;
     EPISODE.tabunganAwal = num(d.tabunganAwal, EPISODE.tabunganAwal);
     EPISODE.tabunganAkhir = num(d.tabunganAkhir, EPISODE.tabunganAkhir);
     EPISODE.target = num(d.targetTabungan, EPISODE.target);
@@ -1275,7 +1467,8 @@
       EPISODE.adegan = d.scenes.slice(0, 9).map((sc, i) => {
         const bg = String(sc.bg || 'jalan').toLowerCase();
         const a = Object.assign({}, OLD_DEFAULT[i], { label: sc.badge || '', judul: sc.headline || '', kartuUang: sc.moneyCard || '' });
-        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu', 'cuaca', 'baju', 'ikon', 'macet'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        if (sc.dimas && !sc.tokoh) a.tokoh = 'tidak'; // data baru tanpa tokoh = memang tidak ada tokoh
         a.tempatKey = bg;
         if (sc.hp && (sc.hp.pesan || sc.hp.dari || sc.hp.judul)) {
           a.hp = { judul: sc.hp.judul || sc.hp.dari || 'Pesan', pesan: sc.hp.pesan || '', call: !!sc.hp.call };
