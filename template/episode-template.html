@@ -634,29 +634,33 @@
   // --- SVG Vector Assets (Episode 5/6 Flat 2D Style) ---
   function svgDimasScooter() {
     return `<svg width="460" height="360" viewBox="0 0 460 360">
-      <ellipse cx="220" cy="336" rx="175" ry="18" fill="rgba(12,8,22,0.45)"/>
-      <circle cx="115" cy="300" r="38" fill="#1e192b"/><circle cx="115" cy="300" r="16" fill="#77708a"/>
-      <circle cx="315" cy="300" r="38" fill="#1e192b"/><circle cx="315" cy="300" r="16" fill="#77708a"/>
-      <path d="M90 285 L325 285 Q348 285 348 258 L335 235 L180 235 L145 145 L110 145 L135 245 L90 255 Z" fill="#e85a47"/>
-      <rect x="96" y="138" width="52" height="18" rx="9" fill="#c94332"/>
-      <rect x="295" y="140" width="115" height="105" rx="14" fill="#56b358" stroke="#3d8e40" stroke-width="6"/>
-      <rect x="295" y="140" width="115" height="24" rx="8" fill="#6cc96e"/>
-      <path d="M235 225 L195 270 L170 270" fill="none" stroke="#3a384c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="205" y="128" width="76" height="110" rx="34" fill="#56b358"/>
-      <path d="M230 155 L145 152" fill="none" stroke="#479b49" stroke-width="24" stroke-linecap="round"/>
-      <circle cx="240" cy="86" r="36" fill="#e69852"/>
-      <path d="M200 84 A42 42 0 0 1 282 84 Z" fill="#56b358"/>
-      <rect x="200" y="78" width="38" height="12" rx="6" fill="#1e1b2e"/>
+      <g transform="translate(460, 0) scale(-1, 1)">
+        <ellipse cx="220" cy="336" rx="175" ry="18" fill="rgba(12,8,22,0.45)"/>
+        <circle cx="115" cy="300" r="38" fill="#1e192b"/><circle cx="115" cy="300" r="16" fill="#77708a"/>
+        <circle cx="315" cy="300" r="38" fill="#1e192b"/><circle cx="315" cy="300" r="16" fill="#77708a"/>
+        <path d="M90 285 L325 285 Q348 285 348 258 L335 235 L180 235 L145 145 L110 145 L135 245 L90 255 Z" fill="#e85a47"/>
+        <rect x="96" y="138" width="52" height="18" rx="9" fill="#c94332"/>
+        <rect x="295" y="140" width="115" height="105" rx="14" fill="#56b358" stroke="#3d8e40" stroke-width="6"/>
+        <rect x="295" y="140" width="115" height="24" rx="8" fill="#6cc96e"/>
+        <path d="M235 225 L195 270 L170 270" fill="none" stroke="#3a384c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="205" y="128" width="76" height="110" rx="34" fill="#56b358"/>
+        <path d="M230 155 L145 152" fill="none" stroke="#479b49" stroke-width="24" stroke-linecap="round"/>
+        <circle cx="240" cy="86" r="36" fill="#e69852"/>
+        <path d="M200 84 A42 42 0 0 1 282 84 Z" fill="#56b358"/>
+        <rect x="200" y="78" width="38" height="12" rx="6" fill="#1e1b2e"/>
+      </g>
     </svg>`;
   }
 
   function svgScooterOnly() {
     return `<svg width="360" height="260" viewBox="0 0 360 260">
-      <ellipse cx="170" cy="240" rx="140" ry="14" fill="rgba(12,8,22,0.4)"/>
-      <circle cx="85" cy="210" r="32" fill="#1e192b"/><circle cx="85" cy="210" r="13" fill="#77708a"/>
-      <circle cx="255" cy="210" r="32" fill="#1e192b"/><circle cx="255" cy="210" r="13" fill="#77708a"/>
-      <path d="M60 198 L265 198 Q285 198 285 175 L270 155 L145 155 L115 80 L85 80 L108 165 L60 175 Z" fill="#e85a47"/>
-      <rect x="235" y="76" width="95" height="86" rx="12" fill="#56b358" stroke="#3d8e40" stroke-width="5"/>
+      <g transform="translate(360, 0) scale(-1, 1)">
+        <ellipse cx="170" cy="240" rx="140" ry="14" fill="rgba(12,8,22,0.4)"/>
+        <circle cx="85" cy="210" r="32" fill="#1e192b"/><circle cx="85" cy="210" r="13" fill="#77708a"/>
+        <circle cx="255" cy="210" r="32" fill="#1e192b"/><circle cx="255" cy="210" r="13" fill="#77708a"/>
+        <path d="M60 198 L265 198 Q285 198 285 175 L270 155 L145 155 L115 80 L85 80 L108 165 L60 175 Z" fill="#e85a47"/>
+        <rect x="235" y="76" width="95" height="86" rx="12" fill="#56b358" stroke="#3d8e40" stroke-width="5"/>
+      </g>
     </svg>`;
   }
 
@@ -880,7 +884,10 @@
 
     if (slot.mode === 'intro') {
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '290px';
+      const enterProgress = Math.min(1, localT / 1.8);
+      const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
+      const introX = -120 + easedEnter * 410; // Melaju masuk dari belakang (kiri) ke depan (290px)
+      elDimasScooter.style.left = `${introX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'parked') {
       propMinimarket.classList.add('show');
@@ -908,8 +915,8 @@
       elNpc.style.transform = `scale(${cyclePop})`;
     } else if (slot.mode === 'effort') {
       elDimasScooter.classList.add('show');
-      const pushX = 110 + (localT / duration) * 230;
-      elDimasScooter.style.left = `${pushX}px`;
+      const pushX = 90 + (localT / duration) * 260; // Maju pelan dari belakang (90px) ke depan (350px)
+      elDimasScooter.style.left = `${pushX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -6}px)`;
     } else if (slot.mode === 'climax') {
       propBush.classList.add('show');
