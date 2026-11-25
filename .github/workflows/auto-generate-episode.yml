@@ -1,4 +1,4 @@
-name: Auto Generate Episode Dimas Narik
+name: Auto Generate Episode Dimas Narik (Gemini Pro)
 
 on:
   schedule:
@@ -13,34 +13,47 @@ on:
 jobs:
   generate-episode:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js (dengan cache npm)
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
 
       - name: Setup Python (untuk fallback TTS gratis edge-tts)
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies (Playwright, FFmpeg, edge-tts)
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
+
+      - name: Install dependencies
         run: |
           npm install
-          npx playwright install chromium
-          pip install edge-tts
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium
+          fi
+          pip install --quiet edge-tts
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
-      - name: Jalankan Pipeline Otomatis (Sheet -> Script -> Dubbing -> Video 720p HD -> Drive)
+      - name: Jalankan Pipeline Otomatis (Sheet -> Gemini Pro -> Dubbing -> Video 720p -> Drive)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          DRIVE_WEBHOOK_URL: ${{ secrets.DRIVE_WEBHOOK_URL }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           TARGET_EPISODE: ${{ github.event.inputs.episode_number }}
         run: node scripts/pipeline.mjs
