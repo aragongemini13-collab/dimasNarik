@@ -47,11 +47,16 @@ const COL = {
 };
 
 // Pilihan yang dikenali template v2. Tambah tokoh/tempat baru di sini DAN di template.
-const LATAR = ['jalan', 'minimarket', 'pangkalan', 'pasar', 'warung', 'ruko', 'kantor', 'kos', 'bengkel', 'hp', 'semak'];
+const LATAR = ['jalan', 'minimarket', 'pangkalan', 'pasar', 'warung', 'ruko', 'kantor', 'kos', 'bengkel', 'gerobak', 'kios', 'rumah', 'gang', 'klinik', 'stasiun', 'sekolah', 'spbu', 'halte', 'warteg', 'jpo', 'hp', 'semak'];
+const IKON = ['', 'monas', 'krl', 'jpo', 'billboard'];
 const DIMAS = ['motor', 'bonceng', 'berdiri', 'dorong'];
 const LINGKUNGAN = ['kota', 'sepi', 'kampung'];
-const WAKTU = ['senja', 'siang', 'malam', 'hujan'];
-const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari'];
+const WAKTU = ['pagi', 'siang', 'sore', 'malam'];
+const CUACA = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'banjir'];
+const BAJU = ['ojol', 'kaos', 'kemeja', 'batik', 'jashujan', 'celemek', 'pengantin'];
+// Label kecil tetap per adegan supaya penulisan konsisten di semua episode
+const BADGE_TETAP = (day, naik) => [`Hari ke-${day}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Apes', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', 'Bersambung'];
+const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari', 'ibu', 'rina', 'hendra', 'pedagang', 'pelanggan', 'satpam', 'ondel'];
 const AKSI = ['jalan', 'masuk', 'kaget', 'muncul', 'sedih', 'senang', 'diam'];
 
 // Struktur 9 adegan terkunci sesuai Panduan Produksi (total 60 detik)
@@ -189,12 +194,44 @@ function normalizeScript(parsed, ep) {
       : /sepi|kosong|gelap|pinggir kota|pinggiran|terpencil|sawah|kebun|lahan|jalan kampung yang sepi/.test(txt) ? 'sepi'
       : /gang|kampung|kos|rumah warga|perumahan/.test(txt) || scene.bg === 'kos' ? 'kampung' : 'kota';
     if (/sepi|kosong|terpencil/.test(txt)) scene.lingkungan = 'sepi';
-    // Waktu & cuaca dari kata-kata
+    // Suasana khas Jakarta dari kata-kata
+    if (/macet|kemacetan|merayap|antre kendaraan|klakson/.test(txt)) scene.macet = true; else scene.macet = scene.macet === true;
+    const ik = String(scene.ikon || '').toLowerCase();
+    scene.ikon = IKON.includes(ik) ? ik
+      : /krl|kereta|commuter|stasiun/.test(txt) ? 'krl'
+      : /monas|bundaran|pusat kota/.test(txt) ? 'monas'
+      : /jembatan penyeberangan|jpo|nyebrang/.test(txt) ? 'jpo'
+      : /iklan|baliho|promo|diskon/.test(txt) ? 'billboard' : '';
+    if (/busway|halte|bus kota/.test(txt) && !['hp', 'semak'].includes(scene.bg)) scene.bg = 'halte';
+    if (/warteg/.test(txt)) scene.bg = 'warteg';
+    if (/ondel/.test(txt) && scene.tokoh !== 'ondel' && scene.tokoh2 !== 'ondel') {
+      if (scene.tokoh === 'tidak' && scene.dimas !== 'bonceng') scene.tokoh = 'ondel'; else scene.tokoh2 = 'ondel';
+    }
+
+    // Waktu dari kata-kata (kalau Gemini tidak mengisi)
     const wk = String(scene.waktu || '').toLowerCase();
     scene.waktu = WAKTU.includes(wk) ? wk
-      : /hujan|gerimis|banjir|basah/.test(txt) ? 'hujan'
-      : /malam|tengah malam|subuh|gelap/.test(txt) ? 'malam'
-      : /siang|terik|panas/.test(txt) ? 'siang' : '';
+      : /subuh|pagi|sarapan|berangkat kerja/.test(txt) ? 'pagi'
+      : /siang|terik|makan siang|panas/.test(txt) ? 'siang'
+      : /malam|tengah malam|gelap|tidur/.test(txt) ? 'malam'
+      : /sore|senja|pulang kerja|magrib/.test(txt) ? 'sore' : '';
+    // Cuaca dari kata-kata
+    const cw = String(scene.cuaca || '').toLowerCase();
+    scene.cuaca = CUACA.includes(cw) ? cw
+      : /banjir|genangan/.test(txt) ? 'banjir'
+      : /gerimis/.test(txt) ? 'gerimis'
+      : /hujan|basah kuyup|jas hujan/.test(txt) ? 'hujan'
+      : /mendung|awan gelap|langit gelap/.test(txt) ? 'mendung'
+      : /terik|panas banget|panas terik|gerah/.test(txt) ? 'terik' : '';
+    // Baju Dimas dari kejadian
+    const bj = String(scene.baju || '').toLowerCase();
+    scene.baju = BAJU.includes(bj) ? bj
+      : /akad|pelaminan|resepsi|menikah|pengantin/.test(txt) ? 'pengantin'
+      : /lamar|lamaran|kondangan|ketemu (pak harjo|bapak|calon mertua)|silaturahmi/.test(txt) ? 'batik'
+      : /wawancara|interview|kursus|pelatihan|bank|kelurahan|urus izin/.test(txt) ? 'kemeja'
+      : /jualan|gerobak|kios|racik kopi|melayani pembeli|dagang/.test(txt) ? 'celemek'
+      : /jas hujan/.test(txt) ? 'jashujan'
+      : /di kos|di rumah|tidur|istirahat|libur/.test(txt) && scene.dimas === 'berdiri' ? 'kaos' : '';
 
     // Telepon, video call, chat, notifikasi: tampil di layar HP, bukan orangnya berdiri di sebelah Dimas
     const words = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''}`.toLowerCase();
@@ -214,6 +251,37 @@ function normalizeScript(parsed, ep) {
     scene.moneyCard = i === 6 ? String(scene.moneyCard || '') : '';
     scene.dubbing = String(scene.dubbing || '');
     return scene;
+  });
+
+  // ---- Kesinambungan: waktu, cuaca, dan baju terbawa ke adegan berikutnya kalau tidak berubah ----
+  const temaTxt = `${ep.tema} ${ep.judul}`.toLowerCase();
+  let curWaktu = /pagi|subuh/.test(temaTxt) ? 'pagi' : /siang|terik/.test(temaTxt) ? 'siang' : /malam/.test(temaTxt) ? 'malam' : 'sore';
+  let curCuaca = /banjir/.test(temaTxt) ? 'banjir' : /hujan/.test(temaTxt) ? 'hujan' : /mendung/.test(temaTxt) ? 'mendung' : /terik|panas/.test(temaTxt) ? 'terik' : 'cerah';
+  const arcNo = parseInt(String(ep.arc || '').replace(/\D/g, ''), 10) || 1;
+  let curBaju = 'ojol';
+  const ORDER = { pagi: 0, siang: 1, sore: 2, malam: 3 };
+  parsed.scenes.forEach((sc, i) => {
+    // waktu tidak boleh mundur di tengah episode (pagi -> malam boleh, malam -> pagi tidak), kecuali adegan 9 (besok)
+    if (sc.waktu && (ORDER[sc.waktu] >= ORDER[curWaktu] || i === 8)) curWaktu = sc.waktu;
+    sc.waktu = curWaktu;
+    if (sc.cuaca) curCuaca = sc.cuaca;
+    sc.cuaca = curCuaca;
+    if (sc.baju) curBaju = sc.baju;
+    else if (sc.dimas === 'motor' || sc.dimas === 'bonceng') curBaju = arcNo >= 5 && curBaju === 'celemek' ? 'ojol' : (curBaju === 'batik' || curBaju === 'pengantin' ? curBaju : 'ojol');
+    sc.baju = curBaju;
+  });
+
+  // ---- Penulisan konsisten ----
+  const naik = ep.akhirNum >= ep.awalNum;
+  const badges = BADGE_TETAP(ep.day, naik);
+  parsed.scenes.forEach((sc, i) => {
+    sc.badge = badges[i];
+    sc.headline = String(sc.headline || '').replace(/[.。]+$/, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    let d = String(sc.dubbing || '').replace(/\s+/g, ' ').trim();
+    if (i === 0 && !/^hari ke/i.test(d)) d = `Hari ke-${ep.day}. ${d}`;
+    if (i === 7 && !/rezeki nggak ke mana/i.test(d)) d = `${d} Rezeki nggak ke mana... tapi ke mana ya?`.trim();
+    if (i === 8 && !/follow ya!?$/i.test(d)) d = d ? `${d.replace(/[.!?]*$/, '.')} Follow ya!` : 'Follow ya!';
+    sc.dubbing = d;
   });
 
   // Hindari dua adegan berturut-turut yang gambarnya sama persis (penyebab video terasa kaku)
@@ -279,6 +347,9 @@ function buildPrompt(ep, recap) {
 == CERITA SEBELUMNYA (jaga kesinambungan, jangan diulang) ==
 ${recap || 'Ini episode pertama.'}
 
+== RASA JAKARTA (WAJIB) ==
+Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang relate: macet jam berangkat/pulang kerja, KRL penuh, halte bus kota, angkot ngetem, ganjil-genap, banjir saat hujan deras, panas terik dan polusi, warteg, gang sempit kampung kota, ondel-ondel ngamen, tanggal tua vs gajian, pak ogah di putaran, JPO, CFD hari Minggu, ojol ngetem di depan mal/stasiun. Pakai detail ini sebagai bumbu kejadian, bukan tempelan.
+
 == ATURAN CERITA ==
 1. Keresahan nyata ojol/pekerja yang bikin penonton bilang "gue banget". Dimas polos, pantang menyerah, tidak pernah curang; kesialan datang dari luar.
 2. Jangan menyebut merek aplikasi ojol, bank, atau toko sungguhan. Pakai "aplikasi", "bank", "minimarket".
@@ -291,9 +362,13 @@ ${recap || 'Ini episode pertama.'}
 - kejadian: 1 kalimat apa yang benar-benar terjadi dan terlihat di adegan itu (siapa di mana, sedang apa)
 - dimas: ${DIMAS.join(' | ')} (motor = naik motor sendirian, bonceng = sedang mengantar, penumpang DUDUK di belakang Dimas, berdiri = turun dari motor, dorong = jalan sambil mendorong motor)
 - lingkungan: ${LINGKUNGAN.join(' | ')} (kota = gedung-gedung, sepi = pinggiran kosong/bukit/pohon tanpa gedung, kampung = deretan rumah rendah/gang)
-- waktu: ${WAKTU.join(' | ')} atau "" untuk mengikuti suasana episode
+- waktu: ${WAKTU.join(' | ')} (waktu berjalan maju dalam satu episode, tidak mundur)
+- cuaca: ${CUACA.join(' | ')} (cuaca Jakarta; tetap sama antar adegan kecuali memang berubah, misalnya mendung lalu hujan)
+- baju: ${BAJU.join(' | ')} (ojol saat narik, kaos saat santai di kos/rumah, kemeja untuk urusan resmi, batik untuk lamaran/ketemu keluarga Sari, celemek saat jualan, pengantin saat menikah, jashujan saat hujan di motor)
+- ikon: ${IKON.filter(Boolean).join(' | ')} atau "" (ikon kota Jakarta di latar: tugu Monas di kejauhan, kereta KRL lewat di rel layang, jembatan penyeberangan, papan iklan besar)
+- macet: true kalau adegan itu terjebak macet (jalan dipenuhi mobil berhenti dan klakson), selain itu false
 - tokoh2: tokoh kedua yang BERDIRI di dekat Dimas (misalnya tukang parkir saat Dimas sedang membonceng penumpang), pilih dari daftar tokoh
-- tokoh: ${TOKOH.join(' | ')} (parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, penumpang = penumpang umum)
+- tokoh: ${TOKOH.join(' | ')} (parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
 - VARIASI WAJIB: dua adegan berturut-turut tidak boleh punya kombinasi bg + dimas + tokoh yang sama. Selang-seling: naik motor, berdiri, dorong; ganti tokoh atau latar; pakai aksi yang berbeda-beda (masuk, kaget, muncul, sedih, senang).
 - TELEPON/VIDEO CALL/CHAT: tokoh yang menelepon TIDAK berdiri di sebelah Dimas. Isi field "hp": {"dari": "Sari", "pesan": "maks 6 kata isi pesan/ucapan", "call": true untuk video call/telepon, false untuk chat}, dan tokoh = "tidak". Dimas tidak boleh sedang melaju saat memegang HP.
@@ -311,6 +386,11 @@ ${recap || 'Ini episode pertama.'}
 8. Tabungan berubah (7 dtk): dubbing menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?"
 9. Bersambung (7.5 dtk): bg "pangkalan" atau tempat lain yang cocok dengan teaser; dubbing diakhiri teaser + "Follow ya!"
 
+== GAYA PENULISAN (SAMA DI SEMUA EPISODE) ==
+- headline adegan 1 = judul episode. Adegan 2-7: frasa pendek yang menggambarkan kejadian (contoh pola: "DIHADANG DI PINTU", "BENSIN TINGGAL SETETES"). Tanpa titik di akhir; tanda ? atau ! boleh.
+- dubbing memakai sudut pandang narator orang ketiga ("Dimas ..."), kalimat pendek, santai. Adegan 1 dibuka "Hari ke-${ep.day}.", adegan 8 memuat "Rezeki nggak ke mana... tapi ke mana ya?", adegan 9 diakhiri "Follow ya!".
+- badge akan diisi otomatis oleh sistem, isi saja dengan kata apa pun.
+
 == ATURAN TEKS ==
 - badge maksimal 3 kata, headline maksimal 4 kata. Tidak ada headline yang sama di dua adegan berturut-turut.
 - note: ringkasan internal maksimal 8 kata (TIDAK tampil di video, hanya untuk catatan Sheet; sebut nominal kalau ada).
@@ -321,7 +401,7 @@ ${recap || 'Ini episode pertama.'}
   "judul": "MAKS 3 KATA KAPITAL",
   "caption": "1-2 kalimat + pertanyaan ke penonton + #DimasNarik Day ${ep.day}",
   "scenes": [
-    { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "", "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "badge": "...", "headline": "...", "moneyCard": "", "hp": null, "note": "...", "dubbing": "..." }
+    { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "...", "cuaca": "...", "baju": "...", "ikon": "", "macet": false, "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "badge": "...", "headline": "...", "moneyCard": "", "hp": null, "note": "...", "dubbing": "..." }
   ]
 }
 Harus tepat 9 objek di dalam "scenes".`;
@@ -563,7 +643,7 @@ function toTemplateData(ep, script) {
     teaser: ep.teaser,
     scenes: script.scenes.map((s) => ({
       bg: s.bg, dimas: s.dimas, tokoh: s.tokoh, tokoh2: s.tokoh2, aksi: s.aksi,
-      lingkungan: s.lingkungan, waktu: s.waktu || undefined,
+      lingkungan: s.lingkungan, waktu: s.waktu, cuaca: s.cuaca, baju: s.baju, ikon: s.ikon || undefined, macet: !!s.macet,
       badge: s.badge, headline: s.headline, moneyCard: s.moneyCard, hp: s.hp || null
     }))
   };
