@@ -882,50 +882,56 @@
     const popScale = Math.min(1, 0.35 + (localT / 0.45) * 0.65);
     const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 52 : 0;
 
+    // Posisi dasar motor konsisten di tengah-kiri (230px - 280px) menghadap kanan (maju ke depan)
+    // Pergerakan maju dibuat halus & kompak (+45px) supaya tidak melompat jauh antar adegan
+    const subtleForward = (localT / duration) * 45;
+
     if (slot.mode === 'intro') {
       elDimasScooter.classList.add('show');
-      const enterProgress = Math.min(1, localT / 1.8);
+      const enterProgress = Math.min(1, localT / 1.4);
       const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
-      const introX = -120 + easedEnter * 410; // Melaju masuk dari belakang (kiri) ke depan (290px)
+      const introX = 160 + easedEnter * 90 + subtleForward * 0.5; // Masuk halus dari 160px ke ~272px
       elDimasScooter.style.left = `${introX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'parked') {
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
+      elScooterOnly.style.left = '340px';
       elDimasStand.classList.add('show');
-      const walkX = Math.min(1, localT / 3.5) * 40;
+      const walkX = Math.min(1, localT / 3.5) * 35;
       elDimasStand.style.transform = `translateX(${walkX}px)`;
     } else if (slot.mode === 'npc_pop') {
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
+      elScooterOnly.style.left = '340px';
       elDimasStand.classList.add('show');
       elNpc.classList.add('show');
       elDimasStand.style.transform = `translateY(${shockY}px)`;
-      elNpc.style.left = '710px';
+      elNpc.style.left = '690px';
       elNpc.style.bottom = '135px';
       elNpc.style.transform = `scale(${popScale})`;
     } else if (slot.mode === 'escalate') {
       elDimasScooter.classList.add('show');
       elNpc.classList.add('show');
-      elDimasScooter.style.left = '170px';
+      elDimasScooter.style.left = `${(220 + subtleForward * 0.6).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${Math.sin(localT * 6) * 4}px)`;
       const cyclePop = Math.min(1, 0.4 + ((localT % 2.3) / 0.35) * 0.6);
-      elNpc.style.left = '710px';
+      elNpc.style.left = '690px';
       elNpc.style.bottom = '125px';
       elNpc.style.transform = `scale(${cyclePop})`;
     } else if (slot.mode === 'effort') {
       elDimasScooter.classList.add('show');
-      const pushX = 90 + (localT / duration) * 260; // Maju pelan dari belakang (90px) ke depan (350px)
+      const pushX = 210 + (localT / duration) * 65; // Maju pelan & pendek (210px -> 275px)
       elDimasScooter.style.left = `${pushX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -6}px)`;
     } else if (slot.mode === 'climax') {
       propBush.classList.add('show');
       propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '140px';
-      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * 0.1}deg)`;
+      elDimasScooter.style.left = '210px';
+      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * 0.08}deg)`;
       elNpc.classList.add('show');
-      elNpc.style.left = '680px';
+      elNpc.style.left = '670px';
       elNpc.style.bottom = '185px';
       elNpc.style.transform = `scale(${popScale})`;
       elFxWaves.classList.add('show');
@@ -937,26 +943,27 @@
       });
     } else if (slot.mode === 'aftermath') {
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '290px';
+      elDimasScooter.style.left = '250px';
       elDimasScooter.style.transform = 'translateY(8px)';
       elFxCoins.classList.add('show');
-      const dxList = [-90, 30, 110];
+      const dxList = [-70, 20, 90];
       ['coin1', 'coin2', 'coin3'].forEach((id, i) => {
         const phase = ((localT + i * 0.55) % 1.8) / 1.8;
         const c = document.getElementById(id);
-        c.style.transform = `translate(${dxList[i] * phase}px, ${-310 * phase}px) scale(${1 - phase * 0.4})`;
+        c.style.transform = `translate(${dxList[i] * phase}px, ${-290 * phase}px) scale(${1 - phase * 0.4})`;
         c.style.opacity = `${(1 - phase).toFixed(2)}`;
       });
     } else if (slot.mode === 'savings') {
       propPhone.classList.add('show');
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '170px';
+      elDimasScooter.style.left = `${(220 + subtleForward * 0.6).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'outro') {
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '120px';
+      elDimasScooter.style.left = `${(200 + subtleForward * 0.5).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
       elJarwo.classList.add('show');
+      elJarwo.style.left = '660px';
       elJarwo.style.transform = `scale(${popScale})`;
     }
   }
