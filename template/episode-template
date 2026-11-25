@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dimas Narik — Dynamic Episode Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #44224a;
+    --sky-mid: #8b4651;
+    --sky-bot: #e6894b;
+    --road: #221c35;
+    --cream: #f8f1e5;
+    --accent-red: #e85a47;
+    --accent-orange: #ffae33;
+    --accent-green: #56b358;
+    --narration-bg: rgba(36, 24, 54, 0.88);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #110d18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Clean mode for headless 1080x1920 Playwright rendering */
+  body.clean-mode {
+    display: block;
+    min-height: 0;
+  }
+  body.clean-mode .viewport {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.clean-mode .controls {
+    display: none;
+  }
+
+  .viewport {
+    position: relative;
+    height: min(92vh, 960px);
+    aspect-ratio: 9 / 16;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bot) 78%, var(--road) 78%);
+  }
+
+  .stage {
+    width: 1080px;
+    height: 1920px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    overflow: hidden;
+    background: linear-gradient(180deg, #432249 0%, #8e4752 46%, #e78a4a 74%, #221c35 74%);
+  }
+
+  /* Background Skyline (JS-driven parallax for deterministic 30fps render) */
+  .skyline-back {
+    position: absolute;
+    bottom: 510px;
+    left: 0;
+    width: 2160px;
+    height: 520px;
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    opacity: 0.42;
+    will-change: transform;
+  }
+  .bldg-sil {
+    background: #4e2b45;
+    border-radius: 10px 10px 0 0;
+    flex-shrink: 0;
+  }
+
+  .skyline-front {
+    position: absolute;
+    bottom: 500px;
+    left: 0;
+    width: 2160px;
+    height: 460px;
+    display: flex;
+    align-items: flex-end;
+    gap: 55px;
+    padding-left: 30px;
+    will-change: transform;
+  }
+  .bldg-lit {
+    background: #4c3b5c;
+    border-radius: 14px 14px 0 0;
+    padding: 26px 22px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    box-shadow: 12px 0 0 rgba(30, 20, 42, 0.35);
+    flex-shrink: 0;
+  }
+  .win {
+    width: 34px;
+    height: 44px;
+    background: #ffd166;
+    border-radius: 5px;
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
+  }
+  .win.off { background: #332742; box-shadow: none; }
+
+  /* Road & Sidewalk */
+  .sidewalk {
+    position: absolute;
+    bottom: 470px;
+    left: 0;
+    width: 100%;
+    height: 42px;
+    background: #736583;
+    border-top: 6px solid #8a7b9c;
+  }
+  .road {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 470px;
+    background: var(--road);
+  }
+  .road-dashes {
+    position: absolute;
+    bottom: 220px;
+    left: 0;
+    width: 2160px;
+    height: 16px;
+    display: flex;
+    gap: 72px;
+    will-change: transform;
+  }
+  .dash {
+    width: 96px;
+    height: 16px;
+    background: #8f88a3;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Streetlamp */
+  .streetlamp {
+    position: absolute;
+    bottom: 475px;
+    left: 160px;
+    z-index: 3;
+  }
+  .lamp-glow {
+    position: absolute;
+    top: 20px;
+    left: 100px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(255,214,102,0.5) 0%, rgba(255,214,102,0) 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Persistent Top Savings Meter */
+  .savings-bar {
+    position: absolute;
+    top: 190px;
+    left: 72px;
+    width: 936px;
+    background: var(--cream);
+    border-radius: 26px;
+    padding: 26px 34px 28px;
+    box-shadow: 0 14px 30px rgba(20, 10, 30, 0.35), 0 6px 0 #d5c7b4;
+    z-index: 50;
+  }
+  .savings-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .savings-label {
+    font-size: 36px;
+    font-weight: 900;
+    color: #2b2135;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .savings-amount {
+    font-size: 36px;
+    font-weight: 900;
+    color: #2b2135;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-track {
+    width: 100%;
+    height: 22px;
+    background: #e1d7c8;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 4%;
+    background: linear-gradient(90deg, #ff9f1c, #e85a47);
+    border-radius: 14px;
+  }
+  .progress-fill.up {
+    background: linear-gradient(90deg, #56b358, #7be06c);
+  }
+  .progress-fill.down {
+    background: linear-gradient(90deg, #e85a47, #c93b2b);
+  }
+
+  /* Main Scene Text Overlay */
+  .scene-ui {
+    position: absolute;
+    top: 410px;
+    left: 72px;
+    right: 72px;
+    z-index: 25;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--accent-red);
+    color: #fff;
+    font-size: 36px;
+    font-weight: 900;
+    padding: 12px 32px;
+    border-radius: 18px;
+    box-shadow: 0 8px 0 rgba(130, 30, 20, 0.35);
+    margin-bottom: 24px;
+  }
+  .pill.green { background: #49a84d; box-shadow: 0 8px 0 rgba(30, 90, 35, 0.35); }
+  .pill.orange { background: #f28522; box-shadow: 0 8px 0 rgba(140, 65, 10, 0.35); }
+
+  .big-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 104px;
+    line-height: 1.04;
+    font-weight: 700;
+    color: #fff7eb;
+    text-transform: uppercase;
+    text-shadow: 0 10px 0 #7a3b2e, 0 18px 28px rgba(0,0,0,0.35);
+    letter-spacing: 1px;
+    word-wrap: break-word;
+  }
+  .big-title.gold {
+    color: #ffbe3b;
+    text-shadow: 0 10px 0 #8a4312, 0 18px 28px rgba(0,0,0,0.35);
+  }
+
+  .narration-box {
+    background: var(--narration-bg);
+    color: #fff;
+    font-size: 38px;
+    line-height: 1.35;
+    font-weight: 800;
+    padding: 26px 34px;
+    border-radius: 24px;
+    margin-top: 28px;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.28);
+    max-width: 936px;
+  }
+
+  /* Dynamic Props Layer */
+  .props-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .prop-item {
+    position: absolute;
+    display: none;
+  }
+  .prop-item.show { display: block; }
+
+  .minimarket {
+    bottom: 490px;
+    left: 90px;
+    width: 620px;
+    height: 360px;
+    background: #f5efe4;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 16px 0 0 rgba(25,18,38,0.3);
+    overflow: hidden;
+  }
+  .mm-stripe-red { height: 28px; background: #e63946; }
+  .mm-stripe-blue { height: 22px; background: #2a6f97; }
+  .mm-stripe-yellow { height: 18px; background: #ffb703; }
+  .mm-glass {
+    margin: 28px 34px;
+    height: 220px;
+    background: linear-gradient(135deg, #ffe8a3 0%, #ffd166 100%);
+    border-radius: 14px;
+    border: 8px solid #d5cbb8;
+    position: relative;
+  }
+  .mm-door {
+    position: absolute;
+    right: 34px;
+    bottom: 0;
+    width: 140px;
+    height: 210px;
+    background: rgba(255,255,255,0.45);
+    border-left: 6px solid #c2b6a2;
+  }
+
+  .phone-card {
+    right: 90px;
+    bottom: 530px;
+    width: 260px;
+    height: 410px;
+    background: #fdf6e9;
+    border: 14px solid #3c344d;
+    border-radius: 36px;
+    box-shadow: 14px 18px 0 rgba(25, 16, 36, 0.45);
+    flex-direction: column;
+    align-items: center;
+    padding-top: 26px;
+    transform: rotate(6deg);
+  }
+  .phone-card.show { display: flex; }
+  .phone-header {
+    width: 82%;
+    background: #56b358;
+    color: #fff;
+    font-weight: 900;
+    font-size: 24px;
+    text-align: center;
+    padding: 8px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  /* Characters Layer */
+  .char-layer {
+    position: absolute;
+    bottom: 290px;
+    left: 0;
+    width: 100%;
+    height: 620px;
+    z-index: 18;
+    pointer-events: none;
+  }
+  .actor {
+    position: absolute;
+    display: none;
+    will-change: transform, opacity;
+  }
+  .actor.show { display: block; }
+
+  .wave-ring {
+    position: absolute;
+    border: 8px solid #ffbe3b;
+    border-radius: 50%;
+    width: 110px;
+    height: 110px;
+  }
+
+  .coin {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #ffbe3b;
+    border: 6px solid #e08e1b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #8a4312;
+    font-size: 26px;
+  }
+
+  /* Voiceover Subtitle Bar */
+  .subtitle-bar {
+    position: absolute;
+    bottom: 68px;
+    left: 56px;
+    right: 56px;
+    text-align: center;
+    z-index: 60;
+  }
+  .subtitle-text {
+    display: inline-block;
+    background: rgba(20, 14, 30, 0.9);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 800;
+    padding: 16px 30px;
+    border-radius: 18px;
+    line-height: 1.32;
+  }
+
+  /* Preview Controls */
+  .controls {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #221c35;
+    padding: 8px 16px;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 13px;
+  }
+  .controls button {
+    background: #e85a47;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .controls button.sec { background: #4c3b5c; }
+  .controls input[type="range"] { width: 160px; accent-color: #ffae33; }
+</style>
+</head>
+<body>
+
+<div class="viewport" id="viewport">
+  <div class="stage" id="stage">
+
+    <!-- Background Cityscape -->
+    <div class="skyline-back" id="skylineBack">
+      <div class="bldg-sil" style="width:160px;height:360px"></div>
+      <div class="bldg-sil" style="width:220px;height:470px"></div>
+      <div class="bldg-sil" style="width:140px;height:290px"></div>
+      <div class="bldg-sil" style="width:240px;height:420px"></div>
+      <div class="bldg-sil" style="width:180px;height:330px"></div>
+      <div class="bldg-sil" style="width:160px;height:360px"></div>
+      <div class="bldg-sil" style="width:220px;height:470px"></div>
+      <div class="bldg-sil" style="width:140px;height:290px"></div>
+      <div class="bldg-sil" style="width:240px;height:420px"></div>
+      <div class="bldg-sil" style="width:180px;height:330px"></div>
+    </div>
+
+    <div class="skyline-front" id="skylineFront">
+      <div class="bldg-lit" style="width:250px;height:350px">
+        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+      </div>
+      <div class="bldg-lit" style="width:290px;height:420px">
+        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+      </div>
+      <div class="bldg-lit" style="width:240px;height:310px">
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+      </div>
+      <div class="bldg-lit" style="width:250px;height:350px">
+        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+      </div>
+      <div class="bldg-lit" style="width:290px;height:420px">
+        <div class="win"></div><div class="win off"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win off"></div>
+        <div class="win off"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win off"></div><div class="win"></div>
+        <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+      </div>
+    </div>
+
+    <!-- Streetlamp -->
+    <div class="streetlamp">
+      <div class="lamp-glow"></div>
+      <svg width="160" height="400" viewBox="0 0 160 400">
+        <path d="M30 400 L30 60 Q30 20 75 20 L115 20" fill="none" stroke="#2d233d" stroke-width="18" stroke-linecap="round"/>
+        <rect x="95" y="16" width="44" height="18" rx="9" fill="#ffd166"/>
+        <ellipse cx="30" cy="400" rx="58" ry="14" fill="rgba(18,12,28,0.45)"/>
+      </svg>
+    </div>
+
+    <!-- Road -->
+    <div class="sidewalk"></div>
+    <div class="road">
+      <div class="road-dashes" id="roadDashes">
+        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+        <div class="dash"></div><div class="dash"></div><div class="dash"></div><div class="dash"></div>
+        <div class="dash"></div><div class="dash"></div>
+      </div>
+    </div>
+
+    <!-- Persistent Savings Meter -->
+    <div class="savings-bar">
+      <div class="savings-top">
+        <div class="savings-label">💰 Tabungan</div>
+        <div class="savings-amount" id="savingsText">Rp 40.000 / 5.000.000</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Text UI -->
+    <div class="scene-ui" id="sceneUi">
+      <div class="pill" id="uiBadge">Episode 6</div>
+      <div class="big-title" id="uiHeadline">TUKANG PARKIR NINJA</div>
+      <div class="narration-box" id="uiBoxText">Hari kelima. Siap ngejar mahar buat Sari!</div>
+    </div>
+
+    <!-- Dynamic Background Props -->
+    <div class="props-layer">
+      <div class="prop-item minimarket" id="propMinimarket">
+        <div class="mm-stripe-red"></div>
+        <div class="mm-stripe-blue"></div>
+        <div class="mm-stripe-yellow"></div>
+        <div class="mm-glass"><div class="mm-door"></div></div>
+      </div>
+
+      <div class="prop-item" id="propBush" style="bottom:470px; right:90px; transform-origin:bottom center;">
+        <svg width="290" height="190" viewBox="0 0 290 190">
+          <circle cx="80" cy="120" r="65" fill="#2e7d32"/>
+          <circle cx="150" cy="95" r="78" fill="#388e3c"/>
+          <circle cx="220" cy="125" r="60" fill="#2e7d32"/>
+          <rect x="35" y="135" width="220" height="55" rx="20" fill="#256528"/>
+        </svg>
+      </div>
+
+      <div class="prop-item phone-card" id="propPhone">
+        <div class="phone-header">❤️ Sari</div>
+        <svg width="160" height="190" viewBox="0 0 160 190">
+          <circle cx="80" cy="70" r="46" fill="#44224a"/>
+          <circle cx="80" cy="76" r="36" fill="#f0b07a"/>
+          <path d="M40 165 Q80 115 120 165 Z" fill="#e85a47"/>
+        </svg>
+        <div style="font-size:24px;font-weight:900;color:#44224a;margin-top:8px;">Semangat Mas!</div>
+      </div>
+    </div>
+
+    <!-- Dynamic Actors Layer -->
+    <div class="char-layer">
+      <div class="actor" id="actorDimasScooter" style="left:280px; bottom:50px;"></div>
+      <div class="actor" id="actorScooterOnly" style="left:450px; bottom:105px;"></div>
+      <div class="actor" id="actorDimasStand" style="left:220px; bottom:135px;"></div>
+      <div class="actor" id="actorNpc" style="left:710px; bottom:135px;"></div>
+      <div class="actor" id="actorJarwo" style="left:650px; bottom:115px;"></div>
+
+      <!-- Soundwave effect -->
+      <div class="actor" id="fxWaves" style="left:650px; bottom:410px;">
+        <div class="wave-ring" id="wave1"></div>
+        <div class="wave-ring" id="wave2"></div>
+        <div class="wave-ring" id="wave3"></div>
+      </div>
+
+      <!-- Flying coins effect -->
+      <div class="actor" id="fxCoins" style="left:480px; bottom:330px;">
+        <div class="coin" id="coin1">Rp</div>
+        <div class="coin" id="coin2">Rp</div>
+        <div class="coin" id="coin3">Rp</div>
+      </div>
+    </div>
+
+    <!-- Voiceover Subtitles -->
+    <div class="subtitle-bar">
+      <div class="subtitle-text" id="subtitleText"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button id="btnPlay">Pause</button>
+  <button class="sec" id="btnRestart">Restart</button>
+  <input type="range" id="scrubber" min="0" max="60" step="0.1" value="0" />
+  <span id="timeDisplay">00:00 / 01:00</span>
+  <button class="sec" id="btnSub">Sub: ON</button>
+</div>
+
+<script>
+  // --- Fixed 9-Scene Timing Blueprint (Total: 60s) ---
+  const SCENE_SLOTS = [
+    { start: 0,    end: 5,    mode: 'intro',     pill: '',       gold: false, riding: true  },
+    { start: 5,    end: 12,   mode: 'parked',    pill: 'green',  gold: false, riding: false },
+    { start: 12,   end: 18,   mode: 'npc_pop',   pill: '',       gold: true,  riding: false },
+    { start: 18,   end: 25,   mode: 'escalate',  pill: 'orange', gold: true,  riding: false },
+    { start: 25,   end: 31,   mode: 'effort',    pill: 'green',  gold: false, riding: false },
+    { start: 31,   end: 39,   mode: 'climax',    pill: '',       gold: true,  riding: false },
+    { start: 39,   end: 45.5, mode: 'aftermath', pill: '',       gold: true,  riding: false },
+    { start: 45.5, end: 52.5, mode: 'savings',   pill: 'green',  gold: false, riding: true  },
+    { start: 52.5, end: 60,   mode: 'outro',     pill: '',       gold: false, riding: true  }
+  ];
+
+  // --- Default Fallback Data (Episode 6) ---
+  let EPISODE_DATA = {
+    number: 6,
+    day: 5,
+    arc: 'Arc 1: Mahar Sari',
+    tabunganAwal: 40000,
+    tabunganAkhir: 112000,
+    targetTabungan: 5000000,
+    judul: 'TUKANG PARKIR NINJA',
+    teaser: 'Tips sukses dari Bang Jarwo',
+    scenes: [
+      { badge: 'Episode 6',       headline: 'TUKANG PARKIR NINJA', boxText: 'Hari kelima. Siap ngejar mahar buat Sari!', dubbing: 'Hari kelima narik, gue siap ngejar mahar buat Sari.' },
+      { badge: 'Parkir Sepi',     headline: 'AMAN BANGET',         boxText: 'Mampir minimarket bentar, halaman parkir kosong melompong.', dubbing: 'Pagi ini orderan lumayan gacor, mampir beli minum dulu bentar.' },
+      { badge: 'PRIIIT!!',        headline: 'MUNCUL DARI MANA?!',  boxText: 'Pas keluar bawa minum, tiba-tiba ada rompi oranye di belakang!', dubbing: 'Pas datang sepi, pas mau keluar tiba-tiba ada bunyi peluit.' },
+      { badge: 'Makin Parah',     headline: 'ADA DI MANA-MANA!',   boxText: 'Ke ATM ada, gorengan ada, minggir bentar pun tetap ada.', dubbing: 'Ke ATM ada, beli gorengan ada, numpang minggir pun tetap ada.' },
+      { badge: 'Mode Ninja',      headline: 'DORONG PELAN-PELAN',  boxText: 'Matiin mesin, jalan mengendap biar nggak ketahuan.', dubbing: 'Gue coba trik ninja, matiin mesin lalu dorong motor pelan-pelan.' },
+      { badge: 'PRIIIT!!',        headline: 'KENA JUGA!',          boxText: 'Lompat dari semak-semak kayak ninja beneran!', dubbing: 'Eh, tukang parkirnya malah muncul dari semak-semak sambil tiup peluit.' },
+      { badge: 'Boncos Seharian', headline: 'DUIT RECEH LUDES!',   boxText: 'Dompet kosong melompong, sisa debu doang.', dubbing: 'Uang receh gue ludes buat bayar parkir seharian, boncos banget deh.' },
+      { badge: 'Tabungan Naik',   headline: 'RP 112.000',          boxText: 'Rezeki nggak ke mana... tapi ke mana ya?', dubbing: 'Untung masih nambah. Rezeki nggak ke mana... tapi ke mana ya?' },
+      { badge: 'Bersambung',      headline: 'DIMAS NARIK',         boxText: 'Besok: tips sukses dari Bang Jarwo! Follow ya!', dubbing: 'Besok Bang Jarwo mau kasih tips sukses nih. Follow ya!' }
+    ]
+  };
+
+  // --- SVG Vector Assets (Episode 5/6 Flat 2D Style) ---
+  function svgDimasScooter() {
+    return `<svg width="460" height="360" viewBox="0 0 460 360">
+      <ellipse cx="220" cy="336" rx="175" ry="18" fill="rgba(12,8,22,0.45)"/>
+      <circle cx="115" cy="300" r="38" fill="#1e192b"/><circle cx="115" cy="300" r="16" fill="#77708a"/>
+      <circle cx="315" cy="300" r="38" fill="#1e192b"/><circle cx="315" cy="300" r="16" fill="#77708a"/>
+      <path d="M90 285 L325 285 Q348 285 348 258 L335 235 L180 235 L145 145 L110 145 L135 245 L90 255 Z" fill="#e85a47"/>
+      <rect x="96" y="138" width="52" height="18" rx="9" fill="#c94332"/>
+      <rect x="295" y="140" width="115" height="105" rx="14" fill="#56b358" stroke="#3d8e40" stroke-width="6"/>
+      <rect x="295" y="140" width="115" height="24" rx="8" fill="#6cc96e"/>
+      <path d="M235 225 L195 270 L170 270" fill="none" stroke="#3a384c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="205" y="128" width="76" height="110" rx="34" fill="#56b358"/>
+      <path d="M230 155 L145 152" fill="none" stroke="#479b49" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="240" cy="86" r="36" fill="#e69852"/>
+      <path d="M200 84 A42 42 0 0 1 282 84 Z" fill="#56b358"/>
+      <rect x="200" y="78" width="38" height="12" rx="6" fill="#1e1b2e"/>
+    </svg>`;
+  }
+
+  function svgScooterOnly() {
+    return `<svg width="360" height="260" viewBox="0 0 360 260">
+      <ellipse cx="170" cy="240" rx="140" ry="14" fill="rgba(12,8,22,0.4)"/>
+      <circle cx="85" cy="210" r="32" fill="#1e192b"/><circle cx="85" cy="210" r="13" fill="#77708a"/>
+      <circle cx="255" cy="210" r="32" fill="#1e192b"/><circle cx="255" cy="210" r="13" fill="#77708a"/>
+      <path d="M60 198 L265 198 Q285 198 285 175 L270 155 L145 155 L115 80 L85 80 L108 165 L60 175 Z" fill="#e85a47"/>
+      <rect x="235" y="76" width="95" height="86" rx="12" fill="#56b358" stroke="#3d8e40" stroke-width="5"/>
+    </svg>`;
+  }
+
+  function svgDimasStanding() {
+    return `<svg width="180" height="310" viewBox="0 0 180 310">
+      <ellipse cx="90" cy="296" rx="52" ry="12" fill="rgba(12,8,22,0.4)"/>
+      <rect x="66" y="195" width="20" height="96" rx="10" fill="#3a384c"/>
+      <rect x="94" y="195" width="20" height="96" rx="10" fill="#3a384c"/>
+      <rect x="54" y="102" width="72" height="108" rx="30" fill="#56b358"/>
+      <path d="M118 135 L148 160" stroke="#479b49" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="90" cy="64" r="34" fill="#e69852"/>
+      <path d="M52 62 A38 38 0 0 1 128 62 Z" fill="#56b358"/>
+      <rect x="92" y="56" width="34" height="11" rx="5" fill="#1e1b2e"/>
+    </svg>`;
+  }
+
+  function svgNpc() {
+    return `<svg width="210" height="310" viewBox="0 0 210 310">
+      <ellipse cx="105" cy="296" rx="56" ry="12" fill="rgba(12,8,22,0.45)"/>
+      <rect x="80" y="195" width="21" height="96" rx="10" fill="#2d293e"/>
+      <rect x="109" y="195" width="21" height="96" rx="10" fill="#2d293e"/>
+      <rect x="66" y="102" width="78" height="108" rx="28" fill="#ff7a1a"/>
+      <rect x="66" y="148" width="78" height="14" fill="#d9e2ec"/>
+      <rect x="66" y="172" width="78" height="14" fill="#d9e2ec"/>
+      <path d="M72 130 L32 88" stroke="#2d293e" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="105" cy="64" r="34" fill="#d98948"/>
+      <path d="M68 56 A38 30 0 0 1 142 56 Z" fill="#2d293e"/>
+      <rect x="58" y="52" width="46" height="10" rx="5" fill="#2d293e"/>
+      <rect x="52" y="72" width="26" height="12" rx="6" fill="#ffd166"/>
+    </svg>`;
+  }
+
+  function svgBangJarwo() {
+    return `<svg width="240" height="340" viewBox="0 0 240 340">
+      <ellipse cx="120" cy="324" rx="64" ry="14" fill="rgba(12,8,22,0.45)"/>
+      <rect x="92" y="210" width="24" height="108" rx="12" fill="#2b263c"/>
+      <rect x="124" y="210" width="24" height="108" rx="12" fill="#2b263c"/>
+      <rect x="74" y="108" width="92" height="118" rx="34" fill="#3d8e40"/>
+      <path d="M84 148 L48 164" stroke="#2f7032" stroke-width="22" stroke-linecap="round"/>
+      <rect x="26" y="142" width="32" height="42" rx="6" fill="#f8f1e5"/>
+      <path d="M36 132 Q42 118 36 106 M48 132 Q54 118 48 106" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="120" cy="68" r="38" fill="#d88647"/>
+      <path d="M80 60 A42 34 0 0 1 160 60 Z" fill="#221c35"/>
+      <rect x="86" y="58" width="30" height="18" rx="5" fill="#110d18"/>
+      <rect x="122" y="58" width="30" height="18" rx="5" fill="#110d18"/>
+      <line x1="116" y1="65" x2="122" y2="65" stroke="#110d18" stroke-width="4"/>
+    </svg>`;
+  }
+
+  // Mount SVGs
+  const elDimasScooter = document.getElementById('actorDimasScooter');
+  const elScooterOnly = document.getElementById('actorScooterOnly');
+  const elDimasStand = document.getElementById('actorDimasStand');
+  const elNpc = document.getElementById('actorNpc');
+  const elJarwo = document.getElementById('actorJarwo');
+  const elFxWaves = document.getElementById('fxWaves');
+  const elFxCoins = document.getElementById('fxCoins');
+
+  elDimasScooter.innerHTML = svgDimasScooter();
+  elScooterOnly.innerHTML = svgScooterOnly();
+  elDimasStand.innerHTML = svgDimasStanding();
+  elNpc.innerHTML = svgNpc();
+  elJarwo.innerHTML = svgBangJarwo();
+
+  // DOM References
+  const stage = document.getElementById('stage');
+  const viewport = document.getElementById('viewport');
+  const skylineBack = document.getElementById('skylineBack');
+  const skylineFront = document.getElementById('skylineFront');
+  const roadDashes = document.getElementById('roadDashes');
+  const savingsText = document.getElementById('savingsText');
+  const progressFill = document.getElementById('progressFill');
+  const uiBadge = document.getElementById('uiBadge');
+  const uiHeadline = document.getElementById('uiHeadline');
+  const uiBoxText = document.getElementById('uiBoxText');
+  const subtitleText = document.getElementById('subtitleText');
+  const propMinimarket = document.getElementById('propMinimarket');
+  const propBush = document.getElementById('propBush');
+  const propPhone = document.getElementById('propPhone');
+  const scrubber = document.getElementById('scrubber');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnRestart = document.getElementById('btnRestart');
+  const btnSub = document.getElementById('btnSub');
+
+  // Helpers
+  function parseMoney(val, fallback) {
+    if (typeof val === 'number' && !Number.isNaN(val)) return val;
+    if (typeof val === 'string') {
+      const cleaned = val.replace(/[^0-9-]/g, '');
+      const parsed = parseInt(cleaned, 10);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return fallback;
+  }
+
+  function inferTargetFromArc(arcStr) {
+    const s = String(arcStr || '').toLowerCase();
+    if (s.includes('resepsi')) return 25000000;
+    if (s.includes('pengantin')) return 15000000;
+    if (s.includes('ayah')) return 30000000;
+    if (s.includes('warkop')) return 50000000;
+    if (s.includes('rumah')) return 80000000;
+    return 5000000;
+  }
+
+  function formatRupiah(num) {
+    return 'Rp ' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function formatNumberOnly(num) {
+    return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  // --- API for pipeline.mjs ---
+  window.loadEpisodeData = function(data) {
+    if (!data) return;
+    const awal = parseMoney(data.tabunganAwal, EPISODE_DATA.tabunganAwal);
+    const akhir = parseMoney(data.tabunganAkhir, EPISODE_DATA.tabunganAkhir);
+    const target = parseMoney(data.targetTabungan, inferTargetFromArc(data.arc));
+
+    EPISODE_DATA = {
+      ...EPISODE_DATA,
+      ...data,
+      tabunganAwal: awal,
+      tabunganAkhir: akhir,
+      targetTabungan: target,
+      scenes: Array.isArray(data.scenes) && data.scenes.length >= 9
+        ? data.scenes.slice(0, 9)
+        : EPISODE_DATA.scenes
+    };
+    renderAt(currentTime);
+  };
+
+  let currentTime = 0;
+  let playing = true;
+  let lastTs = null;
+  let showSub = true;
+
+  function fitStage() {
+    const scale = viewport.clientWidth / 1080;
+    stage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', fitStage);
+
+  function hideAllVisuals() {
+    [propMinimarket, propBush, propPhone].forEach(el => el.classList.remove('show'));
+    [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves, elFxCoins]
+      .forEach(el => el.classList.remove('show'));
+  }
+
+  // --- 100% Deterministic Frame Renderer (Smooth for Playwright seekTo & Browser) ---
+  function renderAt(t) {
+    currentTime = Math.max(0, Math.min(60, t));
+    scrubber.value = currentTime.toFixed(1);
+    const mm = String(Math.floor(currentTime / 60)).padStart(2, '0');
+    const ss = String(Math.floor(currentTime % 60)).padStart(2, '0');
+    timeDisplay.textContent = `${mm}:${ss} / 01:00`;
+
+    // Find active scene index (0..8)
+    let idx = SCENE_SLOTS.length - 1;
+    for (let i = 0; i < SCENE_SLOTS.length; i++) {
+      if (currentTime >= SCENE_SLOTS[i].start && currentTime < SCENE_SLOTS[i].end) {
+        idx = i;
+        break;
+      }
+    }
+
+    const slot = SCENE_SLOTS[idx];
+    const sceneData = EPISODE_DATA.scenes[idx] || {};
+    const localT = currentTime - slot.start;
+    const duration = slot.end - slot.start;
+
+    // 1. Update Text UI
+    const isUp = EPISODE_DATA.tabunganAkhir >= EPISODE_DATA.tabunganAwal;
+    uiBadge.className = 'pill ' + (idx === 7 ? (isUp ? 'green' : '') : slot.pill);
+    uiBadge.textContent = sceneData.badge || (idx === 0 ? `Episode ${EPISODE_DATA.number}` : `Adegan ${idx + 1}`);
+    uiHeadline.className = 'big-title' + (slot.gold ? ' gold' : '');
+    uiHeadline.textContent = sceneData.headline || EPISODE_DATA.judul;
+    uiBoxText.textContent = sceneData.boxText || '';
+
+    subtitleText.textContent = sceneData.dubbing || '';
+    subtitleText.style.display = (showSub && sceneData.dubbing) ? 'inline-block' : 'none';
+
+    // 2. Deterministic Parallax Road & Skyline when riding
+    const scrollPhase = slot.riding ? currentTime : 0;
+    const roadOffset = (scrollPhase * 760) % 1080;
+    const frontOffset = (scrollPhase * 135) % 1080;
+    const backOffset = (scrollPhase * 65) % 1080;
+    roadDashes.style.transform = `translateX(${-roadOffset}px)`;
+    skylineFront.style.transform = `translateX(${-frontOffset}px)`;
+    skylineBack.style.transform = `translateX(${-backOffset}px)`;
+
+    // 3. Savings Bar Calculation (animates in Scene 8: 45.5s -> 49.0s)
+    const awal = EPISODE_DATA.tabunganAwal;
+    const akhir = EPISODE_DATA.tabunganAkhir;
+    const target = Math.max(1, EPISODE_DATA.targetTabungan);
+    let currentSavings = awal;
+
+    if (currentTime >= 45.5) {
+      const p = Math.min(1, (currentTime - 45.5) / 3.5);
+      const eased = 1 - Math.pow(1 - p, 3);
+      currentSavings = awal + (akhir - awal) * eased;
+      progressFill.className = 'progress-fill ' + (isUp ? 'up' : 'down');
+      if (idx === 7) {
+        uiHeadline.textContent = formatRupiah(currentSavings).toUpperCase();
+      }
+    } else {
+      progressFill.className = 'progress-fill';
+    }
+
+    const pct = Math.max(3, Math.min(100, (currentSavings / target) * 100));
+    progressFill.style.width = `${pct.toFixed(2)}%`;
+    savingsText.textContent = `${formatRupiah(currentSavings)} / ${formatNumberOnly(target)}`;
+
+    // 4. Deterministic Actor & Prop Choreography per Scene
+    hideAllVisuals();
+    const bounceY = Math.sin(currentTime * 14) * 8;
+    const popScale = Math.min(1, 0.35 + (localT / 0.45) * 0.65);
+    const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 52 : 0;
+
+    if (slot.mode === 'intro') {
+      elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = '290px';
+      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
+    } else if (slot.mode === 'parked') {
+      propMinimarket.classList.add('show');
+      elScooterOnly.classList.add('show');
+      elDimasStand.classList.add('show');
+      const walkX = Math.min(1, localT / 3.5) * 40;
+      elDimasStand.style.transform = `translateX(${walkX}px)`;
+    } else if (slot.mode === 'npc_pop') {
+      propMinimarket.classList.add('show');
+      elScooterOnly.classList.add('show');
+      elDimasStand.classList.add('show');
+      elNpc.classList.add('show');
+      elDimasStand.style.transform = `translateY(${shockY}px)`;
+      elNpc.style.left = '710px';
+      elNpc.style.bottom = '135px';
+      elNpc.style.transform = `scale(${popScale})`;
+    } else if (slot.mode === 'escalate') {
+      elDimasScooter.classList.add('show');
+      elNpc.classList.add('show');
+      elDimasScooter.style.left = '170px';
+      elDimasScooter.style.transform = `translateY(${Math.sin(localT * 6) * 4}px)`;
+      const cyclePop = Math.min(1, 0.4 + ((localT % 2.3) / 0.35) * 0.6);
+      elNpc.style.left = '710px';
+      elNpc.style.bottom = '125px';
+      elNpc.style.transform = `scale(${cyclePop})`;
+    } else if (slot.mode === 'effort') {
+      elDimasScooter.classList.add('show');
+      const pushX = 110 + (localT / duration) * 230;
+      elDimasScooter.style.left = `${pushX}px`;
+      elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -6}px)`;
+    } else if (slot.mode === 'climax') {
+      propBush.classList.add('show');
+      propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
+      elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = '140px';
+      elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * 0.1}deg)`;
+      elNpc.classList.add('show');
+      elNpc.style.left = '680px';
+      elNpc.style.bottom = '185px';
+      elNpc.style.transform = `scale(${popScale})`;
+      elFxWaves.classList.add('show');
+      ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
+        const phase = (localT + i * 0.3) % 0.9 / 0.9;
+        const w = document.getElementById(id);
+        w.style.transform = `scale(${0.4 + phase * 2.0})`;
+        w.style.opacity = `${(1 - phase).toFixed(2)}`;
+      });
+    } else if (slot.mode === 'aftermath') {
+      elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = '290px';
+      elDimasScooter.style.transform = 'translateY(8px)';
+      elFxCoins.classList.add('show');
+      const dxList = [-90, 30, 110];
+      ['coin1', 'coin2', 'coin3'].forEach((id, i) => {
+        const phase = ((localT + i * 0.55) % 1.8) / 1.8;
+        const c = document.getElementById(id);
+        c.style.transform = `translate(${dxList[i] * phase}px, ${-310 * phase}px) scale(${1 - phase * 0.4})`;
+        c.style.opacity = `${(1 - phase).toFixed(2)}`;
+      });
+    } else if (slot.mode === 'savings') {
+      propPhone.classList.add('show');
+      elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = '170px';
+      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
+    } else if (slot.mode === 'outro') {
+      elDimasScooter.classList.add('show');
+      elDimasScooter.style.left = '120px';
+      elDimasScooter.style.transform = `translateY(${bounceY}px)`;
+      elJarwo.classList.add('show');
+      elJarwo.style.transform = `scale(${popScale})`;
+    }
+  }
+
+  // Expose seek API for Playwright frame-by-frame capture
+  window.seekTo = function(sec) {
+    playing = false;
+    btnPlay.textContent = 'Play';
+    renderAt(sec);
+  };
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (playing) {
+      currentTime += dt;
+      if (currentTime >= 60) currentTime = 0;
+      renderAt(currentTime);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.onclick = () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? 'Pause' : 'Play';
+  };
+  btnRestart.onclick = () => {
+    currentTime = 0;
+    playing = true;
+    btnPlay.textContent = 'Pause';
+    renderAt(0);
+  };
+  btnSub.onclick = () => {
+    showSub = !showSub;
+    btnSub.textContent = showSub ? 'Sub: ON' : 'Sub: OFF';
+    renderAt(currentTime);
+  };
+  scrubber.oninput = (e) => {
+    renderAt(parseFloat(e.target.value));
+  };
+
+  if (new URLSearchParams(location.search).get('clean') === '1') {
+    document.body.classList.add('clean-mode');
+    playing = false;
+  }
+
+  fitStage();
+  renderAt(0);
+  if (playing) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
