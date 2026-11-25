@@ -323,11 +323,10 @@
     max-width: 828px;
   }
 
-  /* Money Card in Scene 7 (110px green '+' or red '-') */
+  /* Money Card in Scene 7 (110px green '+' or red '-', placed cleanly below title inside .scene-ui) */
   .money-card {
-    position: absolute;
-    top: 520px;
-    left: 56px;
+    position: relative;
+    margin-top: 34px;
     z-index: 35;
     display: none;
     background: var(--ojol-green);
@@ -336,8 +335,9 @@
     border-bottom: 12px solid #2A6E48;
     color: var(--text-cream);
     font-family: 'Luckiest Guy', cursive;
-    font-size: 110px;
-    padding: 20px 42px;
+    font-size: 102px;
+    line-height: 1.05;
+    padding: 22px 38px;
     border-radius: 28px;
     letter-spacing: 2px;
     text-shadow: 0 6px 0 rgba(0,0,0,0.3);
@@ -410,21 +410,21 @@
     box-shadow: 0 8px 0 #B8741E;
   }
 
-  /* 3D Thick Phone Card */
+  /* 3D Thick Phone Card (positioned cleanly beside Dimas on the right, never overlapping Dimas) */
   .phone-card {
-    left: 560px;
-    bottom: 430px;
-    width: 340px;
-    height: 560px;
+    left: 635px;
+    bottom: 460px;
+    width: 295px;
+    height: 500px;
     background: var(--text-cream);
-    border: 16px solid #2B1E4A;
-    border-right-width: 26px;
-    border-bottom-width: 26px;
-    border-radius: 44px;
+    border: 14px solid #2B1E4A;
+    border-right-width: 22px;
+    border-bottom-width: 22px;
+    border-radius: 40px;
     box-shadow: 0 24px 44px rgba(15, 10, 28, 0.55);
     flex-direction: column;
     align-items: center;
-    padding: 26px 20px;
+    padding: 22px 16px;
     z-index: 24;
   }
   .phone-card.show { display: flex; }
@@ -584,6 +584,7 @@
 
       <!-- Dynamic Location Props -->
       <div class="props-layer">
+        <!-- Latar 1: Depan Minimarket -->
         <div class="prop-item minimarket" id="propMinimarket">
           <div class="mm-stripe-red"></div>
           <div class="mm-stripe-orange"></div>
@@ -591,15 +592,36 @@
           <div class="mm-glass"></div>
         </div>
 
+        <!-- Latar 2: Depan Warung -->
+        <div class="prop-item location-sign" id="propWarung" style="background:#5C3A2E; border-top-color:#825343; border-right-color:#3B231B; width:600px; height:380px;">
+          <div class="sign-banner" style="background:#E8503A; color:#FFF4E0; box-shadow:0 8px 0 #9E2B1B;">WARUNG KOPI</div>
+          <div style="margin-top:22px; height:210px; background:#F2A93B; border-radius:14px; border:8px solid #3B231B; position:relative; overflow:hidden;">
+            <div style="height:44px; background:repeating-linear-gradient(90deg, #E8503A 0 40px, #FFF4E0 40px 80px);"></div>
+            <div style="position:absolute; bottom:0; width:100%; height:70px; background:#7A4938;"></div>
+          </div>
+        </div>
+
+        <!-- Latar 3: Parkiran Ruko -->
+        <div class="prop-item location-sign" id="propRuko" style="background:#3A4766; border-top-color:#566994; border-right-color:#222A3D; width:640px; height:420px;">
+          <div class="sign-banner" style="background:#F2A93B; color:#2B1E4A; box-shadow:0 8px 0 #B8741E;">PARKIRAN RUKO</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;">
+            <div style="height:190px;background:#222A3D;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
+            <div style="height:190px;background:#222A3D;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
+            <div style="height:190px;background:#F2A93B;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
+          </div>
+        </div>
+
+        <!-- Latar 4: Pangkalan Ojol (Outro) -->
         <div class="prop-item location-sign" id="propLocation">
-          <div class="sign-banner" id="locationTitle">PANGKALAN</div>
+          <div class="sign-banner" id="locationTitle">PANGKALAN OJOL</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;">
             <div class="win"></div><div class="win"></div><div class="win off"></div>
             <div class="win off"></div><div class="win"></div><div class="win"></div>
           </div>
         </div>
 
-        <div class="prop-item" id="propBush" style="bottom:440px; left:600px; transform-origin:bottom center;">
+        <!-- Latar Pinggir Jalan Dekat Semak -->
+        <div class="prop-item" id="propBush" style="bottom:440px; left:620px; transform-origin:bottom center;">
           <svg width="320" height="220" viewBox="0 0 320 220">
             <circle cx="90" cy="135" r="72" fill="#2E7D50"/>
             <circle cx="165" cy="105" r="88" fill="#4FB27A"/>
@@ -651,15 +673,13 @@
       </div>
     </div>
 
-    <!-- Scene Text UI (Max 1 Big Title + 1 Small Box Text) -->
+    <!-- Scene Text UI (Only Label + Big Title, no small narration box) -->
     <div class="scene-ui" id="sceneUi">
       <div class="pill" id="uiBadge">Hari ke-5</div>
       <div class="big-title" id="uiHeadline">PARKIR GAIB</div>
-      <div class="narration-box" id="uiBoxText">Lagi semangat ngejar mahar. Saldo awal empat puluh ribu.</div>
+      <!-- Scene 7 Money Card (+ Rp... or - Rp...) cleanly below title -->
+      <div class="money-card" id="moneyCard">+ Rp 72.000</div>
     </div>
-
-    <!-- Scene 7 Money Card (+ Rp... or - Rp...) -->
-    <div class="money-card" id="moneyCard">- Rp 10.000</div>
 
   </div>
 </div>
@@ -847,9 +867,10 @@
   const progressFill = document.getElementById('progressFill');
   const uiBadge = document.getElementById('uiBadge');
   const uiHeadline = document.getElementById('uiHeadline');
-  const uiBoxText = document.getElementById('uiBoxText');
   const moneyCard = document.getElementById('moneyCard');
   const propMinimarket = document.getElementById('propMinimarket');
+  const propWarung = document.getElementById('propWarung');
+  const propRuko = document.getElementById('propRuko');
   const propLocation = document.getElementById('propLocation');
   const locationTitle = document.getElementById('locationTitle');
   const propBush = document.getElementById('propBush');
@@ -908,7 +929,7 @@
   window.addEventListener('resize', fitStage);
 
   function hideAllVisuals() {
-    [propMinimarket, propLocation, propBush, propPhone].forEach(el => el.classList.remove('show'));
+    [propMinimarket, propWarung, propRuko, propLocation, propBush, propPhone].forEach(el => el.classList.remove('show'));
     [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves]
       .forEach(el => el.classList.remove('show'));
     moneyCard.classList.remove('show', 'minus');
@@ -961,14 +982,12 @@
       skyBackdrop.className = 'sky-backdrop';
     }
 
-    // 3. Text UI (Max 1 Big Title + 1 Small Box Text, NO bottom subtitles!)
+    // 3. Text UI (Only Label + Big Title, NO small narration boxes)
     const isUp = EPISODE_DATA.tabunganAkhir >= EPISODE_DATA.tabunganAwal;
     uiBadge.className = 'pill ' + (idx === 7 ? (isUp ? 'green' : '') : slot.pill);
     uiBadge.textContent = sceneData.badge || (idx === 0 ? `Hari ke-${EPISODE_DATA.day}` : `Adegan ${idx + 1}`);
     uiHeadline.className = 'big-title' + (slot.gold ? ' gold' : '');
     uiHeadline.textContent = sceneData.headline || EPISODE_DATA.judul;
-    uiBoxText.textContent = sceneData.boxText || '';
-    uiBoxText.style.display = sceneData.boxText ? 'inline-block' : 'none';
 
     // 4. Parallax Road & Skyline (Scooter faces LEFT, background scrolls RIGHT)
     const scrollPhase = slot.riding ? currentTime : 0;
@@ -979,7 +998,7 @@
     skylineFront.style.transform = `translateX(${(-1080 + frontOffset).toFixed(1)}px)`;
     skylineBack.style.transform = `translateX(${(-1080 + backOffset).toFixed(1)}px)`;
 
-    // 5. Savings Bar (Only changes in Scene 8: 45.5s -> 49.0s)
+    // 5. Savings Bar (Only changes in Scene 8: 45.5s -> 49.0s, rounded to nearest 1.000!)
     const awal = EPISODE_DATA.tabunganAwal;
     const akhir = EPISODE_DATA.tabunganAkhir;
     const target = Math.max(1, EPISODE_DATA.targetTabungan);
@@ -988,7 +1007,8 @@
     if (currentTime >= 45.5) {
       const p = Math.min(1, (currentTime - 45.5) / 3.5);
       const eased = 1 - Math.pow(1 - p, 3);
-      currentSavings = awal + (akhir - awal) * eased;
+      const rawSavings = awal + (akhir - awal) * eased;
+      currentSavings = p >= 1 ? akhir : Math.round(rawSavings / 1000) * 1000;
       progressFill.className = 'progress-fill ' + (isUp ? 'up' : 'down');
       if (idx === 7) {
         uiHeadline.textContent = formatRupiah(currentSavings).toUpperCase();
@@ -1001,7 +1021,7 @@
     progressFill.style.width = `${pct.toFixed(2)}%`;
     savingsText.textContent = `${formatRupiah(currentSavings)} / ${formatNumberOnly(target)}`;
 
-    // 6. Character & Background Choreography (Different background/pose per scene)
+    // 6. Character & Background Choreography
     hideAllVisuals();
     if (skyBackdrop.classList.contains('rain')) rainLayer.classList.add('show');
 
@@ -1010,19 +1030,19 @@
     const shockY = localT < 0.6 ? -Math.sin((localT / 0.6) * Math.PI) * 58 : 0;
     const subtleLeftGlide = (localT / duration) * 35;
 
-    // Head body-language (nod when happy, bow when sad, look around when confused)
     const rideHead = document.getElementById('dimasRideHead');
     const standHead = document.getElementById('dimasStandHead');
     if (rideHead) {
-      if (idx === 6) rideHead.style.transform = 'rotate(-16deg)'; // Menunduk sedih
-      else if (idx === 7 || idx === 8) rideHead.style.transform = `rotate(${Math.sin(localT * 10) * 6}deg)`; // Mengangguk senang
+      if (idx === 6) rideHead.style.transform = 'rotate(-16deg)';
+      else if (idx === 7 || idx === 8) rideHead.style.transform = `rotate(${Math.sin(localT * 10) * 6}deg)`;
       else rideHead.style.transform = 'rotate(0deg)';
     }
     if (standHead) {
-      standHead.style.transform = `rotate(${Math.sin(localT * 6) * 8}deg)`; // Menoleh kiri-kanan
+      standHead.style.transform = `rotate(${Math.sin(localT * 6) * 8}deg)`;
     }
 
     if (slot.mode === 'intro') {
+      // Adegan 1: Jalan kota senja
       elDimasScooter.classList.add('show');
       const enterProgress = Math.min(1, localT / 1.1);
       const easedEnter = 1 - Math.pow(1 - enterProgress, 3);
@@ -1030,12 +1050,14 @@
       elDimasScooter.style.left = `${introX.toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'parked') {
+      // Adegan 2: Parkir depan minimarket
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
       elScooterOnly.style.left = '360px';
       elDimasStand.classList.add('show');
       elDimasStand.style.left = `${(110 + Math.min(1, localT / 3.5) * 40).toFixed(1)}px`;
     } else if (slot.mode === 'npc_pop') {
+      // Adegan 3 (Latar 1): Depan Minimarket
       propMinimarket.classList.add('show');
       elScooterOnly.classList.add('show');
       elScooterOnly.style.left = '360px';
@@ -1046,28 +1068,37 @@
       elNpc.style.left = '560px';
       elNpc.style.transform = `scale(${popScale})`;
     } else if (slot.mode === 'escalate') {
-      propLocation.classList.add('show');
-      locationTitle.textContent = bgType === 'pasar' ? 'PASAR RAMAI' : bgType === 'kantor' ? 'GEDUNG KANTOR' : 'PINGGIR JALAN';
+      // Adegan 4 (Latar 2): Pinggir Jalan Dekat Semak
+      propBush.classList.add('show');
+      propBush.style.left = '460px';
+      propBush.style.transform = `rotate(${Math.sin(localT * 10) * 3}deg)`;
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(150 - subtleLeftGlide * 0.4).toFixed(1)}px`;
+      elDimasScooter.style.left = `${(130 - subtleLeftGlide * 0.4).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
       elNpc.classList.add('show');
-      elNpc.style.left = '580px';
+      elNpc.style.left = '600px';
       const cyclePop = Math.min(1, 0.45 + ((localT % 2.3) / 0.35) * 0.55);
       elNpc.style.transform = `scale(${cyclePop})`;
     } else if (slot.mode === 'effort') {
-      elDimasScooter.classList.add('show');
-      const pushX = 240 - (localT / duration) * 65;
-      elDimasScooter.style.left = `${pushX.toFixed(1)}px`;
-      elDimasScooter.style.transform = `translateY(${Math.abs(Math.sin(localT * 8)) * -8}px)`;
+      // Adegan 5 (Latar 3): Depan Warung + Dimas BERJALAN sambil MENDORONG motor (bukan naik motor)
+      propWarung.classList.add('show');
+      const walkStep = (localT / duration) * 90;
+      const walkBob = Math.abs(Math.sin(localT * 9)) * -10;
+      elScooterOnly.classList.add('show');
+      elScooterOnly.style.left = `${(260 - walkStep).toFixed(1)}px`;
+      elScooterOnly.style.transform = `translateY(${(walkBob * 0.4).toFixed(1)}px)`;
+      elDimasStand.classList.add('show');
+      // Dimas berjalan di samping kanan setang motor sambil mendorong ke kiri
+      elDimasStand.style.left = `${(395 - walkStep).toFixed(1)}px`;
+      elDimasStand.style.transform = `translateY(${walkBob.toFixed(1)}px) rotate(-6deg)`;
     } else if (slot.mode === 'climax') {
-      propBush.classList.add('show');
-      propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
+      // Adegan 6 (Latar 4): Parkiran Ruko
+      propRuko.classList.add('show');
       elDimasScooter.classList.add('show');
       elDimasScooter.style.left = '120px';
       elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * -0.08}deg)`;
       elNpc.classList.add('show');
-      elNpc.style.left = '550px';
+      elNpc.style.left = '560px';
       elNpc.style.transform = `scale(${popScale})`;
       elFxWaves.classList.add('show');
       ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
@@ -1077,11 +1108,11 @@
         w.style.opacity = `${(1 - phase).toFixed(2)}`;
       });
     } else if (slot.mode === 'aftermath') {
+      // Adegan 7: Kartu uang tampil di bawah judul tanpa menimpa judul
       elDimasScooter.classList.add('show');
       elDimasScooter.style.left = '210px';
       elDimasScooter.style.transform = 'translateY(10px)';
 
-      // Show big 110px Money Card (+ Rp... green or - Rp... red)
       const diff = akhir - awal;
       const fallbackCard = diff >= 0 ? `+ ${formatRupiah(diff)}` : `- ${formatRupiah(Math.abs(diff))}`;
       const cardText = (sceneData.moneyCard && /[0-9]/.test(sceneData.moneyCard))
@@ -1091,21 +1122,23 @@
       moneyCard.classList.add('show');
       if (cardText.startsWith('-')) moneyCard.classList.add('minus');
     } else if (slot.mode === 'savings') {
+      // Adegan 8: Dimas di kiri (left: 20px), HP Sari di samping kanannya (left: 635px) tidak menutupi badan Dimas
       propPhone.classList.add('show');
       const slideUp = Math.max(0, (1 - Math.min(1, localT / 0.5)) * 220);
-      propPhone.style.transform = `translateY(${slideUp.toFixed(1)}px) rotate(4deg)`;
+      propPhone.style.transform = `translateY(${slideUp.toFixed(1)}px) rotate(3deg)`;
       phoneBubble.textContent = isUp ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!';
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(140 - subtleLeftGlide * 0.4).toFixed(1)}px`;
+      elDimasScooter.style.left = `${(20 - subtleLeftGlide * 0.3).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
     } else if (slot.mode === 'outro') {
+      // Adegan 9: Pangkalan Ojol + Bang Jarwo
       propLocation.classList.add('show');
       locationTitle.textContent = 'PANGKALAN OJOL';
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = `${(120 - subtleLeftGlide * 0.4).toFixed(1)}px`;
+      elDimasScooter.style.left = `${(90 - subtleLeftGlide * 0.4).toFixed(1)}px`;
       elDimasScooter.style.transform = `translateY(${bounceY}px)`;
       elJarwo.classList.add('show');
-      elJarwo.style.left = '530px';
+      elJarwo.style.left = '540px';
       elJarwo.style.transform = `scale(${popScale})`;
     }
   }
