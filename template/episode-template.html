@@ -99,6 +99,10 @@
   }
   .rain-layer.show { display: block; }
 
+  /* Lingkungan: kota (gedung), sepi (pinggiran kosong), kampung (rumah-rumah rendah) */
+  .env-layer { position: absolute; left: 0; bottom: 455px; width: 1080px; height: 760px; display: none; will-change: transform; }
+  .env-layer.show { display: block; }
+
   /* 3D Blocky Toy Skyline */
   .skyline-back {
     position: absolute;
@@ -584,6 +588,25 @@
         </div>
       </div>
 
+<!-- Lingkungan SEPI: bukit, pohon, lahan kosong, satu gubuk -->
+      <div class="env-layer" id="envSepi">
+        <svg width="1080" height="760" viewBox="0 0 1080 760">
+          <path d="M0 520 Q180 380 380 470 Q560 540 720 430 Q900 320 1080 450 L1080 760 L0 760 Z" fill="#3B2C55"/>
+          <path d="M0 600 Q260 520 520 590 Q780 650 1080 560 L1080 760 L0 760 Z" fill="#33284A"/>
+          <rect x="0" y="690" width="1080" height="70" fill="#2C2240"/>
+          <g transform="translate(560 600)"><path d="M0 60 L60 10 L120 60 Z" fill="#5A3A3A"/><rect x="12" y="60" width="96" height="70" fill="#6B4B42"/><rect x="48" y="86" width="26" height="44" fill="#F2A93B"/></g>
+          <g stroke="#6D5E87" stroke-width="8"><line x1="20" y1="690" x2="20" y2="640"/><line x1="110" y1="690" x2="110" y2="640"/><line x1="200" y1="690" x2="200" y2="640"/><line x1="290" y1="690" x2="290" y2="640"/><line x1="380" y1="690" x2="380" y2="640"/><line x1="470" y1="690" x2="470" y2="640"/><line x1="560" y1="690" x2="560" y2="640"/><line x1="650" y1="690" x2="650" y2="640"/><line x1="740" y1="690" x2="740" y2="640"/><line x1="830" y1="690" x2="830" y2="640"/><line x1="920" y1="690" x2="920" y2="640"/><line x1="1010" y1="690" x2="1010" y2="640"/><line x1="0" y1="655" x2="1080" y2="655"/></g>
+          <g transform="translate(90 680)"><rect x="-10" y="-10" width="20" height="90" fill="#3A2A33"/><circle cx="0" cy="-40" r="70" fill="#2E5A47"/><circle cx="35" cy="-72" r="49" fill="#3C7559"/></g><g transform="translate(330 700)"><rect x="-10" y="-10" width="20" height="90" fill="#3A2A33"/><circle cx="0" cy="-40" r="52" fill="#29513F"/><circle cx="26" cy="-61" r="36" fill="#356B52"/></g><g transform="translate(820 690)"><rect x="-10" y="-10" width="20" height="90" fill="#3A2A33"/><circle cx="0" cy="-40" r="80" fill="#2E5A47"/><circle cx="40" cy="-78" r="56" fill="#3C7559"/></g><g transform="translate(1000 705)"><rect x="-10" y="-10" width="20" height="90" fill="#3A2A33"/><circle cx="0" cy="-40" r="56" fill="#29513F"/><circle cx="28" cy="-64" r="39" fill="#356B52"/></g>
+        </svg>
+      </div>
+      <!-- Lingkungan KAMPUNG: deretan rumah rendah beratap -->
+      <div class="env-layer" id="envKampung">
+        <svg width="1080" height="760" viewBox="0 0 1080 760">
+          <g transform="translate(-30 440)"><path d="M-20 90 L120 0 L260 90 Z" fill="#A8402F"/><rect x="0" y="90" width="240" height="230" fill="#5B4573"/><rect x="98" y="170" width="44" height="150" fill="#2B1E4A"/><rect x="18" y="130" width="40" height="40" rx="4" fill="#F2A93B"/><rect x="182" y="130" width="40" height="40" rx="4" fill="#2D1F42"/></g><g transform="translate(240 460)"><path d="M-20 90 L105 0 L230 90 Z" fill="#8C3A2E"/><rect x="0" y="90" width="210" height="210" fill="#4F3C66"/><rect x="83" y="150" width="44" height="130" fill="#2B1E4A"/><rect x="18" y="130" width="40" height="40" rx="4" fill="#F2A93B"/><rect x="152" y="130" width="40" height="40" rx="4" fill="#F2A93B"/></g><g transform="translate(480 440)"><path d="M-20 90 L125 0 L270 90 Z" fill="#A8402F"/><rect x="0" y="90" width="250" height="230" fill="#5B4573"/><rect x="103" y="170" width="44" height="150" fill="#2B1E4A"/><rect x="18" y="130" width="40" height="40" rx="4" fill="#F2A93B"/><rect x="192" y="130" width="40" height="40" rx="4" fill="#2D1F42"/></g><g transform="translate(760 470)"><path d="M-20 90 L110 0 L240 90 Z" fill="#8C3A2E"/><rect x="0" y="90" width="220" height="200" fill="#4F3C66"/><rect x="88" y="140" width="44" height="120" fill="#2B1E4A"/><rect x="18" y="130" width="40" height="40" rx="4" fill="#F2A93B"/><rect x="162" y="130" width="40" height="40" rx="4" fill="#F2A93B"/></g><g transform="translate(990 450)"><path d="M-20 90 L100 0 L220 90 Z" fill="#A8402F"/><rect x="0" y="90" width="200" height="220" fill="#5B4573"/><rect x="78" y="160" width="44" height="140" fill="#2B1E4A"/><rect x="18" y="130" width="40" height="40" rx="4" fill="#F2A93B"/><rect x="142" y="130" width="40" height="40" rx="4" fill="#2D1F42"/></g>
+          <rect x="0" y="690" width="1080" height="70" fill="#3A2D50"/>
+        </svg>
+      </div>
+
       <!-- Streetlamp -->
       <div class="streetlamp">
         <div class="lamp-glow"></div>
@@ -808,11 +831,11 @@
   function svgDimasStanding() {
     return `<svg width="360" height="820" viewBox="0 0 220 500">
       <ellipse cx="110" cy="482" rx="68" ry="15" fill="rgba(12,8,24,0.45)"/>
-      <rect x="76" y="310" width="28" height="166" rx="14" fill="#262238"/>
-      <rect x="116" y="310" width="28" height="166" rx="14" fill="#262238"/>
+      <g id="dimasLegA" style="transform-origin:90px 316px"><rect x="76" y="310" width="28" height="166" rx="14" fill="#262238"/></g>
+      <g id="dimasLegB" style="transform-origin:130px 316px"><rect x="116" y="310" width="28" height="166" rx="14" fill="#262238"/></g>
       <rect x="60" y="165" width="100" height="168" rx="42" fill="#4FB27A"/>
       <rect x="74" y="175" width="34" height="148" rx="17" fill="#6FD199" opacity="0.4"/>
-      <path d="M150 210 L185 255" stroke="#3D9663" stroke-width="26" stroke-linecap="round"/>
+      <g id="dimasArm" style="transform-origin:150px 210px"><path d="M150 210 L185 255" stroke="#3D9663" stroke-width="26" stroke-linecap="round"/></g>
       <g id="dimasStandHead" style="transform-origin: 110px 104px;">
         <circle cx="110" cy="104" r="46" fill="#E09A63"/>
         <path d="M60 102 A52 52 0 0 1 160 102 Z" fill="#4FB27A"/>
@@ -830,7 +853,7 @@
       <rect x="64" y="165" width="102" height="168" rx="40" fill="#F2A93B"/>
       <rect x="64" y="225" width="102" height="18" fill="#FFF4E0"/>
       <rect x="64" y="260" width="102" height="18" fill="#FFF4E0"/>
-      <path d="M74 205 L28 145" stroke="#231D36" stroke-width="26" stroke-linecap="round"/>
+      <g class="npc-arm" style="transform-origin:74px 205px"><path d="M74 205 L28 145" stroke="#231D36" stroke-width="26" stroke-linecap="round"/></g>
       <circle cx="115" cy="104" r="46" fill="#D4884E"/>
       <path d="M66 94 A50 40 0 0 1 164 94 Z" fill="#231D36"/>
       <rect x="52" y="88" width="58" height="14" rx="7" fill="#231D36"/>
@@ -847,7 +870,7 @@
       <!-- Faded green jacket + round belly -->
       <rect x="62" y="170" width="126" height="180" rx="54" fill="#3B875C"/>
       <!-- Pointing index finger up (sok bijak) -->
-      <path d="M72 220 L34 155" stroke="#2E6E49" stroke-width="26" stroke-linecap="round"/>
+      <g class="npc-arm" style="transform-origin:72px 220px"><path d="M72 220 L34 155" stroke="#2E6E49" stroke-width="26" stroke-linecap="round"/></g>
       <!-- Coffee cup in other hand -->
       <rect x="172" y="235" width="38" height="48" rx="8" fill="#FFF4E0"/>
       <circle cx="125" cy="108" r="48" fill="#D4884E"/>
@@ -859,6 +882,45 @@
 
   
 
+  // Dimas membonceng penumpang: penumpang DUDUK di jok belakang, bukan berjalan
+  const PAX_LOOK = {
+    penumpang: { body: '#5FA0D8', head: '<path d="M-48 -4 q-4 -56 52 -60 q52 2 54 46 q-26 -18 -60 -14 q-30 6 -46 28 Z" fill="#231D36"/>' },
+    ratmi: { body: '#D86A8C', head: '<path d="M-44 -6 A44 40 0 0 1 44 -6 Z" fill="#3A2A2A"/><circle cx="-20" cy="-40" r="12" fill="#F2A93B"/><circle cx="8" cy="-46" r="12" fill="#F2A93B"/>' },
+    harjo: { body: '#8A5A2E', head: '<rect x="-40" y="-56" width="80" height="34" rx="9" fill="#1A1526"/>' },
+    sari: { body: '#FFF4E0', head: '<path d="M-50 14 A50 64 0 0 1 50 14 L54 74 L-54 74 Z" fill="#E8503A"/>' },
+    jarwo: { body: '#3B875C', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#221838"/>' },
+    parkir: { body: '#F2A93B', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#231D36"/>' }
+  };
+  function svgDimasBonceng(type) {
+    const L = PAX_LOOK[type] || PAX_LOOK.penumpang;
+    return `<svg width="680" height="720" viewBox="0 0 460 480">
+      <ellipse cx="225" cy="456" rx="185" ry="20" fill="rgba(12,8,24,0.5)"/>
+      <circle cx="115" cy="415" r="44" fill="#1A1526"/><circle cx="115" cy="415" r="18" fill="#8E86A6"/>
+      <circle cx="320" cy="415" r="44" fill="#1A1526"/><circle cx="320" cy="415" r="18" fill="#8E86A6"/>
+      <path d="M88 398 L332 398 Q358 398 358 368 L342 338 L182 338 L146 232 L108 232 L134 348 L88 360 Z" fill="#E8503A"/>
+      <path d="M108 232 L146 232 L152 250 L114 250 Z" fill="#FF7B69"/>
+      <rect x="86" y="246" width="24" height="32" rx="10" fill="#F2A93B"/>
+      <rect x="200" y="322" width="150" height="22" rx="11" fill="#1A1526"/>
+      <!-- Penumpang di jok belakang -->
+      <g id="paxRide">
+        <path d="M318 326 L282 380 L258 380" fill="none" stroke="#231D36" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="282" y="214" width="84" height="124" rx="38" fill="${L.body}"/>
+        <path d="M300 250 L262 270" stroke="${L.body}" stroke-width="24" stroke-linecap="round"/>
+        <g id="paxRideHead" style="transform-origin:324px 160px"><g transform="translate(324 162)"><circle cx="0" cy="0" r="40" fill="#D4884E"/>${L.head}</g></g>
+      </g>
+      <path d="M238 326 L194 378 L166 378" fill="none" stroke="#262238" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="202" y="205" width="90" height="132" rx="40" fill="#4FB27A"/>
+      <rect x="216" y="212" width="32" height="118" rx="16" fill="#68CC93" opacity="0.45"/>
+      <path d="M232 238 L142 238" fill="none" stroke="#3D9663" stroke-width="28" stroke-linecap="round"/>
+      <g id="dimasRideHead" style="transform-origin: 246px 152px;">
+        <circle cx="246" cy="152" r="44" fill="#E09A63"/>
+        <path d="M198 150 A50 50 0 0 1 296 150 Z" fill="#4FB27A"/>
+        <path d="M204 142 A44 36 0 0 1 288 142 Z" fill="#6FD199" opacity="0.5"/>
+        <rect x="198" y="144" width="44" height="14" rx="7" fill="#231D36"/>
+      </g>
+    </svg>`;
+  }
+
   // Pemeran pendukung tambahan, gaya sama: figur mainan tanpa wajah
   function svgPerson(o) {
     return `<svg width="380" height="820" viewBox="0 0 230 500">
@@ -867,7 +929,7 @@
       <rect x="122" y="310" width="28" height="166" rx="14" fill="${o.legs || '#231D36'}"/>
       ${o.dress ? `<path d="M58 180 Q115 150 172 180 L186 400 L44 400 Z" fill="${o.body}"/>` : `<rect x="64" y="165" width="102" height="168" rx="40" fill="${o.body}"/>`}
       ${o.pattern || ''}
-      <path d="M74 205 L40 270" stroke="${o.arm || o.body}" stroke-width="26" stroke-linecap="round"/>
+      <g class="npc-arm" style="transform-origin:74px 205px"><path d="M74 205 L40 270" stroke="${o.arm || o.body}" stroke-width="26" stroke-linecap="round"/></g>
       <circle cx="115" cy="104" r="46" fill="${o.skin || '#D4884E'}"/>
       ${o.head || '<path d="M66 94 A50 40 0 0 1 164 94 Z" fill="#231D36"/>'}
       ${o.extra || ''}
@@ -914,7 +976,18 @@
   // Semak dipindah ke lapisan tokoh supaya tukang parkir benar-benar bisa muncul dari BALIK semak
   document.querySelector('.char-layer').appendChild(el.bush);
   el.bush.style.bottom = '190px';
-  el.ride.innerHTML = svgDimasScooter();
+  // HP juga di lapisan tokoh dan di depan motor, supaya layar video call tidak tertutup kotak motor
+  document.querySelector('.char-layer').appendChild(el.phone);
+  el.phone.style.bottom = '300px';
+  el.phone.style.zIndex = '30';
+  let rideKind = '';
+  function setRide(kind) {
+    if (kind === rideKind) return;
+    el.ride.innerHTML = kind === 'solo' ? svgDimasScooter() : svgDimasBonceng(kind);
+    rideKind = kind;
+  }
+  setRide('solo');
+  const envSepi = $('envSepi'), envKampung = $('envKampung');
   el.scooter.innerHTML = svgScooterOnly();
   el.stand.innerHTML = svgDimasStanding();
   let npcType = '';
@@ -923,6 +996,8 @@
   const angka = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const backOut = (x) => { x = clamp01(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
   // Cek data supaya kesalahan kelihatan di console, bukan di video
   (function validate() {
@@ -938,9 +1013,11 @@
     [el.mini, el.place, el.bush, el.phone, el.ride, el.scooter, el.stand, el.npc, el.waves].forEach((e) => {
       e.classList.remove('show');
       e.style.transform = '';
+      e.style.transformOrigin = '';
     });
     el.npc.style.bottom = '80px'; el.npc.style.zIndex = ''; el.npc.style.left = '600px';
     el.bush.style.zIndex = '21';
+    el.place.style.overflow = '';
     el.outro.classList.remove('show');
     el.money.classList.remove('show', 'minus');
     el.rain.classList.remove('show');
@@ -976,11 +1053,31 @@
     resetAll();
 
     // Kamera selalu zoom pelan
-    el.rig.style.transform = `scale(${(1 + (lt / dur) * 0.055).toFixed(4)})`;
+    // Kamera beda tiap adegan: dorong masuk, tarik mundur, geser kiri/kanan
+    const camP = easeInOut(lt / dur);
+    const CAM = [
+      { o: '45% 65%', s: [1.00, 1.06], x: [0, 0] }, { o: '55% 70%', s: [1.08, 1.02], x: [20, -20] },
+      { o: '60% 62%', s: [1.00, 1.07], x: [-15, 15] }, { o: '40% 70%', s: [1.06, 1.00], x: [0, 25] },
+      { o: '50% 66%', s: [1.02, 1.08], x: [25, -10] }, { o: '55% 60%', s: [1.00, 1.10], x: [0, 0] },
+      { o: '45% 55%', s: [1.07, 1.01], x: [-20, 10] }, { o: '50% 60%', s: [1.00, 1.05], x: [10, -10] },
+      { o: '50% 65%', s: [1.05, 1.00], x: [0, 0] }][idx];
+    el.rig.style.transformOrigin = CAM.o;
+    let shake = 0;
+    if ((a.aksi === 'kaget' || a.aksi === 'muncul') && lt < 0.5) shake = Math.sin(lt * 70) * 10 * (1 - lt / 0.5);
+    el.rig.style.transform = `translateX(${(CAM.x[0] + (CAM.x[1] - CAM.x[0]) * camP + shake).toFixed(1)}px) scale(${(CAM.s[0] + (CAM.s[1] - CAM.s[0]) * camP).toFixed(4)})`;
 
     // Cuaca
-    const cuaca = EPISODE.cuaca || 'senja';
-    el.sky.className = 'sky-backdrop' + (cuaca === 'hujan' ? ' rain' : cuaca === 'malam' ? ' night' : '');
+    const cuaca = a.waktu || EPISODE.cuaca || 'senja';
+    el.sky.className = 'sky-backdrop' + (cuaca === 'hujan' ? ' rain' : cuaca === 'malam' ? ' night' : cuaca === 'siang' ? ' day' : '');
+
+    // Lingkungan: kota / sepi / kampung (dari data, atau ditebak dari latar)
+    const ENV_OF = { kos: 'kampung', gang: 'kampung', sepi: 'sepi', sawah: 'sepi' };
+    const env = a.lingkungan || ENV_OF[String(a.tempatKey || '').toLowerCase()] || 'kota';
+    const isCity = env === 'kota';
+    el.front.style.display = isCity ? '' : 'none';
+    el.back.style.display = env === 'sepi' ? 'none' : '';
+    envSepi.classList.toggle('show', env === 'sepi');
+    envKampung.classList.toggle('show', env === 'kampung');
     if (cuaca === 'hujan') {
       el.rain.classList.add('show');
       document.querySelectorAll('.rain-drop').forEach((l) => {
@@ -998,7 +1095,7 @@
     el.title.textContent = a.judul || '';
 
     // Jalan bergerak hanya saat Dimas melaju
-    const melaju = a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'dorong');
+    const melaju = a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'bonceng' || a.dimas === 'dorong');
     const sp = melaju ? current : 0;
     el.dashes.style.transform = `translateX(${(-1080 + (sp * (a.dimas === 'dorong' ? 180 : 780)) % 1080).toFixed(1)}px)`;
     el.front.style.transform = `translateX(${(-1080 + (sp * 140) % 1080).toFixed(1)}px)`;
@@ -1021,69 +1118,114 @@
     if (a.latar === 'tempat') setPlace(a);
     if (a.latar === 'semak') { el.bush.classList.add('show'); el.bush.style.left = '540px'; el.bush.style.transform = `rotate(${Math.sin(lt * (a.aksi === 'muncul' ? 26 : 4)) * (a.aksi === 'muncul' && lt < 1.6 ? 5 : 1.5)}deg)`; }
 
-    // Gerak umum
+    // Gerak umum: semua tokoh "bernapas", bergoyang, dan masuk ke layar dengan pantulan
     const bob = Math.sin(current * 15) * 9;
-    const kaget = lt < 0.6 ? -Math.sin((lt / 0.6) * Math.PI) * 58 : 0;
+    const kaget = lt < 0.6 ? -Math.sin((lt / 0.6) * Math.PI) * 70 : 0;
     const masuk = easeOut(lt / 1.1);
-    const pop = Math.min(1, 0.35 + (lt / 0.4) * 0.65);
+    const enter = backOut(lt / 0.55);                 // 0 -> 1 dengan sedikit lewat lalu balik
+    const breath = (ph) => Math.sin(current * 2.6 + ph) * 5;
+    const sway = (ph, amp) => Math.sin(current * 1.7 + ph) * amp;
+    const squash = (t0) => { const k = lt - t0; return k > 0 && k < 0.35 ? 1 - Math.sin((k / 0.35) * Math.PI) * 0.08 : 1; };
 
     // Dimas
     const rideHead = document.getElementById('dimasRideHead');
     const standHead = document.getElementById('dimasStandHead');
-    const headRot = a.aksi === 'sedih' ? -16 : a.aksi === 'senang' ? Math.sin(lt * 10) * 6 : a.aksi === 'kaget' && lt < 0.8 ? 10 : Math.sin(lt * 2) * 3;
-    if (rideHead) rideHead.style.transform = `rotate(${headRot}deg)`;
-    if (standHead) standHead.style.transform = `rotate(${headRot}deg)`;
+    const headRot = a.aksi === 'sedih' ? -16 + sway(0, 2) : a.aksi === 'senang' ? Math.sin(lt * 10) * 7 : a.aksi === 'kaget' && lt < 0.9 ? 12 : Math.sin(lt * 2.2) * 4;
+    if (rideHead) rideHead.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
+    if (standHead) standHead.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
     const jump = (a.aksi === 'kaget' || (a.aksi === 'muncul' && a.tokoh !== 'tidak')) ? kaget : 0;
+    const legA = document.getElementById('dimasLegA'), legB = document.getElementById('dimasLegB'), arm = document.getElementById('dimasArm');
+    const walking = a.dimas === 'dorong' || (a.dimas === 'berdiri' && a.aksi === 'masuk' && lt < 1.1);
+    const legSwing = walking ? Math.sin(lt * 11) * 20 : 0;
+    if (legA) legA.style.transform = `rotate(${legSwing.toFixed(1)}deg)`;
+    if (legB) legB.style.transform = `rotate(${(-legSwing).toFixed(1)}deg)`;
+    const armRot = a.aksi === 'senang' ? -60 + Math.sin(lt * 9) * 25 : a.aksi === 'kaget' && lt < 1 ? -80 : a.aksi === 'sedih' ? 15 : walking ? Math.sin(lt * 11) * 15 : sway(1, 8);
+    if (arm) arm.style.transform = `rotate(${armRot.toFixed(1)}deg)`;
 
-    if (a.dimas === 'motor') {
+    if (a.dimas === 'motor' || a.dimas === 'bonceng') {
+      setRide(a.dimas === 'bonceng' ? (a.tokoh && a.tokoh !== 'tidak' ? a.tokoh : 'penumpang') : 'solo');
       el.ride.classList.add('show');
-      const x = a.aksi === 'masuk' ? 520 - masuk * 380 : a.aksi === 'jalan' ? 230 - (lt / dur) * 30 : 110;
+      const ph = document.getElementById('paxRideHead');
+      if (ph) ph.style.transform = `rotate(${(a.aksi === 'kaget' && lt < 0.9 ? -14 : a.aksi === 'sedih' ? 12 : Math.sin(lt * 2.4 + 1) * 5).toFixed(2)}deg)`;
+      const rh = document.getElementById('dimasRideHead');
+      if (rh) rh.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
+      const x = a.aksi === 'masuk' ? 560 - masuk * 420 : a.aksi === 'jalan' ? 230 - (lt / dur) * 40 : 110 + (1 - enter) * -140;
       el.ride.style.left = `${x.toFixed(1)}px`;
-      el.ride.style.transform = `translateY(${((a.aksi === 'jalan' || a.aksi === 'masuk' ? bob : 0) + jump).toFixed(1)}px)`;
+      const tilt = a.aksi === 'jalan' || a.aksi === 'masuk' ? Math.sin(current * 7) * 1.2 : sway(0, 0.8);
+      el.ride.style.transformOrigin = '50% 100%';
+      el.ride.style.transform = `translateY(${((a.aksi === 'jalan' || a.aksi === 'masuk' ? bob : breath(0) * 0.5) + jump).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
     } else if (a.dimas === 'berdiri') {
       el.scooter.classList.add('show'); el.scooter.style.left = '360px';
       el.stand.classList.add('show');
-      el.stand.style.left = `${(a.aksi === 'masuk' ? 60 + masuk * 70 : 130).toFixed(1)}px`;
-      el.stand.style.transform = `translateY(${jump.toFixed(1)}px)`;
+      const sx = a.aksi === 'masuk' ? -120 + masuk * 250 : 130 + (1 - enter) * -120;
+      el.stand.style.left = `${sx.toFixed(1)}px`;
+      el.stand.style.transformOrigin = '50% 100%';
+      el.stand.style.transform = `translateY(${(jump + (walking ? Math.abs(Math.sin(lt * 11)) * -12 : breath(0) * 0.6)).toFixed(1)}px) rotate(${sway(0.5, 1.5).toFixed(2)}deg) scaleY(${(squash(0.55) * (1 + breath(0) * 0.003)).toFixed(4)})`;
     } else if (a.dimas === 'dorong') {
-      const step = (lt / dur) * 90, walk = Math.abs(Math.sin(lt * 9)) * -10;
+      const step = (lt / dur) * 120, walk = Math.abs(Math.sin(lt * 11)) * -12;
       el.scooter.classList.add('show'); el.scooter.style.left = `${(260 - step).toFixed(1)}px`;
       el.scooter.style.transform = `translateY(${(walk * 0.4).toFixed(1)}px)`;
       el.stand.classList.add('show'); el.stand.style.left = `${(395 - step).toFixed(1)}px`;
-      el.stand.style.transform = `translateY(${walk.toFixed(1)}px) rotate(-6deg)`;
+      el.stand.style.transformOrigin = '50% 100%';
+      el.stand.style.transform = `translateY(${walk.toFixed(1)}px) rotate(-8deg)`;
     }
 
-    // Tokoh pendukung
-    if (a.tokoh && a.tokoh !== 'tidak') {
-      setNpc(a.tokoh);
+    // Tokoh pendukung (Sari tidak digambar dobel kalau dia sudah muncul di layar HP)
+    const standing = a.dimas === 'bonceng' ? (a.tokoh2 || 'tidak') : (a.tokoh && a.tokoh !== 'tidak' ? a.tokoh : (a.tokoh2 || 'tidak'));
+    const showNpc = standing !== 'tidak' && !(standing === 'sari' && (a.hp || a.latar === 'hp'));
+    if (showNpc) {
+      setNpc(standing);
       el.npc.classList.add('show');
+      el.npc.style.transformOrigin = '50% 100%';
+      let nx = a.dimas === 'tidak' ? 350 : a.dimas === 'bonceng' ? 700 : 620, nb = 80, sc = 1;
       if (a.latar === 'semak' && a.aksi === 'muncul') {
-        const e = easeOut(lt / 1.4);
+        const e = backOut(lt / 0.9);
         el.npc.style.zIndex = '19';
-        el.npc.style.left = `${(640 - e * 120).toFixed(1)}px`;
-        el.npc.style.bottom = `${(-60 + e * 150).toFixed(1)}px`;
+        nx = 640 - e * 120; nb = -60 + e * 150;
+      } else if (a.aksi === 'muncul') {
+        sc = backOut(lt / 0.45); // muncul tiba-tiba: tumbuh dari tanah dengan pantulan
       } else {
-        el.npc.style.left = a.dimas === 'tidak' ? '350px' : '620px';
+        nx += (1 - enter) * 260; // masuk dari kanan
       }
-      el.npc.style.transform = `scale(${a.aksi === 'muncul' || a.aksi === 'masuk' ? pop : 1})`;
-      if (a.aksi === 'muncul' || a.aksi === 'kaget') {
+      el.npc.style.left = `${nx.toFixed(1)}px`;
+      el.npc.style.bottom = `${nb.toFixed(1)}px`;
+      el.npc.style.transform = `translateY(${breath(1.3).toFixed(1)}px) rotate(${sway(2, 2).toFixed(2)}deg) scale(${Math.max(0.01, sc).toFixed(3)})`;
+      const npcArm = el.npc.querySelector('.npc-arm');
+      if (npcArm) {
+        const wave = standing === 'parkir' ? Math.sin(lt * 10) * 22 : standing === 'jarwo' ? Math.sin(lt * 4) * 10 : standing === 'ratmi' ? Math.sin(lt * 6) * 14 : sway(3, 10);
+        npcArm.style.transform = `rotate(${wave.toFixed(1)}deg)`;
+      }
+      // Lingkaran kaget hanya sebentar di awal, tidak terus-menerus
+      if ((a.aksi === 'muncul' || a.aksi === 'kaget') && lt < 1.6) {
         el.waves.classList.add('show');
+        el.waves.style.left = `${(nx - 90).toFixed(1)}px`;
         ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
-          const ph = ((lt + i * 0.3) % 0.9) / 0.9, w = $(id);
-          w.style.transform = `scale(${0.4 + ph * 2})`; w.style.opacity = (1 - ph).toFixed(2);
+          const ph = ((lt + i * 0.25) % 0.75) / 0.75, w = $(id);
+          w.style.transform = `scale(${0.4 + ph * 2})`; w.style.opacity = ((1 - ph) * (1 - lt / 1.6)).toFixed(2);
         });
       }
     }
 
-    // Layar HP
+    // Layar HP: chat atau video call. Saat video call, HP berdering dulu, lalu Dimas menoleh dan mengangkat tangan ke arah HP
     if (a.latar === 'hp' || a.hp) {
+      const call = !!(a.hp && a.hp.call);
       el.phone.classList.add('show');
-      el.phoneHead.textContent = (a.hp && a.hp.judul) || 'Notifikasi';
-      el.phoneMsg.textContent = (a.hp && a.hp.pesan) || '';
-      const up = Math.max(0, (1 - clamp01(lt / 0.5)) * 220);
+      el.phoneHead.textContent = call ? `Video call · ${(a.hp && a.hp.judul) || 'Sari'}` : ((a.hp && a.hp.judul) || 'Pesan');
+      el.phoneHead.style.background = call ? 'var(--accent-red)' : '';
+      el.phoneHead.style.boxShadow = call ? '0 6px 0 #A82E1E' : '';
+      el.phoneMsg.textContent = call && lt < 1.2 ? 'Berdering…' : ((a.hp && a.hp.pesan) || '');
+      const up = Math.max(0, (1 - clamp01(lt / 0.5)) * 260);
+      const ring = call && lt < 1.2 ? Math.sin(lt * 60) * 6 : 0;
       el.phone.style.transform = a.latar === 'hp'
         ? `translate(-330px, ${(-260 + up).toFixed(1)}px) scale(1.7) rotate(-2deg)`
-        : `translateY(${up.toFixed(1)}px) rotate(3deg)`;
+        : `translate(${ring.toFixed(1)}px, ${(up + Math.sin(current * 2) * 4).toFixed(1)}px) rotate(${(3 + ring * 0.5).toFixed(2)}deg)`;
+      // Dimas menghadap HP (sebelah kanan) dan mengangkat tangan
+      if (call && lt > 1.0) {
+        const turn = 10 + Math.sin(lt * 3) * 3;
+        if (standHead) standHead.style.transform = `rotate(${turn}deg)`;
+        if (rideHead) rideHead.style.transform = `rotate(${turn}deg)`;
+        if (arm) arm.style.transform = `rotate(${(-55 + Math.sin(lt * 4) * 6).toFixed(1)}deg)`;
+      }
     }
 
     // Kartu uang
@@ -1101,6 +1243,7 @@
       el.outroCta.textContent = 'Follow biar nggak ketinggalan!';
       el.outro.classList.add('show');
     }
+    layoutPass(a);
   }
 
   /* Kompatibel dengan pipeline lama: pipeline.mjs boleh tetap memanggil window.loadEpisodeData(data)
@@ -1132,7 +1275,11 @@
       EPISODE.adegan = d.scenes.slice(0, 9).map((sc, i) => {
         const bg = String(sc.bg || 'jalan').toLowerCase();
         const a = Object.assign({}, OLD_DEFAULT[i], { label: sc.badge || '', judul: sc.headline || '', kartuUang: sc.moneyCard || '' });
-        ['dimas', 'tokoh', 'aksi'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        a.tempatKey = bg;
+        if (sc.hp && (sc.hp.pesan || sc.hp.dari || sc.hp.judul)) {
+          a.hp = { judul: sc.hp.judul || sc.hp.dari || 'Pesan', pesan: sc.hp.pesan || '', call: !!sc.hp.call };
+        }
         if (bg === 'minimarket' || bg === 'semak') a.latar = bg;
         else if (PLACE_NAMES[bg]) { a.latar = 'tempat'; a.tempat = PLACE_NAMES[bg][0]; a.warna = PLACE_NAMES[bg][1]; }
         else if (bg === 'hp') { a.latar = 'jalan'; a.hp = { judul: 'Sari', pesan: EPISODE.tabunganAkhir >= EPISODE.tabunganAwal ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!' }; }
@@ -1146,6 +1293,34 @@
     }
     renderAt(current);
   };
+
+  // Tata letak: judul panjang diperkecil, papan tempat tidak boleh menabrak teks atau kepala tokoh
+  const fitCache = {};
+  function layoutPass(a) {
+    const key = el.title.textContent + '|' + (el.money.classList.contains('show') ? 1 : 0);
+    if (fitCache.key !== key) {
+      let size = 118;
+      el.title.style.fontSize = size + 'px';
+      while (el.title.offsetHeight > 250 && size > 78) { size -= 6; el.title.style.fontSize = size + 'px'; }
+      fitCache.key = key;
+    }
+    if (!el.place.classList.contains('show')) return;
+    const ui = $('sceneUi');
+    const uiBottom = ui.offsetTop + ui.offsetHeight + 28;
+    const headTop = 1920 - 240 - 80 - 830; // puncak kepala tokoh berdiri (koordinat layar)
+    const h = parseFloat(el.place.style.height) || 300;
+    const top = 1920 - parseFloat(el.place.style.bottom || '760') - h;
+    if (top >= uiBottom) return;
+    const room = headTop - uiBottom;
+    if (room >= 110) {
+      const nh = Math.min(h, room - 10);
+      el.place.style.height = nh + 'px';
+      el.place.style.bottom = (1920 - uiBottom - nh) + 'px';
+      el.place.style.overflow = 'hidden';
+    } else {
+      el.place.classList.remove('show'); // tidak muat: lebih baik tanpa papan daripada menabrak teks
+    }
+  }
 
   function fitStage() { el.stage.style.transform = `scale(${el.viewport.clientWidth / 1080})`; }
   window.addEventListener('resize', fitStage);
