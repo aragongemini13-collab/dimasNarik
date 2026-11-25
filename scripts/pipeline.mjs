@@ -5,21 +5,33 @@ import { google } from 'googleapis';
 import { GoogleGenAI } from '@google/genai';
 import { chromium } from 'playwright';
 
-// 1. Setup Google Auth (Sheets + Drive)
+// 1. Setup Google Auth (Sheets menggunakan Service Account; Drive Upload menggunakan OAuth Refresh Token atau Webhook)
 const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
-const auth = new google.auth.GoogleAuth({
+const saAuth = new google.auth.GoogleAuth({
   credentials,
   scopes: [
     'https://www.googleapis.com/auth/spreadsheets',
     'https://www.googleapis.com/auth/drive.file'
   ]
 });
-const sheets = google.sheets({ version: 'v4', auth });
-const drive = google.drive({ version: 'v3', auth });
+const sheets = google.sheets({ version: 'v4', auth: saAuth });
+
+// Drive client: gunakan OAuth Refresh Token akun Gmail pribadi jika tersedia (mengatasi error Service Account 0GB quota)
+let driveAuth = saAuth;
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REFRESH_TOKEN) {
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET
+  );
+  oauth2Client.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
+  driveAuth = oauth2Client;
+}
+const drive = google.drive({ version: 'v3', auth: driveAuth });
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 const DRIVE_FOLDER_ID = process.env.DRIVE_FOLDER_ID;
+const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL; // Alternatif 1-klik via Google Apps Script Web App
 const SHEET_NAME = 'Checklist_Episode';
 
 // Jadwal tepat 9 adegan (sinkron dengan template/episode-template.html)
@@ -58,14 +70,13 @@ const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';
 const TTS_RATE = process.env.TTS_RATE || '-3%';
 const TTS_PITCH = process.env.TTS_PITCH || '-6Hz';
 
-// Skor prioritas model: Pro selalu di atas Flash, versi terbaru di atas versi lama
 function scoreProModel(id) {
   const verMatch = id.match(/^gemini-(\d+(?:\.\d+)?)/);
   const version = verMatch ? parseFloat(verMatch[1]) : 0;
 
   let tier = 1;
   if (id.includes('ultra')) tier = 5;
-  else if (id.includes('-pro')) tier = 4;      // Prioritas utama: Gemini Pro
+  else if (id.includes('-pro')) tier = 4;
   else if (id.includes('-flash-lite')) tier = 1;
   else if (id.includes('-flash')) tier = 2;
 
@@ -133,7 +144,6 @@ function pcmToMp3(pcmBuffer, outMp3Path) {
   execSync(`ffmpeg -y -f s16le -ar 24000 -ac 1 -i "${rawPcmPath}" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libmp3lame -b:a 128k "${outMp3Path}"`);
 }
 
-// Generate 1 klip suara (Prioritas: Gemini Pro TTS -> Gemini Flash TTS -> edge-tts gratis)
 async function synthesizeLine(text, outPath) {
   for (const ttsModel of PRO_TTS_MODELS) {
     try {
@@ -171,7 +181,6 @@ async function synthesizeLine(text, outPath) {
     }
   }
 
-  // Fallback 100% gratis tanpa batas kuota
   const tmpTxt = outPath + '.txt';
   fs.writeFileSync(tmpTxt, text, 'utf-8');
   execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${TTS_RATE}" --pitch="${TTS_PITCH}" --file "${tmpTxt}" --write-media "${outPath}"`);
@@ -225,6 +234,44 @@ async function buildSyncedAudio(scenes, finalAudioPath) {
   const filterComplex = `${filterParts.join(';')};${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=longest:normalize=0,apad=whole_dur=60[out]`;
   execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
   return usedVoiceLabel;
+}
+
+// Upload MP4 ke Google Drive (mendukung Apps Script Webhook / OAuth Refresh Token / Shared Drive)
+async function uploadVideoToDrive(filePath, fileName) {
+  if (DRIVE_WEBHOOK_URL) {
+    console.log('Mengunggah via Google Apps Script Webhook...');
+    const base64Data = fs.readFileSync(filePath).toString('base64');
+    const resp = await fetch(DRIVE_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fileName,
+        mimeType: 'video/mp4',
+        folderId: DRIVE_FOLDER_ID,
+        base64: base64Data
+      })
+    });
+    const json = await resp.json();
+    if (!json.ok || !json.viewUrl) {
+      throw new Error(`Apps Script Webhook gagal: ${JSON.stringify(json)}`);
+    }
+    return json.viewUrl;
+  }
+
+  const driveRes = await drive.files.create({
+    supportsAllDrives: true,
+    requestBody: {
+      name: fileName,
+      parents: DRIVE_FOLDER_ID ? [DRIVE_FOLDER_ID] : undefined
+    },
+    media: {
+      mimeType: 'video/mp4',
+      body: fs.createReadStream(filePath)
+    },
+    fields: 'id, webViewLink'
+  });
+
+  return driveRes.data.webViewLink;
 }
 
 async function main() {
@@ -323,19 +370,7 @@ Harus tepat 9 objek di dalam array scenes.`;
     execSync(`ffmpeg -y -framerate ${fps} -i frames/frame_%04d.png -i audio.mp3 -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest "${outputMp4}"`);
 
     console.log('5. Mengunggah video ke Google Drive...');
-    const driveRes = await drive.files.create({
-      requestBody: {
-        name: outputMp4,
-        parents: DRIVE_FOLDER_ID ? [DRIVE_FOLDER_ID] : undefined
-      },
-      media: {
-        mimeType: 'video/mp4',
-        body: fs.createReadStream(outputMp4)
-      },
-      fields: 'id, webViewLink'
-    });
-
-    const videoLink = driveRes.data.webViewLink;
+    const videoLink = await uploadVideoToDrive(outputMp4, outputMp4);
 
     console.log('6. Memperbarui checklist di Google Sheets...');
     await sheets.spreadsheets.values.update({
