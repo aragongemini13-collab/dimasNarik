@@ -389,15 +389,15 @@
   }
 
   .location-sign {
-    bottom: 455px;
+    bottom: 720px;
     left: 70px;
     width: 560px;
-    height: 370px;
+    height: 340px;
     background: #4B356B;
     border-top: 14px solid #6D5196;
     border-right: 22px solid #2E1F45;
     border-radius: 22px 22px 0 0;
-    padding: 28px;
+    padding: 26px;
   }
   .sign-banner {
     background: var(--primary-orange);
@@ -408,6 +408,29 @@
     padding: 14px;
     border-radius: 14px;
     box-shadow: 0 8px 0 #B8741E;
+  }
+
+  .outro-lines {
+    display: none;
+    margin-top: 24px;
+  }
+  .outro-lines.show {
+    display: block;
+  }
+  .outro-line-main {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--text-cream);
+    text-shadow: 0 6px 0 rgba(20, 12, 34, 0.55);
+  }
+  .outro-line-cta {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--primary-orange);
+    margin-top: 10px;
+    text-shadow: 0 6px 0 rgba(20, 12, 34, 0.55);
   }
 
   /* 3D Thick Phone Card (positioned cleanly beside Dimas on the right, never overlapping Dimas) */
@@ -592,41 +615,42 @@
           <div class="mm-glass"></div>
         </div>
 
-        <!-- Latar 2: Depan Warung -->
-        <div class="prop-item location-sign" id="propWarung" style="background:#5C3A2E; border-top-color:#825343; border-right-color:#3B231B; width:600px; height:380px;">
+        <!-- Latar 2: Depan Warung (papan di atas, tidak menutupi kepala Dimas) -->
+        <div class="prop-item location-sign" id="propWarung" style="bottom:740px; left:70px; background:#5C3A2E; border-top-color:#825343; border-right-color:#3B231B; width:580px; height:320px;">
           <div class="sign-banner" style="background:#E8503A; color:#FFF4E0; box-shadow:0 8px 0 #9E2B1B;">WARUNG KOPI</div>
-          <div style="margin-top:22px; height:210px; background:#F2A93B; border-radius:14px; border:8px solid #3B231B; position:relative; overflow:hidden;">
-            <div style="height:44px; background:repeating-linear-gradient(90deg, #E8503A 0 40px, #FFF4E0 40px 80px);"></div>
-            <div style="position:absolute; bottom:0; width:100%; height:70px; background:#7A4938;"></div>
+          <div style="margin-top:20px; height:175px; background:#F2A93B; border-radius:14px; border:8px solid #3B231B; position:relative; overflow:hidden;">
+            <div style="height:38px; background:repeating-linear-gradient(90deg, #E8503A 0 40px, #FFF4E0 40px 80px);"></div>
+            <div style="position:absolute; bottom:0; width:100%; height:56px; background:#7A4938;"></div>
           </div>
         </div>
 
         <!-- Latar 3: Parkiran Ruko -->
-        <div class="prop-item location-sign" id="propRuko" style="background:#3A4766; border-top-color:#566994; border-right-color:#222A3D; width:640px; height:420px;">
+        <div class="prop-item location-sign" id="propRuko" style="bottom:740px; left:70px; background:#3A4766; border-top-color:#566994; border-right-color:#222A3D; width:620px; height:320px;">
           <div class="sign-banner" style="background:#F2A93B; color:#2B1E4A; box-shadow:0 8px 0 #B8741E;">PARKIRAN RUKO</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;">
-            <div style="height:190px;background:#222A3D;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
-            <div style="height:190px;background:#222A3D;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
-            <div style="height:190px;background:#F2A93B;border-radius:10px;border-top:18px solid #7C8DB5;"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px;">
+            <div style="height:155px;background:#222A3D;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
+            <div style="height:155px;background:#222A3D;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
+            <div style="height:155px;background:#F2A93B;border-radius:10px;border-top:16px solid #7C8DB5;"></div>
           </div>
         </div>
 
-        <!-- Latar 4: Pangkalan Ojol (Outro) -->
-        <div class="prop-item location-sign" id="propLocation">
+        <!-- Latar 4: Pangkalan Ojol (Outro, papan di atas agar tidak menutup kepala) -->
+        <div class="prop-item location-sign" id="propLocation" style="bottom:740px; left:70px; width:580px; height:320px;">
           <div class="sign-banner" id="locationTitle">PANGKALAN OJOL</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px;">
             <div class="win"></div><div class="win"></div><div class="win off"></div>
             <div class="win off"></div><div class="win"></div><div class="win"></div>
           </div>
         </div>
 
-        <!-- Latar Pinggir Jalan Dekat Semak -->
-        <div class="prop-item" id="propBush" style="bottom:440px; left:620px; transform-origin:bottom center;">
-          <svg width="320" height="220" viewBox="0 0 320 220">
-            <circle cx="90" cy="135" r="72" fill="#2E7D50"/>
-            <circle cx="165" cy="105" r="88" fill="#4FB27A"/>
-            <circle cx="240" cy="140" r="68" fill="#2E7D50"/>
-            <rect x="40" y="150" width="240" height="65" rx="24" fill="#24633F"/>
+        <!-- Semak Hijau Besar di Samping Jalan -->
+        <div class="prop-item" id="propBush" style="bottom:430px; left:540px; z-index:20; transform-origin:bottom center;">
+          <svg width="440" height="310" viewBox="0 0 440 310">
+            <circle cx="105" cy="190" r="95" fill="#2E7D50"/>
+            <circle cx="220" cy="150" r="118" fill="#4FB27A"/>
+            <circle cx="335" cy="195" r="92" fill="#2E7D50"/>
+            <rect x="45" y="210" width="350" height="92" rx="34" fill="#24633F"/>
+            <circle cx="155" cy="175" r="74" fill="#5CC98B" opacity="0.65"/>
           </svg>
         </div>
 
@@ -677,6 +701,11 @@
     <div class="scene-ui" id="sceneUi">
       <div class="pill" id="uiBadge">Hari ke-5</div>
       <div class="big-title" id="uiHeadline">PARKIR GAIB</div>
+      <!-- Outro Lines in Final Scene -->
+      <div class="outro-lines" id="outroLines">
+        <div class="outro-line-main" id="outroLineMain">Besok: tips sukses dari Bang Jarwo</div>
+        <div class="outro-line-cta" id="outroLineCta">Follow biar nggak ketinggalan!</div>
+      </div>
       <!-- Scene 7 Money Card (+ Rp... or - Rp...) cleanly below title -->
       <div class="money-card" id="moneyCard">+ Rp 72.000</div>
     </div>
@@ -867,6 +896,9 @@
   const progressFill = document.getElementById('progressFill');
   const uiBadge = document.getElementById('uiBadge');
   const uiHeadline = document.getElementById('uiHeadline');
+  const outroLines = document.getElementById('outroLines');
+  const outroLineMain = document.getElementById('outroLineMain');
+  const outroLineCta = document.getElementById('outroLineCta');
   const moneyCard = document.getElementById('moneyCard');
   const propMinimarket = document.getElementById('propMinimarket');
   const propWarung = document.getElementById('propWarung');
@@ -932,6 +964,7 @@
     [propMinimarket, propWarung, propRuko, propLocation, propBush, propPhone].forEach(el => el.classList.remove('show'));
     [elDimasScooter, elScooterOnly, elDimasStand, elNpc, elJarwo, elFxWaves]
       .forEach(el => el.classList.remove('show'));
+    outroLines.classList.remove('show');
     moneyCard.classList.remove('show', 'minus');
     rainLayer.classList.remove('show');
   }
@@ -988,6 +1021,12 @@
     uiBadge.textContent = sceneData.badge || (idx === 0 ? `Hari ke-${EPISODE_DATA.day}` : `Adegan ${idx + 1}`);
     uiHeadline.className = 'big-title' + (slot.gold ? ' gold' : '');
     uiHeadline.textContent = sceneData.headline || EPISODE_DATA.judul;
+    if (idx === 8) {
+      const teaserText = EPISODE_DATA.teaser || 'tips sukses dari Bang Jarwo';
+      outroLineMain.textContent = teaserText.toLowerCase().startsWith('besok:') ? teaserText : `Besok: ${teaserText}`;
+      outroLineCta.textContent = 'Follow biar nggak ketinggalan!';
+      outroLines.classList.add('show');
+    }
 
     // 4. Parallax Road & Skyline (Scooter faces LEFT, background scrolls RIGHT)
     const scrollPhase = slot.riding ? currentTime : 0;
@@ -1092,14 +1131,22 @@
       elDimasStand.style.left = `${(395 - walkStep).toFixed(1)}px`;
       elDimasStand.style.transform = `translateY(${walkBob.toFixed(1)}px) rotate(-6deg)`;
     } else if (slot.mode === 'climax') {
-      // Adegan 6 (Latar 4): Parkiran Ruko
-      propRuko.classList.add('show');
+      // Adegan 6 ("Keluar dari Semak"): Semak hijau besar di samping jalan & tukang parkir muncul dari balik semak
       elDimasScooter.classList.add('show');
-      elDimasScooter.style.left = '120px';
+      elDimasScooter.style.left = '90px';
       elDimasScooter.style.transform = `translateY(${shockY}px) rotate(${shockY * -0.08}deg)`;
+      const emergeProgress = Math.min(1, localT / 1.4);
+      const emergeX = 630 - emergeProgress * 120;
+      const emergeLift = emergeProgress * 95;
       elNpc.classList.add('show');
-      elNpc.style.left = '560px';
+      elNpc.style.zIndex = '19';
+      elNpc.style.left = `${emergeX.toFixed(1)}px`;
+      elNpc.style.bottom = `${(55 + emergeLift).toFixed(1)}px`;
       elNpc.style.transform = `scale(${popScale})`;
+      propBush.classList.add('show');
+      propBush.style.zIndex = '21';
+      propBush.style.left = '540px';
+      propBush.style.transform = `rotate(${Math.sin(localT * 26) * 5}deg)`;
       elFxWaves.classList.add('show');
       ['wave1', 'wave2', 'wave3'].forEach((id, i) => {
         const phase = (localT + i * 0.3) % 0.9 / 0.9;
