@@ -111,6 +111,46 @@
   .char-layer[data-helm="0"] .dm-hair { display: inline; }
   .char-layer[data-box="0"] .dm-box { display: none; }
 
+  /* Pagi & siang: kota terang. Gedung, jendela, jalan, lampu, dan latar sepi/kampung ikut berubah */
+  .camera-rig[data-waktu="siang"] .bldg-3d { background:#8F89BC; border-top-color:#B0AAD8; border-right-color:#6C6699; box-shadow:16px 0 0 rgba(60,50,90,0.25); }
+  .camera-rig[data-waktu="pagi"]  .bldg-3d { background:#9A86B2; border-top-color:#BBA8D0; border-right-color:#735F8E; box-shadow:16px 0 0 rgba(80,50,80,0.25); }
+  .camera-rig[data-waktu="siang"] .bldg-3d-back, .camera-rig[data-waktu="pagi"] .bldg-3d-back { background:#B3AED6; border-top-color:#C9C4E6; border-right-color:#8E88B8; }
+  .camera-rig[data-waktu="siang"] .win { background:#CFE6F7; box-shadow:0 4px 0 #9DB7D0; }
+  .camera-rig[data-waktu="siang"] .win.off { background:#8FA9CC; box-shadow:none; }
+  .camera-rig[data-waktu="pagi"] .win { background:#E9D6EE; box-shadow:0 4px 0 #B9A3C4; }
+  .camera-rig[data-waktu="pagi"] .win.off { background:#FFD9A0; box-shadow:0 0 10px rgba(255,210,150,0.5); }
+  .camera-rig[data-waktu="siang"] .road { background:#4E4964; }
+  .camera-rig[data-waktu="pagi"] .road { background:#463F5E; }
+  .camera-rig[data-waktu="siang"] .dash, .camera-rig[data-waktu="pagi"] .dash { background:#ECE8F4; }
+  .camera-rig[data-waktu="siang"] .sidewalk, .camera-rig[data-waktu="pagi"] .sidewalk { background:#B1A8C8; border-top-color:#CFC7E2; }
+  .camera-rig[data-waktu="siang"] .lamp-glow, .camera-rig[data-waktu="pagi"] .lamp-glow { display:none; }
+  .camera-rig[data-waktu="siang"] .env-layer svg, .camera-rig[data-waktu="pagi"] .env-layer svg { filter:brightness(1.55) saturate(0.85); }
+  .camera-rig[data-waktu="siang"] .location-sign, .camera-rig[data-waktu="pagi"] .location-sign { filter:brightness(1.25); }
+  .camera-rig[data-waktu="siang"] .minimarket, .camera-rig[data-waktu="pagi"] .minimarket { filter:brightness(1.05); }
+  /* Malam: sedikit lebih gelap dari sore */
+  .camera-rig[data-waktu="malam"] .bldg-3d { background:#3A2A58; }
+  .camera-rig[data-waktu="malam"] .road { background:#171126; }
+
+  /* Latar dibuat lebih lembut dari tokoh supaya tokoh & cerita tetap jadi pusat perhatian */
+  #scenery { opacity: 0.6; filter: blur(1.4px) saturate(0.8); }
+  .env-layer.jkt { opacity: 0.7; filter: blur(1px) saturate(0.85); }
+  .traffic { opacity: 0.65; filter: blur(1px); }
+
+  /* Layar orderan masuk (aplikasi rekaan, tanpa merek) */
+  .order-card { position:absolute; left:610px; bottom:270px; width:380px; height:640px; display:none; z-index:31;
+    background:var(--text-cream); border:14px solid #2B1E4A; border-right-width:22px; border-bottom-width:22px; border-radius:44px;
+    box-shadow:0 24px 44px rgba(15,10,28,0.55); padding:20px 18px; flex-direction:column; gap:14px; font-family:'Nunito',sans-serif; color:#2B1E4A; }
+  .order-card.show { display:flex; }
+  .order-head { background:var(--ojol-green); color:var(--text-cream); font-weight:900; font-size:34px; text-align:center; padding:12px; border-radius:16px; box-shadow:0 6px 0 #2E7D50; }
+  .order-row { display:flex; gap:12px; align-items:flex-start; background:#FFFFFF; border-bottom:5px solid #E0D3BE; border-radius:16px; padding:12px 14px; }
+  .order-dot { flex:none; width:22px; height:22px; border-radius:50%; margin-top:6px; }
+  .order-lbl { font-size:22px; font-weight:800; color:#7A6E8E; }
+  .order-val { font-size:28px; font-weight:900; line-height:1.15; }
+  .order-fare { font-family:'Luckiest Guy',sans-serif; font-size:56px; color:var(--accent-red); text-align:center; }
+  .order-note { font-size:24px; font-weight:800; background:#FFF0C9; border-radius:14px; padding:10px 14px; }
+  .order-btn { margin-top:auto; text-align:center; font-size:36px; font-weight:900; color:var(--text-cream); background:var(--accent-red); border-radius:20px; padding:16px; box-shadow:0 8px 0 #A82E1E; }
+  .order-finger { position:absolute; width:76px; height:76px; border-radius:50%; background:rgba(255,244,224,0.75); border:7px solid #2B1E4A; z-index:32; display:none; }
+
   /* Cuaca & waktu */
   .celestial, .cloud-layer, .weather-tint, .flood, .traffic { position: absolute; pointer-events: none; }
   .celestial { inset: 0; }
@@ -690,6 +730,45 @@
         </div>
       </div>
 
+<!-- Pemandangan hidup per tempat: dipilih otomatis dari latar adegan -->
+      <svg class="scenery" id="scenery" viewBox="0 0 1080 1920" width="1080" height="1920" style="position:absolute;inset:0;z-index:11;pointer-events:none">
+        <!-- Kabel listrik semrawut khas Jakarta -->
+        <g id="sc-kabel"><rect x="968" y="960" width="18" height="502" fill="#3A2D50"/><rect x="930" y="980" width="96" height="12" rx="6" fill="#3A2D50"/>
+          <path d="M-20 1010 Q480 1090 978 990" fill="none" stroke="#231A36" stroke-width="5"/><path d="M-20 1040 Q500 1130 978 1000" fill="none" stroke="#231A36" stroke-width="4"/>
+          <path d="M-20 980 Q420 1060 978 985" fill="none" stroke="#231A36" stroke-width="3"/><circle cx="700" cy="1060" r="16" fill="none" stroke="#231A36" stroke-width="4"/><circle cx="716" cy="1068" r="12" fill="none" stroke="#231A36" stroke-width="3"/></g>
+        <!-- Pangkalan ojol: terpal, motor-motor parkir, driver lain ngobrol -->
+        <g id="sc-pangkalan"><path d="M520 1180 L1040 1180 L1010 1240 L550 1240 Z" fill="#2F5FA8"/><rect x="560" y="1240" width="10" height="222" fill="#3A2D50"/><rect x="1000" y="1240" width="10" height="222" fill="#3A2D50"/>
+          <g transform="translate(640 1462) scale(0.42)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#C8443A"/><rect x="40" y="-250" width="110" height="100" rx="12" fill="#4FB27A"/></g><g transform="translate(790 1462) scale(0.42)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#5C7A4F"/><rect x="40" y="-250" width="110" height="100" rx="12" fill="#4FB27A"/></g><g transform="translate(935 1462) scale(0.42)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#3A4766"/><rect x="40" y="-250" width="110" height="100" rx="12" fill="#4FB27A"/></g><g class="sc-anim" transform="translate(720 1462) scale(0.4)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#4FB27A"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#4FB27A"/></g><g class="" transform="translate(870 1462) scale(0.38)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#3F9A6B"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g>
+        <!-- Pasar: lapak beratap belang, peti buah, pisang tergantung -->
+        <g id="sc-pasar"><g transform="translate(520 0)"><path d="M0 1240 L230 1240 L215 1290 L15 1290 Z" fill="#E8503A"/><rect x="12" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="56" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="100" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="144" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="188" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="20" y="1290" width="190" height="172" fill="#7A4938"/><rect x="30" y="1330" width="170" height="60" rx="6" fill="#5A3528"/><circle cx="48" cy="1325" r="15" fill="#F2A93B"/><circle cx="78" cy="1325" r="15" fill="#E8503A"/><circle cx="108" cy="1325" r="15" fill="#7FBF5A"/><circle cx="138" cy="1325" r="15" fill="#F2C94C"/><circle cx="168" cy="1325" r="15" fill="#F2A93B"/><circle cx="198" cy="1325" r="15" fill="#E8503A"/><path d="M40 1290 q10 30 0 50 M60 1290 q10 30 0 50" stroke="#F2C94C" stroke-width="12" stroke-linecap="round" fill="none"/></g><g transform="translate(780 0)"><path d="M0 1240 L230 1240 L215 1290 L15 1290 Z" fill="#2F8F5E"/><rect x="12" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="56" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="100" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="144" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="188" y="1240" width="22" height="50" fill="#FFF4E0" opacity=".7"/><rect x="20" y="1290" width="190" height="172" fill="#7A4938"/><rect x="30" y="1330" width="170" height="60" rx="6" fill="#5A3528"/><circle cx="48" cy="1325" r="15" fill="#F2A93B"/><circle cx="78" cy="1325" r="15" fill="#E8503A"/><circle cx="108" cy="1325" r="15" fill="#7FBF5A"/><circle cx="138" cy="1325" r="15" fill="#F2C94C"/><circle cx="168" cy="1325" r="15" fill="#F2A93B"/><circle cx="198" cy="1325" r="15" fill="#E8503A"/><path d="M40 1290 q10 30 0 50 M60 1290 q10 30 0 50" stroke="#F2C94C" stroke-width="12" stroke-linecap="round" fill="none"/></g></g>
+        <!-- Warteg: etalase lauk, bangku panjang, uap makanan -->
+        <g id="sc-warteg"><rect x="560" y="1250" width="420" height="212" fill="#3F8F6B"/><rect x="580" y="1270" width="380" height="110" rx="8" fill="#DCEBF2" opacity=".85"/>
+          <rect x="598" y="1330" width="48" height="34" rx="8" fill="#E8503A"/><rect x="660" y="1300" width="48" height="34" rx="8" fill="#F2A93B"/><rect x="722" y="1330" width="48" height="34" rx="8" fill="#7FBF5A"/><rect x="784" y="1300" width="48" height="34" rx="8" fill="#8A5A2E"/><rect x="846" y="1330" width="48" height="34" rx="8" fill="#F2C94C"/><rect x="908" y="1300" width="48" height="34" rx="8" fill="#C25E8A"/>
+          <rect x="580" y="1400" width="380" height="18" rx="6" fill="#7A4938"/><rect x="600" y="1418" width="12" height="44" fill="#5A3528"/><rect x="930" y="1418" width="12" height="44" fill="#5A3528"/>
+          <g id="sc-steam"><path d="M650 1260 q-14 -30 0 -60 q14 -30 0 -60" fill="none" stroke="#FFF4E0" stroke-width="8" stroke-linecap="round"/><path d="M760 1260 q14 -30 0 -60 q-14 -30 0 -60" fill="none" stroke="#FFF4E0" stroke-width="8" stroke-linecap="round"/></g></g>
+        <!-- Kos: rumah dua lantai, balkon, jemuran berkibar, pagar -->
+        <g id="sc-kos"><rect x="600" y="1060" width="420" height="402" fill="#6B5A88"/><path d="M580 1070 L810 960 L1040 1070 Z" fill="#A8402F"/>
+          <rect x="600" y="1220" width="420" height="16" fill="#4B3B66"/><rect x="630" y="1110" width="70" height="80" rx="6" fill="#F2A93B"/><rect x="760" y="1110" width="70" height="80" rx="6" fill="#F2A93B"/><rect x="890" y="1110" width="70" height="80" rx="6" fill="#F2A93B"/>
+          <path d="M600 1250 L1020 1250" stroke="#231A36" stroke-width="4"/>
+          <g id="sc-jemuran"><path d="M630 1250 h56 v70 h-56 Z" fill="#E8503A"/><path d="M720 1250 h56 v60 h-56 Z" fill="#5FA0D8"/><path d="M810 1250 h56 v70 h-56 Z" fill="#F2C94C"/><path d="M900 1250 h56 v60 h-56 Z" fill="#FFF4E0"/></g>
+          <rect x="560" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="600" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="640" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="680" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="720" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="760" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="800" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="840" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="880" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="920" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="960" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="1000" y="1390" width="10" height="72" fill="#3A2D50"/><rect x="560" y="1400" width="460" height="10" fill="#3A2D50"/></g>
+        <!-- Halte: atap, bangku, orang-orang menunggu bus -->
+        <g id="sc-halte"><rect x="560" y="1200" width="460" height="24" rx="6" fill="#C8443A"/><rect x="580" y="1224" width="12" height="238" fill="#3A2D50"/><rect x="990" y="1224" width="12" height="238" fill="#3A2D50"/>
+          <rect x="600" y="1390" width="380" height="16" rx="6" fill="#5A4A78"/><rect x="1030" y="1150" width="10" height="312" fill="#3A2D50"/><rect x="1006" y="1120" width="58" height="40" rx="6" fill="#2F5FA8"/>
+          <g class="" transform="translate(650 1462) scale(0.36)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#8E6BD1"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g><g class="" transform="translate(880 1462) scale(0.4)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#2F3E66"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g>
+        <!-- Stasiun: gerbang peron dan arus orang -->
+        <g id="sc-stasiun"><rect x="540" y="1140" width="500" height="322" fill="#5B4A78"/><path d="M540 1140 Q790 1040 1040 1140 Z" fill="#7A3A45"/>
+          <rect x="600" y="1260" width="380" height="202" fill="#2B1E4A"/><g class="" transform="translate(660 1462) scale(0.34)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#5FA0D8"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g><g class="" transform="translate(740 1462) scale(0.36)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#2F3E66"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g>
+        <!-- SPBU: kanopi, pompa, antrean motor -->
+        <g id="sc-spbu"><rect x="540" y="1120" width="500" height="50" fill="#E8503A"/><rect x="540" y="1170" width="500" height="14" fill="#FFF4E0"/><rect x="600" y="1184" width="18" height="278" fill="#B9AFC9"/><rect x="960" y="1184" width="18" height="278" fill="#B9AFC9"/>
+          <rect x="700" y="1320" width="60" height="142" rx="8" fill="#FFF4E0"/><rect x="830" y="1320" width="60" height="142" rx="8" fill="#FFF4E0"/><rect x="712" y="1336" width="36" height="24" fill="#2B1E4A"/><rect x="842" y="1336" width="36" height="24" fill="#2B1E4A"/>
+          <g transform="translate(640 1462) scale(0.36)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#3A4766"/></g><g transform="translate(780 1462) scale(0.36)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#C8443A"/></g><g transform="translate(925 1462) scale(0.36)"><circle cx="-110" cy="-50" r="50" fill="#141020"/><circle cx="120" cy="-50" r="50" fill="#141020"/><path d="M-170 -80 q16 -30 52 -30 l44 -150 h30 l-44 160 h160 q44 0 66 -30 h52 q22 0 22 30 v14 q0 30 -30 30 h-340 q-30 0 -30 -30 Z" fill="#5C7A4F"/></g></g>
+        <!-- Pejalan kaki di trotoar (bawa payung kalau hujan) -->
+        <g id="sc-ped"><g class="sc-walker" data-i="0"><g class="sc-walker-body"><g class="" transform="translate(0 1462) scale(0.33)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#5FA0D8"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g><g class="sc-umb" transform="translate(0 1312)"><path d="M-60 0 A60 40 0 0 1 60 0 Z" fill="#E8503A"/><rect x="-3" y="0" width="6" height="60" fill="#231D36"/></g></g><g class="sc-walker" data-i="1"><g class="sc-walker-body"><g class="" transform="translate(0 1462) scale(0.33)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#C25E8A"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g><g class="sc-umb" transform="translate(0 1312)"><path d="M-60 0 A60 40 0 0 1 60 0 Z" fill="#2F5FA8"/><rect x="-3" y="0" width="6" height="60" fill="#231D36"/></g></g><g class="sc-walker" data-i="2"><g class="sc-walker-body"><g class="" transform="translate(0 1462) scale(0.33)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#8A5A2E"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g><g class="sc-umb" transform="translate(0 1312)"><path d="M-60 0 A60 40 0 0 1 60 0 Z" fill="#F2C94C"/><rect x="-3" y="0" width="6" height="60" fill="#231D36"/></g></g><g class="sc-walker" data-i="3"><g class="sc-walker-body"><g class="" transform="translate(0 1462) scale(0.33)"><rect x="-38" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="8" y="-170" width="30" height="170" rx="13" fill="#231D36"/><rect x="-52" y="-340" width="104" height="180" rx="44" fill="#3F8F6B"/><circle cx="0" cy="-392" r="48" fill="#D4884E"/><path d="M-50 -400 A50 44 0 0 1 50 -400 Z" fill="#231D36"/></g></g><g class="sc-umb" transform="translate(0 1312)"><path d="M-60 0 A60 40 0 0 1 60 0 Z" fill="#7A3E8A"/><rect x="-3" y="0" width="6" height="60" fill="#231D36"/></g></g></g>
+        <!-- Kucing kampung di atas tembok -->
+        <g id="sc-kucing" transform="translate(150 1402)"><rect x="-80" y="0" width="200" height="60" fill="#5B4573"/><path d="M0 0 q-6 -40 18 -46 l4 -16 l10 14 l12 0 l10 -14 l4 16 q20 8 14 46 Z" fill="#F2A93B"/><path id="sc-tail" d="M48 -6 q30 -10 26 -40" stroke="#F2A93B" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+      </svg>
+
       <!-- Dynamic Location Props -->
       <div class="props-layer">
         <!-- Latar 1: Depan Minimarket -->
@@ -960,6 +1039,13 @@
     rina: { body: '#FFF4E0', head: '<path d="M-46 -4 A46 42 0 0 1 46 -4 L50 26 L-50 26 Z" fill="#3A2A2A"/>' },
     hendra: { body: '#F2C94C', head: '<path d="M-44 -8 A46 34 0 0 1 44 -8 Z" fill="#1A1526"/>' },
     ibu: { body: '#3F8F6B', head: '<path d="M-50 14 A50 64 0 0 1 50 14 L54 74 L-54 74 Z" fill="#2F6E52"/>' },
+    mahasiswa: { body: '#6C8FD6', head: '<path d="M-48 -4 q-4 -56 52 -60 q52 2 54 46 q-26 -18 -60 -14 q-30 6 -46 28 Z" fill="#231D36"/>' },
+    emak: { body: '#C25E8A', head: '<path d="M-52 14 A52 66 0 0 1 52 14 L56 76 L-56 76 Z" fill="#7A3E8A"/>' },
+    kantoran: { body: '#2F3E66', head: '<path d="M-44 -8 A46 34 0 0 1 44 -8 Z" fill="#1A1526"/>' },
+    mbak: { body: '#F2A9B8', head: '<path d="M-48 -4 q0 -52 48 -52 q48 0 48 52 l4 70 q-12 8 -20 0 l-4 -56 q-28 -14 -56 0 l-4 56 q-8 8 -20 0 Z" fill="#3A2A2A"/>' },
+    nenek: { body: '#9C7BB8', head: '<path d="M-50 14 A50 64 0 0 1 50 14 L54 74 L-54 74 Z" fill="#EDE6F2"/>' },
+    pelajar: { body: '#FFFFFF', head: '<path d="M-48 -4 q-4 -56 52 -60 q52 2 54 46 q-26 -18 -60 -14 q-30 6 -46 28 Z" fill="#231D36"/>' },
+    turis: { body: '#5CB6D9', head: '<path d="M-70 -16 L70 -16 L52 -36 L-52 -36 Z" fill="#E9DCC3"/><path d="M-40 -34 A40 34 0 0 1 40 -34 Z" fill="#E9DCC3"/>' },
     pelanggan: { body: '#8E6BD1', head: '<path d="M-48 -4 q-4 -56 52 -60 q52 2 54 46 q-26 -18 -60 -14 q-30 6 -46 28 Z" fill="#231D36"/>' },
     jarwo: { body: '#3B875C', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#221838"/>' },
     parkir: { body: '#F2A93B', head: '<path d="M-46 -6 A48 40 0 0 1 46 -6 Z" fill="#231D36"/>' }
@@ -1030,6 +1116,31 @@
       pattern: '<path d="M64 205 h102 M64 240 h102 M64 275 h102" stroke="#FFF4E0" stroke-width="10"/>',
       head: '<path d="M40 92 L115 46 L190 92 Z" fill="#D9B25A"/>' }),
     pelanggan: () => svgPerson({ body: '#8E6BD1', head: '<path d="M64 98 q-4 -60 52 -62 q54 2 56 48 q-28 -20 -62 -16 q-30 6 -46 30 Z" fill="#231D36"/>' }),
+    mahasiswa: () => svgPerson({ body: '#6C8FD6', arm: '#5574B8',
+      pattern: '<path d="M150 180 l22 70" stroke="#3A2D50" stroke-width="10"/><rect x="150" y="230" width="44" height="60" rx="8" fill="#3A2D50"/>',
+      head: '<path d="M64 98 q-4 -60 52 -62 q54 2 56 48 q-28 -20 -62 -16 q-30 6 -46 30 Z" fill="#231D36"/><rect x="74" y="104" width="34" height="16" rx="8" fill="none" stroke="#1A1526" stroke-width="5"/><rect x="118" y="104" width="34" height="16" rx="8" fill="none" stroke="#1A1526" stroke-width="5"/>' }),
+    emak: () => svgPerson({ body: '#C25E8A', dress: true, legs: '#E09A63', arm: '#A84E77',
+      pattern: '<path d="M70 230 h90 M66 290 h98 M62 350 h106" stroke="#F2A93B" stroke-width="8" stroke-dasharray="6 10"/>',
+      head: '<path d="M58 124 A57 72 0 0 1 172 124 L178 214 L52 214 Z" fill="#7A3E8A"/><circle cx="115" cy="112" r="38" fill="#D4884E"/>',
+      extra: '<path d="M10 270 h70 l-8 70 h-54 Z" fill="#F2A93B"/><path d="M24 270 q21 -30 42 0" fill="none" stroke="#B8741E" stroke-width="6"/>' }),
+    kantoran: () => svgPerson({ body: '#2F3E66', arm: '#26324F',
+      pattern: '<path d="M115 168 l-12 24 l12 60 l12 -60 Z" fill="#E8503A"/><path d="M98 168 l17 22 l17 -22" fill="none" stroke="#FFF4E0" stroke-width="6"/>',
+      head: '<path d="M68 90 A48 34 0 0 1 162 90 Z" fill="#1A1526"/>',
+      extra: '<rect x="150" y="250" width="56" height="44" rx="6" fill="#3A2D50"/>' }),
+    mbak: () => svgPerson({ body: '#F2A9B8', arm: '#D98E9E',
+      head: '<path d="M60 92 q0 -62 56 -62 q56 0 56 62 l6 90 q-14 10 -24 0 l-4 -70 q-30 -18 -64 0 l-4 70 q-10 10 -24 0 Z" fill="#3A2A2A"/>',
+      extra: '<rect x="150" y="230" width="40" height="52" rx="10" fill="#E8503A"/>' }),
+    nenek: () => svgPerson({ body: '#9C7BB8', dress: true, legs: '#E09A63', arm: '#86679F', skin: '#C98B5E',
+      head: '<path d="M62 120 A53 70 0 0 1 168 120 L172 196 L58 196 Z" fill="#EDE6F2"/><circle cx="115" cy="112" r="38" fill="#C98B5E"/>',
+      extra: '<rect x="20" y="240" width="10" height="236" rx="5" fill="#7A4938"/>' }),
+    pelajar: () => svgPerson({ body: '#FFFFFF', legs: '#2B4A8A', arm: '#E8E8E8',
+      pattern: '<rect x="64" y="300" width="102" height="30" fill="#2B4A8A"/>',
+      head: '<path d="M64 98 q-4 -60 52 -62 q54 2 56 48 q-28 -20 -62 -16 q-30 6 -46 30 Z" fill="#231D36"/>',
+      extra: '<rect x="150" y="190" width="50" height="80" rx="12" fill="#E8503A"/>' }),
+    turis: () => svgPerson({ body: '#5CB6D9', arm: '#4A9BBB', skin: '#F0C7A0',
+      pattern: '<circle cx="90" cy="220" r="12" fill="#F2A93B"/><circle cx="140" cy="260" r="12" fill="#F2A93B"/><circle cx="100" cy="300" r="12" fill="#F2A93B"/>',
+      head: '<path d="M40 86 L190 86 L170 62 L60 62 Z" fill="#E9DCC3"/><path d="M72 64 A43 40 0 0 1 158 64 Z" fill="#E9DCC3"/>',
+      extra: '<rect x="150" y="220" width="50" height="34" rx="8" fill="#1A1526"/>' }),
     ondel: () => `<svg width="420" height="900" viewBox="0 0 250 540">
       <ellipse cx="125" cy="522" rx="80" ry="16" fill="rgba(12,8,24,0.45)"/>
       <rect x="95" y="440" width="24" height="80" rx="10" fill="#231D36"/><rect x="132" y="440" width="24" height="80" rx="10" fill="#231D36"/>
@@ -1077,6 +1188,17 @@
   document.querySelector('.char-layer').appendChild(el.phone);
   el.phone.style.bottom = '300px';
   el.phone.style.zIndex = '30';
+  // Layar orderan: dibuat sekali, isinya diganti per adegan
+  const charLayerEl = document.querySelector('.char-layer');
+  const orderEl = document.createElement('div');
+  orderEl.className = 'order-card'; orderEl.id = 'orderPhone';
+  orderEl.innerHTML = '<div class="order-head">Orderan Masuk</div>' +
+    '<div class="order-row"><span class="order-dot" style="background:#4FB27A"></span><div><div class="order-lbl">Jemput</div><div class="order-val" id="ordJemput"></div></div></div>' +
+    '<div class="order-row"><span class="order-dot" style="background:#E8503A"></span><div><div class="order-lbl">Tujuan</div><div class="order-val" id="ordTujuan"></div></div></div>' +
+    '<div class="order-fare" id="ordOngkos"></div><div class="order-note" id="ordNote"></div><div class="order-btn" id="ordBtn">Terima</div>';
+  charLayerEl.appendChild(orderEl);
+  const fingerEl = document.createElement('div');
+  fingerEl.className = 'order-finger'; charLayerEl.appendChild(fingerEl);
   let rideKind = '';
   function setRide(kind) {
     if (kind === rideKind) return;
@@ -1085,6 +1207,7 @@
   }
   setRide('solo');
   const envSepi = $('envSepi'), envKampung = $('envKampung');
+  const B_SIDE = 1462;
   el.scooter.innerHTML = svgScooterOnly();
   el.stand.innerHTML = svgDimasStanding();
   let npcType = '';
@@ -1180,7 +1303,9 @@
     const mix = (c, t) => `color-mix(in srgb, ${c} ${100 - t}%, #5C5A70)`;
     const g = gloomy ? SKY.map((c) => mix(c, cuaca === 'mendung' ? 45 : 60)) : SKY;
     el.sky.className = 'sky-backdrop';
-    el.sky.style.background = `linear-gradient(180deg, ${g[0]} 0%, ${g[1]} 48%, ${g[2]} 76%, #1F1636 76%)`;
+    const groundCol = { pagi: '#463F5E', siang: '#4E4964', sore: '#1F1636', malam: '#171126' }[waktu];
+    el.sky.style.background = `linear-gradient(180deg, ${g[0]} 0%, ${g[1]} 48%, ${g[2]} 76%, ${groundCol} 76%)`;
+    el.rig.dataset.waktu = waktu;
     // Matahari / bulan / bintang
     const sunPos = { pagi: [820, 980], siang: [760, 420], sore: [260, 900] }[waktu];
     $('sunGroup').style.display = sunPos && !gloomy ? '' : 'none';
@@ -1204,7 +1329,9 @@
     // Warna suasana di atas segalanya
     const TINT = { terik: 'rgba(255,180,80,0.10)', mendung: 'rgba(60,60,80,0.18)', gerimis: 'rgba(50,60,90,0.22)', hujan: 'rgba(30,35,60,0.32)', banjir: 'rgba(30,40,70,0.32)' };
     const NIGHT = waktu === 'malam' ? 'rgba(10,8,30,0.28)' : waktu === 'pagi' ? 'rgba(255,200,150,0.06)' : '';
-    $('weatherTint').style.background = [TINT[cuaca], NIGHT].filter(Boolean).map((c) => `linear-gradient(${c},${c})`).join(',') || 'none';
+    // Suasana hati adegan: haru/sedih sedikit kebiruan & redup, lucu/senang sedikit hangat
+    const MOOD = { haru: 'rgba(40,60,120,0.18)', sedih: 'rgba(40,50,100,0.16)', senang: 'rgba(255,190,90,0.06)', lucu: 'rgba(255,200,120,0.06)', tegang: 'rgba(120,30,30,0.10)' };
+    $('weatherTint').style.background = [TINT[cuaca], NIGHT, MOOD[a.emosi]].filter(Boolean).map((c) => `linear-gradient(${c},${c})`).join(',') || 'none';
     // Hujan & banjir
     const rainAmt = { gerimis: 0.35, hujan: 1, banjir: 1 }[cuaca] || 0;
     if (rainAmt) {
@@ -1234,11 +1361,11 @@
     envSepi.classList.toggle('show', env === 'sepi');
     envKampung.classList.toggle('show', env === 'kampung');
     // Lalu lintas lewat di belakang hanya di kota
-    $('traffic').style.display = isCity && cuaca !== 'banjir' && !a.macet ? '' : 'none';
+    $('traffic').style.display = 'none'; // mobil/bus/angkot lewat dimatikan supaya tidak mengganggu fokus
     // Ikon Jakarta: dipilih dari data, atau bergiliran per adegan supaya tiap adegan kota terasa beda
     const IKON = ['monas', 'krl', 'billboard', 'jpo'];
-    const ikon = isCity ? (a.ikon || IKON[idx % 4]) : '';
-    $('jktMonas').classList.toggle('show', ikon === 'monas' || (isCity && waktu === 'malam' && idx % 2 === 0));
+    const ikon = isCity ? (a.ikon || (idx === 0 || idx === 8 ? 'monas' : '')) : '';
+    $('jktMonas').classList.toggle('show', ikon === 'monas');
     $('jktKrl').classList.toggle('show', ikon === 'krl');
     $('jktJpo').classList.toggle('show', ikon === 'jpo');
     $('jktBillboard').classList.toggle('show', ikon === 'billboard');
@@ -1280,6 +1407,12 @@
     el.badge.textContent = a.label || (idx === 0 ? `Hari ke-${EPISODE.hari}` : '');
     el.title.className = 'big-title' + (['kaget', 'muncul', 'sedih'].includes(a.aksi) ? ' gold' : '');
     el.title.textContent = a.judul || '';
+    const tIn = clamp01(lt / 0.5);
+    el.title.style.transformOrigin = '0 50%';
+    el.title.style.transform = a.emosi === 'lucu' ? `scale(${(0.6 + 0.4 * backOut(lt / 0.45)).toFixed(3)}) rotate(${(Math.sin(lt * 6) * 2).toFixed(2)}deg)`
+      : a.emosi === 'kaget' ? `scale(${(1 + 0.25 * Math.max(0, 1 - lt / 0.35)).toFixed(3)})`
+      : ['haru', 'sedih'].includes(a.emosi) ? `translateY(${(20 * (1 - easeOut(lt / 1.2))).toFixed(1)}px)` : `translateY(${(30 * (1 - easeOut(tIn))).toFixed(1)}px)`;
+    el.title.style.opacity = ['haru', 'sedih'].includes(a.emosi) ? easeOut(lt / 1.2).toFixed(3) : '1';
 
     // Jalan bergerak hanya saat Dimas melaju
     const melaju = !a.macet && a.aksi === 'jalan' && (a.dimas === 'motor' || a.dimas === 'bonceng' || a.dimas === 'dorong');
@@ -1301,6 +1434,35 @@
     el.savings.textContent = `${rupiah(saldo)} / ${angka(target)}`;
 
     // Latar
+    // Pemandangan hidup sesuai tempat (pangkalan ramai driver, pasar, warteg, kos, halte, stasiun, SPBU)
+    const key = String(a.tempatKey || a.latar || '').toLowerCase();
+    const SCENE_OF = { pangkalan: 'pangkalan', pasar: 'pasar', warteg: 'warteg', warung: 'warteg', kos: 'kos', rumah: 'kos', gang: 'kos', halte: 'halte', stasiun: 'stasiun', spbu: 'spbu' };
+    const scn = SCENE_OF[key] || '';
+    ['pangkalan', 'pasar', 'warteg', 'kos', 'halte', 'stasiun', 'spbu'].forEach((n) => { $('sc-' + n).style.display = n === scn ? '' : 'none'; });
+    $('sc-kabel').style.display = env === 'sepi' ? 'none' : '';
+    $('sc-kucing').style.display = env === 'kampung' || scn === 'kos' ? '' : 'none';
+    $('sc-tail').setAttribute('transform', `rotate(${(Math.sin(current * 3) * 14).toFixed(1)} 48 -6)`);
+    if (scn === 'kos') $('sc-jemuran').setAttribute('transform', `skewX(${(Math.sin(current * 2) * (cuaca === 'cerah' || cuaca === 'terik' ? 3 : 7)).toFixed(2)})`);
+    if (scn === 'warteg') { const st = $('sc-steam'); st.style.opacity = (0.4 + 0.3 * Math.sin(current * 2)).toFixed(2); st.setAttribute('transform', `translate(0 ${(-((current * 20) % 30)).toFixed(1)})`); }
+    const anim = document.querySelector('#sc-pangkalan .sc-anim');
+    if (anim && scn === 'pangkalan') anim.setAttribute('transform', `translate(720 ${B_SIDE}) scale(0.4) rotate(${(Math.sin(current * 2.5) * 3).toFixed(2)})`);
+    // Pejalan kaki: lebih ramai siang, sepi di malam & tempat sepi; payung saat hujan
+    const nPed = 0; // pejalan kaki figuran dimatikan supaya tokoh utama tetap jadi fokus
+    document.querySelectorAll('.sc-walker').forEach((w) => {
+      const k = +w.dataset.i, on = k < nPed;
+      w.style.display = on ? '' : 'none';
+      if (!on) return;
+      const dir = k % 2 ? -1 : 1, sp = 55 + k * 12;
+      const x = dir > 0 ? ((current * sp + k * 330) % 1300) - 110 : 1190 - ((current * sp + k * 330) % 1300);
+      const bob = Math.abs(Math.sin(current * 6 + k)) * -6;
+      w.setAttribute('transform', `translate(${x.toFixed(1)} ${bob.toFixed(1)})`);
+      w.querySelector('.sc-walker-body').setAttribute('transform', `translate(0 0) scale(${dir} 1)`);
+      w.querySelector('.sc-umb').style.display = rainAmt ? '' : 'none';
+    });
+    // Momen fokus (haru/sedih, layar HP, kartu uang): latar dikosongkan supaya penonton fokus ke tokoh & ceritanya
+    const focus = ['haru', 'sedih'].includes(a.emosi) || a.hp || a.order || a.latar === 'hp' || (a.kartuUang && /\d/.test(a.kartuUang));
+    $('scenery').style.display = focus ? 'none' : '';
+    if (focus) ['jktKrl', 'jktJpo', 'jktBillboard'].forEach((id) => $(id).classList.remove('show'));
     if (a.latar === 'minimarket') el.mini.classList.add('show');
     if (a.latar === 'tempat') setPlace(a);
     if (a.latar === 'semak') { el.bush.classList.add('show'); el.bush.style.left = '540px'; el.bush.style.transform = `rotate(${Math.sin(lt * (a.aksi === 'muncul' ? 26 : 4)) * (a.aksi === 'muncul' && lt < 1.6 ? 5 : 1.5)}deg)`; }
@@ -1415,6 +1577,41 @@
       }
     }
 
+    // Layar ORDERAN MASUK: bergetar, isi muncul satu per satu, jari menekan Terima (atau orderan dibatalkan)
+    orderEl.classList.remove('show'); fingerEl.style.display = 'none';
+    if (a.order && !a.hp) {
+      const o = a.order;
+      el.phone.classList.remove('show');
+      orderEl.classList.add('show');
+      $('ordJemput').textContent = o.jemput || 'Lokasi penumpang';
+      $('ordTujuan').textContent = o.tujuan || 'Tujuan';
+      $('ordOngkos').textContent = o.ongkos || '';
+      $('ordNote').textContent = o.catatan ? `Catatan: ${o.catatan}` : '';
+      $('ordNote').style.display = o.catatan ? '' : 'none';
+      const rise = Math.max(0, (1 - easeOut(lt / 0.45)) * 300);
+      const ring = lt < 0.7 ? Math.sin(lt * 60) * 7 : 0;
+      orderEl.style.transform = `translate(${ring.toFixed(1)}px, ${(rise + Math.sin(current * 2) * 3).toFixed(1)}px) rotate(${(2 + ring * 0.4).toFixed(2)}deg)`;
+      [...orderEl.children].forEach((c, k) => { if (k === 0) return; const p = backOut(clamp01((lt - 0.45 - k * 0.22) / 0.3)); c.style.transform = `scale(${Math.max(0, p).toFixed(3)})`; c.style.transformOrigin = '50% 50%'; });
+      const btn = $('ordBtn');
+      const pressAt = 2.1;
+      if (lt > pressAt - 0.7 && lt < pressAt + 0.6) {
+        fingerEl.style.display = 'block';
+        const f = easeOut(clamp01((lt - (pressAt - 0.7)) / 0.6));
+        fingerEl.style.left = `${(860 + (1 - f) * 160).toFixed(1)}px`;
+        fingerEl.style.bottom = `${(310 - (1 - f) * 120).toFixed(1)}px`;
+        fingerEl.style.transform = `scale(${lt > pressAt && lt < pressAt + 0.15 ? 0.85 : 1})`;
+      }
+      if (lt < pressAt) { btn.textContent = 'Terima'; btn.style.background = 'var(--accent-red)'; btn.style.boxShadow = '0 8px 0 #A82E1E'; }
+      else if (o.batal && lt > pressAt + 1.4) { btn.textContent = 'Dibatalkan pelanggan'; btn.style.background = '#6E6380'; btn.style.boxShadow = '0 8px 0 #4B3B66'; }
+      else { btn.textContent = 'Diterima! Gas!'; btn.style.background = 'var(--ojol-green)'; btn.style.boxShadow = '0 8px 0 #2E7D50'; }
+      btn.style.transform = `scale(${lt > pressAt && lt < pressAt + 0.15 ? 0.92 : 1})`;
+      // Dimas menoleh ke HP dan bereaksi
+      const turn = lt < pressAt ? 10 : o.batal && lt > pressAt + 1.4 ? -14 : 6 + Math.sin(lt * 8) * 4;
+      if (standHead) standHead.style.transform = `rotate(${turn}deg)`;
+      const rh2 = document.getElementById('dimasRideHead'); if (rh2) rh2.style.transform = `rotate(${turn}deg)`;
+      if (arm) arm.style.transform = `rotate(${(o.batal && lt > pressAt + 1.4 ? 15 : -55 + Math.sin(lt * 4) * 6).toFixed(1)}deg)`;
+    }
+
     // Kartu uang
     if (a.kartuUang && /\d/.test(a.kartuUang)) {
       el.money.textContent = a.kartuUang.trim();
@@ -1467,7 +1664,7 @@
       EPISODE.adegan = d.scenes.slice(0, 9).map((sc, i) => {
         const bg = String(sc.bg || 'jalan').toLowerCase();
         const a = Object.assign({}, OLD_DEFAULT[i], { label: sc.badge || '', judul: sc.headline || '', kartuUang: sc.moneyCard || '' });
-        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu', 'cuaca', 'baju', 'ikon', 'macet'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu', 'cuaca', 'baju', 'ikon', 'macet', 'emosi', 'order'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
         if (sc.dimas && !sc.tokoh) a.tokoh = 'tidak'; // data baru tanpa tokoh = memang tidak ada tokoh
         a.tempatKey = bg;
         if (sc.hp && (sc.hp.pesan || sc.hp.dari || sc.hp.judul)) {
