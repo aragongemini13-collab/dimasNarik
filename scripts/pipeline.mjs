@@ -56,7 +56,11 @@ const CUACA = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'banjir'];
 const BAJU = ['ojol', 'kaos', 'kemeja', 'batik', 'jashujan', 'celemek', 'pengantin'];
 // Label kecil tetap per adegan supaya penulisan konsisten di semua episode
 const BADGE_TETAP = (day, naik) => [`Hari ke-${day}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Apes', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', 'Bersambung'];
-const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari', 'ibu', 'rina', 'hendra', 'pedagang', 'pelanggan', 'satpam', 'ondel'];
+const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari', 'ibu', 'rina', 'hendra', 'pedagang', 'pelanggan', 'satpam', 'ondel',
+  'mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis'];
+const PENUMPANG_JENIS = ['mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis'];
+const EMOSI = ['datar', 'senang', 'lucu', 'kaget', 'tegang', 'kesal', 'sedih', 'haru'];
+const PEREMPUAN = ['sari', 'ratmi', 'ibu', 'rina', 'emak', 'mbak', 'nenek'];
 const AKSI = ['jalan', 'masuk', 'kaget', 'muncul', 'sedih', 'senang', 'diam'];
 
 // Struktur 9 adegan terkunci sesuai Panduan Produksi (total 60 detik)
@@ -73,7 +77,37 @@ const SCENE_TIMINGS = [
 ];
 
 const FALLBACK_TEXT_MODELS = ['gemini-2.5-pro', 'gemini-2.5-flash'];
-const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';
+const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';          // narator & tokoh pria
+const TTS_VOICE_F = process.env.TTS_VOICE_FEMALE || 'id-ID-GadisNeural'; // tokoh perempuan
+// Emosi -> tempo, nada, volume. Narator tidak lagi datar: ikut naik turun sesuai kejadian.
+const PROSODY = {
+  datar:  { rate: '+0%',  pitch: '-2Hz',  volume: '+0%' },
+  senang: { rate: '+8%',  pitch: '+8Hz',  volume: '+5%' },
+  lucu:   { rate: '+10%', pitch: '+12Hz', volume: '+5%' },
+  kaget:  { rate: '+14%', pitch: '+16Hz', volume: '+10%' },
+  tegang: { rate: '+8%',  pitch: '-4Hz',  volume: '+5%' },
+  kesal:  { rate: '+6%',  pitch: '-6Hz',  volume: '+8%' },
+  sedih:  { rate: '-14%', pitch: '-10Hz', volume: '-8%' },
+  haru:   { rate: '-18%', pitch: '-8Hz',  volume: '-10%' }
+};
+// Warna suara tiap tokoh (digeser dari suara dasar pria/perempuan)
+const SPEAKER = {
+  narator: { voice: TTS_VOICE, pitch: 0, rate: 0 },
+  dimas: { voice: TTS_VOICE, pitch: 10, rate: 6 },
+  harjo: { voice: TTS_VOICE, pitch: -14, rate: -10 },
+  jarwo: { voice: TTS_VOICE, pitch: -9, rate: -4 },
+  hendra: { voice: TTS_VOICE, pitch: 4, rate: 8 },
+  parkir: { voice: TTS_VOICE, pitch: -4, rate: 4 },
+  sari: { voice: TTS_VOICE_F, pitch: 6, rate: 2 },
+  ratmi: { voice: TTS_VOICE_F, pitch: -8, rate: 6 },
+  ibu: { voice: TTS_VOICE_F, pitch: -6, rate: -8 },
+  rina: { voice: TTS_VOICE_F, pitch: 0, rate: 4 },
+  emak: { voice: TTS_VOICE_F, pitch: -4, rate: 10 },
+  mbak: { voice: TTS_VOICE_F, pitch: 8, rate: 4 },
+  nenek: { voice: TTS_VOICE_F, pitch: -14, rate: -14 }
+};
+const addPct = (a, b) => { const n = parseInt(a, 10) + b; return `${n >= 0 ? '+' : ''}${n}%`; };
+const addHz = (a, b) => { const n = parseInt(a, 10) + b; return `${n >= 0 ? '+' : ''}${n}Hz`; };
 const FPS = 30;
 const TOTAL_SECONDS = 60;
 
@@ -135,7 +169,8 @@ function scoreProModel(id) {
 }
 
 async function getPrioritizedProModels() {
-  if (process.env.GEMINI_MODEL) return [process.env.GEMINI_MODEL, ...FALLBACK_TEXT_MODELS];
+  // GEMINI_MODEL diisi = pakai model itu saja (plus cadangan), tanpa mencoba Pro yang sedang kena limit
+  if (process.env.GEMINI_MODEL) return [...new Set([process.env.GEMINI_MODEL, ...FALLBACK_TEXT_MODELS.filter((m) => !/-pro/.test(m) || /-pro/.test(process.env.GEMINI_MODEL))])];
   const excluded = /(embedding|tts|image|imagen|veo|audio|live|aqa|bisection|robotics|computer-use)/i;
   const discovered = [];
   try {
@@ -194,6 +229,33 @@ function normalizeScript(parsed, ep) {
       : /sepi|kosong|gelap|pinggir kota|pinggiran|terpencil|sawah|kebun|lahan|jalan kampung yang sepi/.test(txt) ? 'sepi'
       : /gang|kampung|kos|rumah warga|perumahan/.test(txt) || scene.bg === 'kos' ? 'kampung' : 'kota';
     if (/sepi|kosong|terpencil/.test(txt)) scene.lingkungan = 'sepi';
+    // Penumpang bukan satu karakter: pilih jenis dari kata-kata, atau bergiliran per episode
+    const jenisDariTeks = /mahasiswa|kuliah|kampus|skripsi/.test(txt) ? 'mahasiswa'
+      : /emak|ibu-ibu|belanja|arisan/.test(txt) ? 'emak'
+      : /kantoran|rapat|meeting|kantor/.test(txt) ? 'kantoran'
+      : /mbak|karyawati/.test(txt) ? 'mbak'
+      : /nenek|kakek|lansia|sepuh/.test(txt) ? 'nenek'
+      : /pelajar|anak sekolah|seragam|telat sekolah/.test(txt) ? 'pelajar'
+      : /turis|bule|wisatawan/.test(txt) ? 'turis' : '';
+    const rotasi = PENUMPANG_JENIS[(parseInt(ep.digits || ep.day, 10) + i) % PENUMPANG_JENIS.length];
+    if (scene.tokoh === 'penumpang') scene.tokoh = jenisDariTeks || rotasi;
+    if (scene.tokoh2 === 'penumpang') scene.tokoh2 = jenisDariTeks || rotasi;
+    // Emosi & siapa yang bicara
+    const em = String(scene.emosi || '').toLowerCase();
+    scene.emosi = EMOSI.includes(em) ? em
+      : /ngakak|lucu|kocak|konyol|salah paham/.test(txt) ? 'lucu'
+      : /haru|terharu|menangis|nangis|kangen|rindu|ibu di kampung/.test(txt) ? 'haru'
+      : /sedih|kecewa|lemas|apes|melayang|hangus/.test(txt) ? 'sedih'
+      : /kaget|tiba-tiba|astaga|waduh/.test(txt) ? 'kaget'
+      : /kesal|marah|ngomel|galak/.test(txt) ? 'kesal'
+      : /senang|alhamdulillah|untung|bonus|tip/.test(txt) ? 'senang' : 'datar';
+    const sp = String(scene.suara || 'narator').toLowerCase();
+    scene.suara = SPEAKER[sp] || PENUMPANG_JENIS.includes(sp) ? sp : 'narator';
+    if ([0, 7, 8].includes(i)) scene.suara = 'narator'; // pembuka, tabungan, penutup selalu narator
+    if (scene.aksi === 'diam' && ['sedih', 'haru'].includes(scene.emosi)) scene.aksi = 'sedih';
+    if (scene.aksi === 'diam' && ['senang', 'lucu'].includes(scene.emosi)) scene.aksi = 'senang';
+    if (scene.aksi === 'diam' && scene.emosi === 'kaget') scene.aksi = 'kaget';
+
     // Suasana khas Jakarta dari kata-kata
     if (/macet|kemacetan|merayap|antre kendaraan|klakson/.test(txt)) scene.macet = true; else scene.macet = scene.macet === true;
     const ik = String(scene.ikon || '').toLowerCase();
@@ -233,6 +295,23 @@ function normalizeScript(parsed, ep) {
       : /jas hujan/.test(txt) ? 'jashujan'
       : /di kos|di rumah|tidur|istirahat|libur/.test(txt) && scene.dimas === 'berdiri' ? 'kaos' : '';
 
+    // Orderan masuk: tampil sebagai layar orderan (jemput, tujuan, ongkos, tombol Terima / dibatalkan)
+    const ordWords = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''} ${scene.kejadian || ''}`.toLowerCase();
+    const ordIn = scene.order && typeof scene.order === 'object' ? scene.order : null;
+    const isOrder = /orderan masuk|order masuk|dapat order|ting!? orderan|order(an)? baru|pesanan masuk|orderan (pertama|besar|aneh)/.test(ordWords);
+    const isCancel = /dibatal|batalin|cancel/.test(ordWords);
+    if (ordIn || isOrder || (isCancel && /order|pesanan/.test(ordWords))) {
+      const rp = (ordWords.match(/rp\s?[\d.]+/) || [''])[0];
+      scene.order = {
+        jemput: String((ordIn && ordIn.jemput) || 'Lokasi penumpang').slice(0, 40),
+        tujuan: String((ordIn && ordIn.tujuan) || 'Tujuan penumpang').slice(0, 40),
+        ongkos: String((ordIn && ordIn.ongkos) || (rp ? rp.replace(/^rp\s?/i, 'Rp ') : '')).slice(0, 16),
+        catatan: String((ordIn && ordIn.catatan) || '').split(/\s+/).slice(0, 8).join(' '),
+        batal: (ordIn && ordIn.batal === true) || isCancel
+      };
+      if (scene.dimas === 'motor' && scene.aksi === 'jalan') scene.aksi = 'diam'; // cek HP saat berhenti
+    } else delete scene.order;
+
     // Telepon, video call, chat, notifikasi: tampil di layar HP, bukan orangnya berdiri di sebelah Dimas
     const words = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''}`.toLowerCase();
     const isCall = /video ?call|vidcall|nelpon|menelepon|telepon|panggilan/.test(words);
@@ -270,6 +349,14 @@ function normalizeScript(parsed, ep) {
     else if (sc.dimas === 'motor' || sc.dimas === 'bonceng') curBaju = arcNo >= 5 && curBaju === 'celemek' ? 'ojol' : (curBaju === 'batik' || curBaju === 'pengantin' ? curBaju : 'ojol');
     sc.baju = curBaju;
   });
+
+  // Layar orderan maksimal 2 per episode supaya tidak membosankan
+  let orders = 0;
+  parsed.scenes.forEach((sc) => { if (sc.order) { orders++; if (orders > 2) delete sc.order; } });
+
+  // Maksimal 3 adegan memakai suara tokoh, sisanya narator, supaya tetap jelas siapa yang bercerita
+  let tokohVoices = 0;
+  parsed.scenes.forEach((sc) => { if (sc.suara !== 'narator') { tokohVoices++; if (tokohVoices > 3) sc.suara = 'narator'; } });
 
   // ---- Penulisan konsisten ----
   const naik = ep.akhirNum >= ep.awalNum;
@@ -368,9 +455,10 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - ikon: ${IKON.filter(Boolean).join(' | ')} atau "" (ikon kota Jakarta di latar: tugu Monas di kejauhan, kereta KRL lewat di rel layang, jembatan penyeberangan, papan iklan besar)
 - macet: true kalau adegan itu terjebak macet (jalan dipenuhi mobil berhenti dan klakson), selain itu false
 - tokoh2: tokoh kedua yang BERDIRI di dekat Dimas (misalnya tukang parkir saat Dimas sedang membonceng penumpang), pilih dari daftar tokoh
-- tokoh: ${TOKOH.join(' | ')} (parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
+- tokoh: ${TOKOH.join(' | ')} (penumpang dibedakan: mahasiswa, emak = ibu-ibu, kantoran = pegawai kantor, mbak = karyawati muda, nenek, pelajar, turis; parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
 - VARIASI WAJIB: dua adegan berturut-turut tidak boleh punya kombinasi bg + dimas + tokoh yang sama. Selang-seling: naik motor, berdiri, dorong; ganti tokoh atau latar; pakai aksi yang berbeda-beda (masuk, kaget, muncul, sedih, senang).
+- ORDERAN MASUK: kalau adegan menampilkan orderan baru yang penting untuk cerita (orderan pertama, aneh, besar, atau dibatalkan), isi field "order": {"jemput": "nama tempat singkat", "tujuan": "nama tempat singkat", "ongkos": "Rp 12.000", "catatan": "catatan penumpang maks 8 kata, boleh lucu, atau kosong", "batal": false}. Maksimal 2 adegan per episode. Jangan sebut merek aplikasi. Selain itu "order": null.
 - TELEPON/VIDEO CALL/CHAT: tokoh yang menelepon TIDAK berdiri di sebelah Dimas. Isi field "hp": {"dari": "Sari", "pesan": "maks 6 kata isi pesan/ucapan", "call": true untuk video call/telepon, false untuk chat}, dan tokoh = "tidak". Dimas tidak boleh sedang melaju saat memegang HP.
 - LOGIKA NYATA: penumpang yang sedang diantar = dimas "bonceng" + tokoh penumpang (bukan berdiri/jalan). Tempat sepi = lingkungan "sepi" (tanpa gedung). Tukang parkir yang muncul saat Dimas membonceng = tokoh2 "parkir". Hujan/malam = isi waktu.
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
@@ -386,9 +474,18 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 8. Tabungan berubah (7 dtk): dubbing menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?"
 9. Bersambung (7.5 dtk): bg "pangkalan" atau tempat lain yang cocok dengan teaser; dubbing diakhiri teaser + "Follow ya!"
 
+== EMOSI CERITA (WAJIB) ==
+- Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak DAN SATU momen yang bikin penonton iba/terharu. Jangan datar.
+- Nada utama episode ini: ${parseInt(ep.digits, 10) % 2 ? 'KOMEDI (puncak di adegan 6 harus lucu, momen haru kecil di adegan 7 atau 8)' : 'HARU (puncak di adegan 6 menyentuh, tetap ada satu momen lucu di adegan 3-5)'}.
+- Bahan komedi: salah paham, penumpang aneh, timing apes yang absurd, Dimas sok pede lalu gagal, Bang Jarwo sok tahu, plesetan, reaksi berlebihan.
+- Bahan haru: Dimas menahan lapar demi tabungan, mengalah untuk orang lain, kebaikan kecil dari orang asing, telepon ibu di kampung, kesepian di kos, kerja keras yang tidak terlihat, mimpi melamar Sari.
+- Isi field "emosi" per adegan: ${EMOSI.join(' | ')}. Narator membaca sesuai emosi itu.
+- Field "suara": siapa yang mengucapkan dubbing adegan itu. "narator" (default), atau tokoh yang bicara langsung (dimas, sari, ratmi, harjo, jarwo, emak, nenek, dll). Maksimal 3 adegan suara tokoh. Adegan 1, 8, 9 selalu narator. Kalau suara tokoh, dubbing ditulis sebagai ucapan tokoh itu, contoh: "Mas Dimas, kos bulan ini belum dibayar, ya!"
+- Penumpang tidak boleh selalu sama: pilih jenis yang cocok (mahasiswa, emak, kantoran, mbak, nenek, pelajar, turis).
+
 == GAYA PENULISAN (SAMA DI SEMUA EPISODE) ==
 - headline adegan 1 = judul episode. Adegan 2-7: frasa pendek yang menggambarkan kejadian (contoh pola: "DIHADANG DI PINTU", "BENSIN TINGGAL SETETES"). Tanpa titik di akhir; tanda ? atau ! boleh.
-- dubbing memakai sudut pandang narator orang ketiga ("Dimas ..."), kalimat pendek, santai. Adegan 1 dibuka "Hari ke-${ep.day}.", adegan 8 memuat "Rezeki nggak ke mana... tapi ke mana ya?", adegan 9 diakhiri "Follow ya!".
+- dubbing narator memakai sudut pandang orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif: boleh seruan seperti "Waduh!", "Astaga...", "Eh, ternyata...", dan jeda dengan "..." untuk efek dramatis atau lucu. Adegan 1 dibuka "Hari ke-${ep.day}.", adegan 8 memuat "Rezeki nggak ke mana... tapi ke mana ya?", adegan 9 diakhiri "Follow ya!".
 - badge akan diisi otomatis oleh sistem, isi saja dengan kata apa pun.
 
 == ATURAN TEKS ==
@@ -401,7 +498,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
   "judul": "MAKS 3 KATA KAPITAL",
   "caption": "1-2 kalimat + pertanyaan ke penonton + #DimasNarik Day ${ep.day}",
   "scenes": [
-    { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "...", "cuaca": "...", "baju": "...", "ikon": "", "macet": false, "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "badge": "...", "headline": "...", "moneyCard": "", "hp": null, "note": "...", "dubbing": "..." }
+    { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "...", "cuaca": "...", "baju": "...", "ikon": "", "macet": false, "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "emosi": "...", "suara": "narator", "badge": "...", "headline": "...", "moneyCard": "", "order": null, "hp": null, "note": "...", "dubbing": "..." }
   ]
 }
 Harus tepat 9 objek di dalam "scenes".`;
@@ -573,6 +670,160 @@ function getAudioDuration(filePath) {
 }
 
 // Suara per adegan dari edge-tts, dipasang tepat di awal adegannya, musik turun otomatis saat ada suara
+// ---- Gemini TTS (bawaan) ----
+// Memakai GEMINI_API_KEY yang sama dengan penulisan naskah. Emosi diarahkan lewat kalimat perintah,
+// dan model Pro dicoba lebih dulu, lalu turun ke versi lain kalau tidak tersedia di akun Anda.
+const GEMINI_VOICE = {
+  narator: process.env.GEMINI_VOICE_NARATOR || 'Puck',
+  pria: process.env.GEMINI_VOICE_MALE || 'Charon',
+  wanita: process.env.GEMINI_VOICE_FEMALE || 'Kore'
+};
+let geminiTtsModels = null;
+async function getGeminiTtsModels() {
+  if (geminiTtsModels) return geminiTtsModels;
+  const found = [];
+  try {
+    const pager = await ai.models.list();
+    for await (const m of pager) {
+      const id = (m.name || '').replace(/^models\//, '');
+      if (/tts/i.test(id)) found.push(id);
+    }
+  } catch (e) { /* daftar model tidak terbaca, pakai cadangan */ }
+  // Pro dulu, lalu Flash; versi terbaru lebih dulu
+  found.sort((a, b) => (/-pro/.test(b) - /-pro/.test(a)) || b.localeCompare(a));
+  geminiTtsModels = [...new Set([process.env.GEMINI_TTS_MODEL, ...found,
+    'gemini-2.5-pro-preview-tts', 'gemini-2.5-flash-preview-tts'].filter(Boolean))];
+  console.log('Model Gemini TTS yang dicoba:', geminiTtsModels.slice(0, 4).join(' -> '));
+  return geminiTtsModels;
+}
+// Batas TTS di akun gratis sangat kecil per menit (terlihat di AI Studio > Rate limits).
+// Panggilan diberi jeda otomatis supaya 9 adegan tidak melewati batas per menit.
+const TTS_RPM = parseInt(process.env.GEMINI_TTS_RPM || '3', 10);
+let lastTtsCall = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function paceTts() {
+  const gap = Math.ceil(60000 / Math.max(1, TTS_RPM)) + 500;
+  const wait = lastTtsCall + gap - Date.now();
+  if (wait > 0) { console.log(`   jeda ${Math.round(wait / 1000)} dtk supaya tidak melewati batas TTS per menit...`); await sleep(wait); }
+  lastTtsCall = Date.now();
+}
+async function geminiTts(text, sc, outPath) {
+  const female = PEREMPUAN.includes(sc.suara);
+  const voiceName = sc.suara === 'narator' ? GEMINI_VOICE.narator : female ? GEMINI_VOICE.wanita : GEMINI_VOICE.pria;
+  const siapa = sc.suara === 'narator' ? 'narator serial animasi komedi-drama TikTok' : `tokoh ${sc.suara}`;
+  const konteks = sc.kejadian ? ` Situasinya: ${sc.kejadian}.` : '';
+  const prompt = `Kamu pengisi suara serial animasi komedi-drama TikTok. Ucapkan dalam bahasa Indonesia logat Jakarta yang santai sebagai ${siapa}, dengan nada ${EMOSI_INSTRUKSI[sc.emosi] || EMOSI_INSTRUKSI.datar}.${konteks} Hidupkan intonasinya: beri penekanan pada kata penting, naikkan nada di seruan dan pertanyaan, beri jeda dramatis di tanda "...", dan boleh tertawa kecil kalau lucu. Jangan terdengar seperti membaca. Teks yang diucapkan:\n${text}`;
+  let lastErr;
+  for (const model of await getGeminiTtsModels()) {
+   for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await paceTts();
+      const res = await ai.models.generateContent({
+        model,
+        contents: [{ parts: [{ text: prompt }] }],
+        config: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } }
+      });
+      const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+      if (!part) throw new Error('tidak ada audio di respons');
+      const pcmPath = outPath.replace(/\.mp3$/, '.pcm');
+      fs.writeFileSync(pcmPath, Buffer.from(part.inlineData.data, 'base64'));
+      // Gemini mengirim PCM 16-bit mono 24 kHz
+      execSync(`ffmpeg -y -f s16le -ar 24000 -ac 1 -i "${pcmPath}" -c:a libmp3lame -b:a 128k "${outPath}"`);
+      geminiTtsModels = [model, ...geminiTtsModels.filter((m) => m !== model)]; // ingat model yang berhasil
+      return;
+    } catch (e) {
+      lastErr = e;
+      const msg = String(e.message || e);
+      // Kena batas per menit: tunggu sebentar lalu ulangi sekali. Kena batas harian: langsung ke model berikutnya.
+      if (/429|RESOURCE_EXHAUSTED/i.test(msg) && !/per ?day|daily|PerDay/i.test(msg) && attempt === 0) { await sleep(30000); continue; }
+      break;
+    }
+   }
+  }
+  throw lastErr || new Error('Gemini TTS tidak tersedia');
+}
+
+// Opsional: suara GPT (OpenAI gpt-4o-mini-tts). Emosi diatur lewat "instructions", jadi narator bisa
+// benar-benar terdengar kaget, sedih, atau menahan tawa.
+const OPENAI_VOICE = {
+  narator: process.env.OPENAI_VOICE_NARATOR || 'ash',
+  pria: process.env.OPENAI_VOICE_MALE || 'onyx',
+  wanita: process.env.OPENAI_VOICE_FEMALE || 'coral'
+};
+const EMOSI_INSTRUKSI = {
+  datar: 'santai dan hangat, seperti teman bercerita',
+  senang: 'ceria dan bersemangat, sedikit tersenyum saat bicara',
+  lucu: 'kocak, menahan tawa, timing komedi yang pas, beri jeda sebelum bagian lucunya',
+  kaget: 'kaget dan heboh, nada naik tiba-tiba',
+  tegang: 'tegang dan cepat, seperti sedang dikejar waktu',
+  kesal: 'kesal dan mengomel, tapi tetap lucu',
+  sedih: 'pelan, lirih, dan sedih',
+  haru: 'sangat pelan dan menyentuh hati, suara sedikit bergetar menahan haru'
+};
+async function openaiTts(text, sc, outPath) {
+  const female = PEREMPUAN.includes(sc.suara);
+  const voice = sc.suara === 'narator' ? OPENAI_VOICE.narator : female ? OPENAI_VOICE.wanita : OPENAI_VOICE.pria;
+  const siapa = sc.suara === 'narator' ? 'narator serial animasi komedi-drama TikTok' : `tokoh ${sc.suara} dalam serial animasi`;
+  const resp = await fetch('https://api.openai.com/v1/audio/speech', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
+      voice,
+      input: text,
+      instructions: `Bicara dalam bahasa Indonesia logat Jakarta yang santai sebagai ${siapa}. Nada: ${EMOSI_INSTRUKSI[sc.emosi] || EMOSI_INSTRUKSI.datar}. Jangan terdengar seperti membaca.`,
+      response_format: 'mp3'
+    })
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 160)}`);
+  fs.writeFileSync(outPath, Buffer.from(await resp.arrayBuffer()));
+}
+
+// Opsional: suara lebih ekspresif lewat ElevenLabs kalau ELEVENLABS_API_KEY diisi di GitHub Secrets
+async function elevenLabsTts(text, sc, outPath) {
+  const female = PEREMPUAN.includes(sc.suara);
+  const voiceId = (female ? process.env.ELEVENLABS_VOICE_FEMALE : sc.suara !== 'narator' ? process.env.ELEVENLABS_VOICE_MALE : null)
+    || process.env.ELEVENLABS_VOICE_NARATOR;
+  if (!voiceId) throw new Error('ELEVENLABS_VOICE_NARATOR belum diisi');
+  const expressive = ['lucu', 'kaget', 'haru', 'sedih', 'kesal', 'senang'].includes(sc.emosi);
+  const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+    method: 'POST',
+    headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({
+      text,
+      model_id: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
+      voice_settings: { stability: expressive ? 0.3 : 0.5, similarity_boost: 0.75, style: expressive ? 0.6 : 0.2, use_speaker_boost: true }
+    })
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 160)}`);
+  fs.writeFileSync(outPath, Buffer.from(await resp.arrayBuffer()));
+}
+
+// ---- edge-tts yang tidak datar ----
+// Setiap kalimat dibacakan terpisah dengan nadanya sendiri (seru, tanya, ragu, seruan pembuka),
+// lalu disambung dengan jeda: jeda panjang sesudah "..." untuk efek dramatis atau lucu.
+function edgeExpressive(text, spk, pros, outPath, tmpBase) {
+  const parts = text.match(/[^.!?…]+(?:\.\.\.|…|[.!?]+)?/g)?.map((t) => t.trim()).filter(Boolean) || [text];
+  const files = [];
+  parts.forEach((sent, k) => {
+    let r = parseInt(addPct(pros.rate, spk.rate), 10), ph = parseInt(addHz(pros.pitch, spk.pitch), 10), v = parseInt(pros.volume, 10);
+    if (/!$/.test(sent)) { r += 6; ph += 8; v += 5; }                    // seruan: lebih cepat, lebih tinggi
+    if (/\?$/.test(sent)) { ph += 10; }                                  // pertanyaan: nada naik
+    if (/(\.\.\.|…)$/.test(sent)) { r -= 10; ph -= 4; }                  // ragu/menggantung: melambat
+    if (/^(waduh|astaga|lho|eh|wah|aduh|alhamdulillah|yah)\b/i.test(sent)) { ph += 12; r += 4; } // seruan pembuka
+    const f = `${tmpBase}_${k}.mp3`, tf = `${tmpBase}_${k}.txt`;
+    fs.writeFileSync(tf, sent, 'utf-8');
+    const sg = (n, u) => `${n >= 0 ? '+' : ''}${n}${u}`;
+    execSync(`edge-tts --voice "${spk.voice}" --rate="${sg(r, '%')}" --pitch="${sg(ph, 'Hz')}" --volume="${sg(v, '%')}" --file "${tf}" --write-media "${f}"`);
+    files.push({ f, pause: /(\.\.\.|…)$/.test(sent) ? 0.45 : /[!?]$/.test(sent) ? 0.2 : 0.12 });
+  });
+  if (files.length === 1) { fs.copyFileSync(files[0].f, outPath); return; }
+  const inputs = files.map((x) => `-i "${x.f}"`).join(' ');
+  const chain = files.map((x, k) => `[${k}:a]aresample=44100,pan=mono|c0=c0,apad=pad_dur=${x.pause}[p${k}]`).join(';');
+  const cat = files.map((_, k) => `[p${k}]`).join('') + `concat=n=${files.length}:v=0:a=1[out]`;
+  execSync(`ffmpeg -y ${inputs} -filter_complex "${chain};${cat}" -map "[out]" -c:a libmp3lame -b:a 128k "${outPath}"`);
+}
+
 async function buildSyncedAudio(browser, scenes, finalAudioPath) {
   fs.mkdirSync('audio_clips', { recursive: true });
   const autoBgmPath = 'sfx_clips/marimba_120bpm_bgm.wav';
@@ -585,9 +836,10 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
     const slot = SCENE_TIMINGS[i];
     const cleanText = String(scenes[i]?.dubbing || '').replace(/["`*_#()[\]]/g, '').replace(/\s+/g, ' ').trim();
 
-    if (slot.sfx && sfxFiles[slot.sfx]) {
+    const sfxName = scenes[i]?.order ? 'ting' : slot.sfx;
+    if (sfxName && sfxFiles[sfxName]) {
       const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
-      inputs.push(`-i "${sfxFiles[slot.sfx]}"`);
+      inputs.push(`-i "${sfxFiles[sfxName]}"`);
       filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.45[sfx${sfxIdx}]`);
       sfxLabels.push(`[sfx${sfxIdx}]`);
     }
@@ -595,7 +847,26 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
 
     const rawClip = `audio_clips/raw_${i}.mp3`, fitClip = `audio_clips/fit_${i}.wav`, tmpTxt = `audio_clips/line_${i}.txt`;
     fs.writeFileSync(tmpTxt, cleanText, 'utf-8');
-    execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${slot.rate}" --pitch="${slot.pitch}" --file "${tmpTxt}" --write-media "${rawClip}"`);
+    const sc = scenes[i] || {};
+    const pros = PROSODY[sc.emosi] || PROSODY.datar;
+    const spk = SPEAKER[sc.suara] || (PEREMPUAN.includes(sc.suara) ? { voice: TTS_VOICE_F, pitch: 0, rate: 0 } : SPEAKER.narator);
+    let made = false;
+    // Urutan: OpenAI (GPT) -> ElevenLabs -> edge-tts gratis. Bisa dipaksa lewat TTS_PROVIDER.
+    // Bawaan: Gemini TTS (pakai GEMINI_API_KEY yang sudah ada). Bisa dipaksa lewat TTS_PROVIDER=gemini|openai|elevenlabs|edge
+    const provider = process.env.TTS_PROVIDER || 'gemini';
+    if (provider === 'gemini') {
+      try { await geminiTts(cleanText, sc, rawClip); made = true; }
+      catch (e) { console.warn(`Gemini TTS gagal di adegan ${i + 1} (${e.message}), coba penyedia lain.`); }
+    }
+    if (!made && (provider === 'openai' || provider === 'gemini') && process.env.OPENAI_API_KEY) {
+      try { await openaiTts(cleanText, sc, rawClip); made = true; }
+      catch (e) { console.warn(`OpenAI TTS gagal di adegan ${i + 1} (${e.message}), coba penyedia lain.`); }
+    }
+    if (!made && provider !== 'edge' && process.env.ELEVENLABS_API_KEY) {
+      try { await elevenLabsTts(cleanText, sc, rawClip); made = true; }
+      catch (e) { console.warn(`ElevenLabs gagal di adegan ${i + 1} (${e.message}), pakai edge-tts.`); }
+    }
+    if (!made) edgeExpressive(cleanText, spk, pros, rawClip, `audio_clips/s${i}`);
 
     const voiceOffset = slot.sfx ? 0.35 : 0.15;
     const maxAllowedDur = slot.duration - voiceOffset - 0.45;
@@ -643,7 +914,7 @@ function toTemplateData(ep, script) {
     teaser: ep.teaser,
     scenes: script.scenes.map((s) => ({
       bg: s.bg, dimas: s.dimas, tokoh: s.tokoh, tokoh2: s.tokoh2, aksi: s.aksi,
-      lingkungan: s.lingkungan, waktu: s.waktu, cuaca: s.cuaca, baju: s.baju, ikon: s.ikon || undefined, macet: !!s.macet,
+      lingkungan: s.lingkungan, waktu: s.waktu, cuaca: s.cuaca, baju: s.baju, emosi: s.emosi, order: s.order || null, ikon: s.ikon || undefined, macet: !!s.macet,
       badge: s.badge, headline: s.headline, moneyCard: s.moneyCard, hp: s.hp || null
     }))
   };
