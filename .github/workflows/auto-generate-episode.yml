@@ -1,19 +1,19 @@
-name: Auto Generate Episode Dimas Narik (Gemini Pro)
+name: Auto Generate Episode Dimas Narik
 
 on:
   schedule:
-    # Jalan otomatis setiap hari jam 06:00 WIB (23:00 UTC)
-    - cron: '0 23 * * *'
+    # Setiap hari jam 15.30 WIB (08.30 UTC), tepat setelah kuota harian Gemini reset
+    - cron: '30 8 * * *'
   workflow_dispatch:
     inputs:
       episode_number:
-        description: 'Nomor episode spesifik (kosongkan untuk ambil baris pertama berstatus Ready)'
+        description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft yang jatuh tempo)'
         required: false
 
 jobs:
   generate-episode:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Python (untuk fallback TTS gratis edge-tts)
+      - name: Setup Python (edge-tts)
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -42,9 +42,9 @@ jobs:
             npx playwright install chromium
           fi
           pip install --quiet edge-tts
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
 
-      - name: Jalankan Pipeline Otomatis (Sheet -> Gemini Pro -> Dubbing -> Video 720p -> Drive)
+      - name: Jalankan pipeline (Sheet -> Gemini -> Dubbing -> Video 1080p -> Drive)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -55,4 +55,19 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           TARGET_EPISODE: ${{ github.event.inputs.episode_number }}
+          # Pengaturan model & suara (diisi di Settings > Secrets and variables > Actions > tab Variables)
+          # Kosongkan untuk perilaku bawaan (Pro dulu, lalu Flash)
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          # Ganti kalau nama tab Anda berbeda
+          SHEET_NAME: Checklist_Episode
+          ARC_SHEET_NAME: Roadmap_Arc
         run: node scripts/pipeline.mjs
+
+      - name: Simpan video sebagai artifact (cadangan kalau upload Drive gagal)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-episode
+          path: '*.mp4'
+          if-no-files-found: ignore
+          retention-days: 7
