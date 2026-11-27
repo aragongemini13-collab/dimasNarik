@@ -49,16 +49,16 @@ const COL = {
 // Pilihan yang dikenali template v2. Tambah tokoh/tempat baru di sini DAN di template.
 const LATAR = ['jalan', 'minimarket', 'pangkalan', 'pasar', 'warung', 'ruko', 'kantor', 'kos', 'bengkel', 'gerobak', 'kios', 'rumah', 'gang', 'klinik', 'stasiun', 'sekolah', 'spbu', 'halte', 'warteg', 'jpo', 'hp', 'semak'];
 const IKON = ['', 'monas', 'krl', 'jpo', 'billboard'];
-const DIMAS = ['motor', 'bonceng', 'berdiri', 'dorong'];
+const DIMAS = ['motor', 'makanan', 'bonceng', 'berdiri', 'dorong'];
 const LINGKUNGAN = ['kota', 'sepi', 'kampung'];
 const WAKTU = ['pagi', 'siang', 'sore', 'malam'];
-const CUACA = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'banjir'];
+const CUACA = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'badai', 'banjir', 'berangin', 'pelangi', 'berkabut'];
 const BAJU = ['ojol', 'kaos', 'kemeja', 'batik', 'jashujan', 'celemek', 'pengantin'];
-// Label kecil tetap per adegan supaya penulisan konsisten di semua episode
-const BADGE_TETAP = (day, naik) => [`Hari ke-${day}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Apes', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', 'Bersambung'];
+// Label kecil tetap per adegan: memakai "Episode X" (bukan "Hari ke-X")
+const BADGE_TETAP = (epNum, naik) => [`Episode ${epNum}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Apes', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', 'Bersambung'];
 const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari', 'ibu', 'rina', 'hendra', 'pedagang', 'pelanggan', 'satpam', 'ondel',
-  'mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis'];
-const PENUMPANG_JENIS = ['mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis'];
+  'mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis', 'bapak', 'dokter', 'artis', 'kurir', 'chef'];
+const PENUMPANG_JENIS = ['mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis', 'bapak', 'dokter', 'artis', 'kurir', 'chef'];
 const EMOSI = ['datar', 'senang', 'lucu', 'kaget', 'tegang', 'kesal', 'sedih', 'haru'];
 const PEREMPUAN = ['sari', 'ratmi', 'ibu', 'rina', 'emak', 'mbak', 'nenek'];
 const AKSI = ['jalan', 'masuk', 'kaget', 'muncul', 'sedih', 'senang', 'diam'];
@@ -178,10 +178,16 @@ function normalizeScript(parsed, ep) {
 
     // ---- Mesin logika "kejadian nyata": teks adegan menentukan gambar ----
     const txt = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''} ${scene.kejadian || ''}`.toLowerCase();
-    // Penumpang sedang diantar -> penumpang DUDUK di jok belakang
+    // Bedakan tegas: Order Makanan (bawa box makanan, TANPA penumpang) vs Order Penumpang (bonceng orang di belakang)
+    const isFoodOrder = /makanan|minuman|pesanan|kopi|nasi|bakso|seblak|mie|sate|ayam|martabak|katering|paket|kuliner|resto|warung makan|box makanan|antar makanan/.test(txt);
+    const isPaxExplicit = /penumpang|bonceng|dibonceng|antar penumpang|jemput penumpang|naik motor/.test(txt);
     const riding = /bonceng|dibonceng|mengantar|antar penumpang|antar ke|menuju|perjalanan|di jalan bareng|penumpang naik|naik motor|jemput.*(lalu|terus) (jalan|berangkat)/.test(txt);
     const offBike = /turun|sampai|tiba|menunggu|nunggu|berdiri|jalan kaki|parkir di/.test(txt);
-    if (riding && !offBike && scene.tokoh !== 'parkir') {
+
+    if (isFoodOrder && !isPaxExplicit && !offBike) {
+      scene.dimas = 'makanan';
+      if (PENUMPANG_JENIS.includes(scene.tokoh) || scene.tokoh === 'penumpang') scene.tokoh = 'tidak';
+    } else if (riding && !offBike && !isFoodOrder && scene.tokoh !== 'parkir') {
       scene.dimas = 'bonceng';
       if (scene.tokoh === 'tidak') scene.tokoh = /sari/.test(txt) ? 'sari' : /bu kos|ratmi/.test(txt) ? 'ratmi' : /pak harjo|bapak sari/.test(txt) ? 'harjo' : 'penumpang';
     }
@@ -206,7 +212,12 @@ function normalizeScript(parsed, ep) {
       : /mbak|karyawati/.test(txt) ? 'mbak'
       : /nenek|kakek|lansia|sepuh/.test(txt) ? 'nenek'
       : /pelajar|anak sekolah|seragam|telat sekolah/.test(txt) ? 'pelajar'
-      : /turis|bule|wisatawan/.test(txt) ? 'turis' : '';
+      : /turis|bule|wisatawan/.test(txt) ? 'turis'
+      : /dokter|klinik|rumah sakit|suster/.test(txt) ? 'dokter'
+      : /artis|seleb|influencer|syuting/.test(txt) ? 'artis'
+      : /kurir|paket|ekspedisi/.test(txt) ? 'kurir'
+      : /chef|koki|dapur/.test(txt) ? 'chef'
+      : /bapak|om|paman/.test(txt) ? 'bapak' : '';
     const rotasi = PENUMPANG_JENIS[(parseInt(ep.digits || ep.day, 10) + i) % PENUMPANG_JENIS.length];
     if (scene.tokoh === 'penumpang') scene.tokoh = jenisDariTeks || rotasi;
     if (scene.tokoh2 === 'penumpang') scene.tokoh2 = jenisDariTeks || rotasi;
@@ -225,7 +236,7 @@ function normalizeScript(parsed, ep) {
     if (scene.aksi === 'diam' && scene.emosi === 'kaget') scene.aksi = 'kaget';
 
     // Suasana khas Jakarta dari kata-kata
-    if (/macet|kemacetan|merayap|antre kendaraan|klakson/.test(txt)) scene.macet = true; else scene.macet = scene.macet === true;
+    scene.macet = false; // Mobil figuran ditiadakan
     const ik = String(scene.ikon || '').toLowerCase();
     scene.ikon = IKON.includes(ik) ? ik
       : /krl|kereta|commuter|stasiun/.test(txt) ? 'krl'
@@ -248,7 +259,11 @@ function normalizeScript(parsed, ep) {
     // Cuaca dari kata-kata
     const cw = String(scene.cuaca || '').toLowerCase();
     scene.cuaca = CUACA.includes(cw) ? cw
+      : /badai|petir|kilat|angin ribut/.test(txt) ? 'badai'
       : /banjir|genangan/.test(txt) ? 'banjir'
+      : /pelangi|habis hujan|reda/.test(txt) ? 'pelangi'
+      : /berangin|angin kencang|daun terbang/.test(txt) ? 'berangin'
+      : /kabut|berkabut|polusi tebal/.test(txt) ? 'berkabut'
       : /gerimis/.test(txt) ? 'gerimis'
       : /hujan|basah kuyup|jas hujan/.test(txt) ? 'hujan'
       : /mendung|awan gelap|langit gelap/.test(txt) ? 'mendung'
@@ -314,7 +329,7 @@ function normalizeScript(parsed, ep) {
     if (sc.cuaca) curCuaca = sc.cuaca;
     sc.cuaca = curCuaca;
     if (sc.baju) curBaju = sc.baju;
-    else if (sc.dimas === 'motor' || sc.dimas === 'bonceng') curBaju = arcNo >= 5 && curBaju === 'celemek' ? 'ojol' : (curBaju === 'batik' || curBaju === 'pengantin' ? curBaju : 'ojol');
+    else if (sc.dimas === 'motor' || sc.dimas === 'bonceng' || sc.dimas === 'makanan') curBaju = arcNo >= 5 && curBaju === 'celemek' ? 'ojol' : (curBaju === 'batik' || curBaju === 'pengantin' ? curBaju : 'ojol');
     sc.baju = curBaju;
   });
 
@@ -324,12 +339,13 @@ function normalizeScript(parsed, ep) {
 
   // ---- Penulisan konsisten ----
   const naik = ep.akhirNum >= ep.awalNum;
-  const badges = BADGE_TETAP(ep.day, naik);
+  const epNumClean = parseInt(ep.digits, 10) || ep.day || 1;
+  const badges = BADGE_TETAP(epNumClean, naik);
   parsed.scenes.forEach((sc, i) => {
     sc.badge = badges[i];
     sc.headline = String(sc.headline || '').replace(/[.。]+$/, '').replace(/\s+/g, ' ').trim().toUpperCase();
     let d = String(sc.dubbing || '').replace(/\s+/g, ' ').trim();
-    if (i === 0 && !/^hari ke/i.test(d)) d = `Hari ke-${ep.day}. ${d}`;
+    if (i === 0 && !/^episode\s+\d/i.test(d)) d = `Episode ${epNumClean}. ${d.replace(/^hari ke-?\d+[.,!\s]*/i, '')}`;
     if (i === 7 && !/rezeki nggak ke mana/i.test(d)) d = `${d} Rezeki nggak ke mana... tapi ke mana ya?`.trim();
     if (i === 8 && !/follow ya!?$/i.test(d)) d = d ? `${d.replace(/[.!?]*$/, '.')} Follow ya!` : 'Follow ya!';
     sc.dubbing = d;
@@ -346,7 +362,7 @@ function normalizeScript(parsed, ep) {
   }
 
   // Aturan tetap yang tidak boleh diubah Gemini
-  parsed.scenes[0].badge = `Hari ke-${ep.day}`;
+  parsed.scenes[0].badge = `Episode ${epNumClean}`;
   parsed.scenes[7].headline = ''; // template menampilkan angka saldo yang bergerak
   parsed.scenes[8].badge = 'Bersambung';
   parsed.scenes[8].headline = 'DIMAS NARIK';
@@ -382,12 +398,14 @@ async function generateScript(prompt, ep) {
   throw new Error(`Semua model Gemini gagal. Error terakhir: ${lastError?.message}`);
 }
 
-function buildPrompt(ep, recap) {
+function buildPrompt(ep, recap, prevTeaser) {
+  const epNumClean = parseInt(ep.digits, 10) || ep.day || 1;
   return `Kamu adalah sutradara dan penulis naskah seri animasi TikTok "Dimas Narik" (60 detik, 9 adegan). Balas HANYA JSON murni tanpa markdown.
 
 == DATA EPISODE ==
-- Hari ke: ${ep.day}
+- Episode ke: ${epNumClean}
 - Musim/Arc: ${ep.arc}
+- Lanjutan langsung dari episode sebelumnya (WAJIB NYAMBUNG di adegan 1): ${prevTeaser || 'Episode pembuka seri.'}
 - Judul target: ${ep.judul || 'buat sendiri, maksimal 3 kata'}
 - Inti cerita / keresahan: ${ep.tema}
 - Saldo awal: ${rupiah(ep.awalNum)}
@@ -404,22 +422,22 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 == ATURAN CERITA ==
 1. Keresahan nyata ojol/pekerja yang bikin penonton bilang "gue banget". Dimas polos, pantang menyerah, tidak pernah curang; kesialan datang dari luar.
 2. Jangan menyebut merek aplikasi ojol, bank, atau toko sungguhan. Pakai "aplikasi", "bank", "minimarket".
-3. Jangan menulis atau mengucapkan kata "Episode".
+3. Gunakan penulisan "Episode ${epNumClean}" (BUKAN "Hari ke-..."). Buka narasi adegan 1 dengan "Episode ${epNumClean}." dan langsung sambungkan dengan kejadian/teaser dari episode sebelumnya agar penonton merasa ceritanya bersambung!
 4. Semua nominal di cerita harus cocok dengan perubahan saldo dari awal ke akhir.
 5. Tidak ada adegan ngebut berbahaya yang dibuat keren.
 
 == PILIHAN VISUAL (WAJIB dari daftar ini saja) ==
 - bg (latar): ${LATAR.join(' | ')}. Latar harus berganti; jangan pakai latar yang sama di dua adegan berturut-turut kecuali adegan 2-3.
 - kejadian: 1 kalimat apa yang benar-benar terjadi dan terlihat di adegan itu (siapa di mana, sedang apa)
-- dimas: ${DIMAS.join(' | ')} (motor = naik motor sendirian, bonceng = sedang mengantar, penumpang DUDUK di belakang Dimas, berdiri = turun dari motor, dorong = jalan sambil mendorong motor)
+- dimas: ${DIMAS.join(' | ')} (WAJIB DIBEDAKAN: makanan = Dimas naik motor membawa BOX MAKANAN di belakang TANPA penumpang; bonceng = Dimas membonceng PENUMPANG di belakang; motor = naik motor sendirian tanpa penumpang; berdiri = turun dari motor; dorong = mendorong motor)
 - lingkungan: ${LINGKUNGAN.join(' | ')} (kota = gedung-gedung, sepi = pinggiran kosong/bukit/pohon tanpa gedung, kampung = deretan rumah rendah/gang)
 - waktu: ${WAKTU.join(' | ')} (waktu berjalan maju dalam satu episode, tidak mundur)
-- cuaca: ${CUACA.join(' | ')} (cuaca Jakarta; tetap sama antar adegan kecuali memang berubah, misalnya mendung lalu hujan)
+- cuaca: ${CUACA.join(' | ')} (cuaca variatif: cerah, terik, mendung, gerimis, hujan, badai = hujan+petir+angin, banjir, berangin = daun terbang, pelangi = habis hujan, berkabut)
 - baju: ${BAJU.join(' | ')} (ojol saat narik, kaos saat santai di kos/rumah, kemeja untuk urusan resmi, batik untuk lamaran/ketemu keluarga Sari, celemek saat jualan, pengantin saat menikah, jashujan saat hujan di motor)
 - ikon: ${IKON.filter(Boolean).join(' | ')} atau "" (ikon kota Jakarta di latar: tugu Monas di kejauhan, kereta KRL lewat di rel layang, jembatan penyeberangan, papan iklan besar)
 - macet: true kalau adegan itu terjebak macet (jalan dipenuhi mobil berhenti dan klakson), selain itu false
 - tokoh2: tokoh kedua yang BERDIRI di dekat Dimas (misalnya tukang parkir saat Dimas sedang membonceng penumpang), pilih dari daftar tokoh
-- tokoh: ${TOKOH.join(' | ')} (penumpang dibedakan: mahasiswa, emak = ibu-ibu, kantoran = pegawai kantor, mbak = karyawati muda, nenek, pelajar, turis; parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
+- tokoh: ${TOKOH.join(' | ')} (penumpang dibedakan: mahasiswa, emak = ibu-ibu, kantoran = pegawai kantor, mbak = karyawati muda, nenek, pelajar, turis, bapak = bapak-bapak berkumis/peci, dokter = dokter berjas putih, artis = seleb berkacamata hitam, kurir = kurir paket, chef = koki bertopi putih; parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
 - VARIASI WAJIB: dua adegan berturut-turut tidak boleh punya kombinasi bg + dimas + tokoh yang sama. Selang-seling: naik motor, berdiri, dorong; ganti tokoh atau latar; pakai aksi yang berbeda-beda (masuk, kaget, muncul, sedih, senang).
 - ORDERAN MASUK: kalau adegan menampilkan orderan baru yang penting untuk cerita (orderan pertama, aneh, besar, atau dibatalkan), isi field "order": {"jemput": "nama tempat singkat", "tujuan": "nama tempat singkat", "ongkos": "Rp 12.000", "catatan": "catatan penumpang maks 8 kata, boleh lucu, atau kosong", "batal": false}. Maksimal 2 adegan per episode. Jangan sebut merek aplikasi. Selain itu "order": null.
@@ -428,7 +446,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
 
 == STRUKTUR 9 ADEGAN ==
-1. Hook (5 dtk): headline = judul episode. Dubbing dibuka "Hari ke-${ep.day}..."
+1. Hook (5 dtk): headline = judul episode. Dubbing dibuka "Episode ${epNumClean}..." dan langsung menyambung cliffhanger/teaser episode sebelumnya.
 2. Situasi awal (7 dtk): tempat kejadian, sebut pemasukan/order awal.
 3. Masalah muncul (6 dtk): pemicu masalah terlihat (tokoh lain, notifikasi, cuaca).
 4. Makin parah (7 dtk): latar berbeda dari adegan 3.
@@ -436,7 +454,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 6. Puncak (8 dtk): momen paling lucu/apes, headline paling heboh.
 7. Hasil (6.5 dtk): moneyCard WAJIB, format "+ Rp 72.000" atau "- Rp 10.000".
 8. Tabungan berubah (7 dtk): dubbing menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?"
-9. Bersambung (7.5 dtk): bg "pangkalan" atau tempat lain yang cocok dengan teaser; dubbing diakhiri teaser + "Follow ya!"
+9. Bersambung (7.5 dtk): bg "pangkalan" atau tempat lain yang cocok dengan teaser; buat CLIFFHANGER yang bikin penonton penasaran menunggu episode berikutnya sesuai teaser + akhiri dengan "Follow ya!"
 
 == EMOSI CERITA (WAJIB) ==
 - Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak DAN SATU momen yang bikin penonton iba/terharu. Jangan datar.
@@ -444,11 +462,11 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - Bahan komedi: salah paham, penumpang aneh, timing apes yang absurd, Dimas sok pede lalu gagal, Bang Jarwo sok tahu, plesetan, reaksi berlebihan.
 - Bahan haru: Dimas menahan lapar demi tabungan, mengalah untuk orang lain, kebaikan kecil dari orang asing, telepon ibu di kampung, kesepian di kos, kerja keras yang tidak terlihat, mimpi melamar Sari.
 - Isi field "emosi" per adegan: ${EMOSI.join(' | ')}.
-- Penumpang tidak boleh selalu sama: pilih jenis yang cocok (mahasiswa, emak, kantoran, mbak, nenek, pelajar, turis).
+- Penumpang tidak boleh selalu sama: pilih jenis yang cocok (mahasiswa, emak, kantoran, mbak, nenek, pelajar, turis, bapak, dokter, artis, kurir, chef).
 
 == GAYA PENULISAN (SAMA DI SEMUA EPISODE) ==
 - headline adegan 1 = judul episode. Adegan 2-7: frasa pendek yang menggambarkan kejadian (contoh pola: "DIHADANG DI PINTU", "BENSIN TINGGAL SETETES"). Tanpa titik di akhir; tanda ? atau ! boleh.
-- dubbing narator memakai sudut pandang orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif: boleh seruan seperti "Waduh!", "Astaga...", "Eh, ternyata...", dan jeda dengan "..." untuk efek dramatis atau lucu. Adegan 1 dibuka "Hari ke-${ep.day}.", adegan 8 memuat "Rezeki nggak ke mana... tapi ke mana ya?", adegan 9 diakhiri "Follow ya!".
+- dubbing narator memakai sudut pandang orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif: boleh seruan seperti "Waduh!", "Astaga...", "Eh, ternyata...", dan jeda dengan "..." untuk efek dramatis atau lucu. Adegan 1 dibuka "Episode ${epNumClean}.", adegan 8 memuat "Rezeki nggak ke mana... tapi ke mana ya?", adegan 9 diakhiri "Follow ya!".
 - badge akan diisi otomatis oleh sistem, isi saja dengan kata apa pun.
 
 == ATURAN TEKS ==
@@ -459,7 +477,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 == FORMAT JSON ==
 {
   "judul": "MAKS 3 KATA KAPITAL",
-  "caption": "1-2 kalimat + pertanyaan ke penonton + #DimasNarik Day ${ep.day}",
+  "caption": "1-2 kalimat + pertanyaan bikin penasaran untuk episode berikutnya + #DimasNarik Episode ${epNumClean}",
   "scenes": [
     { "kejadian": "...", "bg": "...", "lingkungan": "...", "waktu": "...", "cuaca": "...", "baju": "...", "ikon": "", "macet": false, "dimas": "...", "tokoh": "...", "tokoh2": "tidak", "aksi": "...", "emosi": "...", "badge": "...", "headline": "...", "moneyCard": "", "order": null, "hp": null, "note": "...", "dubbing": "..." }
   ]
@@ -807,8 +825,9 @@ async function main() {
     target: await getSeasonTarget(row[COL.arc], epNumInt)
   };
 
-  const recap = rows.slice(Math.max(0, rowIndex - 3), rowIndex)
-    .map((r) => `${r[COL.episode]}: ${r[COL.judul] || ''} — ${r[COL.tema] || ''} (saldo akhir ${r[COL.akhir] || '?'})`)
+  const prevTeaser = prevRow ? (prevRow[COL.teaser] || prevRow[COL.judul] || '') : '';
+  const recap = rows.slice(Math.max(0, rowIndex - 5), rowIndex)
+    .map((r) => `${r[COL.episode]}: ${r[COL.judul] || ''} — ${r[COL.tema] || ''} (teaser: ${r[COL.teaser] || '-'}, saldo akhir ${r[COL.akhir] || '?'})`)
     .join('\n');
 
   console.log(`Memproses ${row[COL.episode]} (Hari ke-${ep.day}): ${ep.judul || ep.tema}`);
@@ -817,7 +836,7 @@ async function main() {
   let browser;
   try {
     console.log('2. Menulis naskah 9 adegan via Gemini...');
-    const { data: script, usedModel } = await generateScript(buildPrompt(ep, recap), ep);
+    const { data: script, usedModel } = await generateScript(buildPrompt(ep, recap, prevTeaser), ep);
     await updateCell(`K${sheetRowNum}`, true);
 
     browser = await chromium.launch();
@@ -828,7 +847,7 @@ async function main() {
     console.log(`Audio selesai: ${usedVoice}`);
 
     console.log('4. Merender video 1080x1920 (template v2)...');
-    const outputMp4 = `DimasNarik_Day${ep.day}_${ep.number}_1080p.mp4`;
+    const outputMp4 = `DimasNarik_Episode${ep.digits}_1080p.mp4`;
     await renderVideo(browser, toTemplateData(ep, script), 'audio.mp3', outputMp4);
     await browser.close();
     browser = null;
