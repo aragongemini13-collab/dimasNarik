@@ -451,10 +451,12 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
 - VARIASI WAJIB: setiap adegan harus terasa beda! Jangan pakai latar (bg) yang sama di dua adegan berturut-turut, dan jangan selalu pakai pola motor->berdiri->parkir. Selang-seling: makanan (box makanan), bonceng (dengan penumpang berbeda-beda), berdiri, dorong; ganti latar (minimarket, pasar, warteg, stasiun, halte, kos, rumah, bengkel, klinik, sekolah, spbu); ganti waktu/cuaca.
 - ORDERAN MASUK: kalau adegan menampilkan orderan baru yang penting untuk cerita (orderan pertama, aneh, besar, atau dibatalkan), isi field "order": {"jemput": "nama tempat singkat", "tujuan": "nama tempat singkat", "ongkos": "Rp 12.000", "catatan": "catatan penumpang maks 8 kata, boleh lucu, atau kosong", "batal": false}. Maksimal 2 adegan per episode. Jangan sebut merek aplikasi. Selain itu "order": null.
-- VIDEO CALL & CHAT 2 ARAH (WAJIB MINIMAL 1 ADEGAN PER EPISODE):
-  - Kalau adegan Video Call ("call": true): isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "ucapan spesifik & variatif maks 10 kata sesuai cerita hari ini — JANGAN cuma 'Semangat Mas!'", "balas": "", "pesan2": "", "call": true}.
-  - Kalau adegan Chat ("call": false): buat percakapan 2 arah yang seru! Isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "chat masuk maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "balasan lanjutan opsional maks 8 kata", "call": false}.
-  - Saat adegan HP, set tokoh = "tidak" dan Dimas tidak boleh sedang melaju ("berdiri" atau "motor" dengan aksi "diam").
+- VIDEO CALL & CHAT 2 ARAH (OPSIONAL — HANYA JIKA RELEVAN DENGAN JALAN CERITA EPISODE INI, TIDAK WAJIB ADA DI SETIAP VIDEO):
+  - Jika memang pas dengan cerita episode ini, isi "hp" hanya pada adegan yang membutuhkan:
+    - Video Call ("call": true): {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "ucapan spesifik & variatif maks 10 kata sesuai cerita hari ini", "balas": "", "pesan2": "", "call": true}.
+    - Chat ("call": false): {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "chat masuk maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "balasan lanjutan opsional maks 8 kata", "call": false}.
+  - Jika tidak ada adegan HP/chat/video call di cerita episode ini, biarkan "hp": null di semua adegan.
+  - Saat adegan HP dipakai, set tokoh = "tidak" dan Dimas tidak boleh sedang melaju ("berdiri" atau "motor" dengan aksi "diam").
 - LOGIKA NYATA: penumpang yang sedang diantar = dimas "bonceng" + tokoh penumpang (bukan berdiri/jalan). Tempat sepi = lingkungan "sepi" (tanpa gedung). Tukang parkir yang muncul saat Dimas membonceng = tokoh2 "parkir". Hujan/malam = isi waktu.
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
 
@@ -471,7 +473,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 
 == PLOT TWIST & EMOSI CERITA (WAJIB BIAR TIDAK BOSAN) ==
 - JANGAN BIKIN CERITA MONOTON! Setiap episode wajib punya **1 PLOT TWIST tak terduga** di adegan 5 atau 6 (contoh: pelanggan galak ternyata ngasih tip besar, orderan fiktif ternyata dari Sari, ban bocor malah ketemu rezeki, atau salah alamat yang bikin ngakak).
-- Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak, SATU adegan Chat/Video Call yang hidup, DAN SATU momen yang bikin penonton iba/terharu.
+- Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak DAN SATU momen yang bikin penonton iba/terharu (adegan Chat/Video Call opsional sesuai kebutuhan cerita).
 - Nada utama episode ini: ${parseInt(ep.digits, 10) % 2 ? 'KOMEDI (puncak di adegan 6 harus lucu, momen haru kecil di adegan 7 atau 8)' : 'HARU (puncak di adegan 6 menyentuh, tetap ada satu momen lucu di adegan 3-5)'}.
 - Bahan komedi: salah paham, penumpang aneh, timing apes yang absurd, Dimas sok pede lalu gagal, Bang Jarwo sok tahu, plesetan, reaksi berlebihan.
 - Bahan haru: Dimas menahan lapar demi tabungan, mengalah untuk orang lain, kebaikan kecil dari orang asing, telepon ibu di kampung, kesepian di kos, kerja keras yang tidak terlihat, mimpi melamar Sari.
@@ -696,6 +698,26 @@ function findLocalVoiceClip(epDigits, sceneIndex) {
   return null;
 }
 
+function computeDynamicSlots(scenes, totalDur) {
+  // Bagi durasi 9 adegan secara proporsional mengikuti panjang kalimat dubbing masing-masing adegan
+  // agar pergantian visual selalu selaras dengan suara utuh yang diupload.
+  const weights = scenes.map((s, idx) => {
+    const words = String(s?.dubbing || '').trim().split(/\s+/).filter(Boolean).length;
+    const base = Math.max(4, words);
+    // Beri sedikit ruang ekstra untuk adegan 8 (animasi saldo) & adegan 9 (outro)
+    return idx === 8 ? base + 2 : base;
+  });
+  const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+  let cursor = 0;
+  return weights.map((w, idx) => {
+    const start = Number(cursor.toFixed(3));
+    const dur = idx === weights.length - 1 ? Math.max(2.5, totalDur - start) : (w / totalWeight) * totalDur;
+    cursor += dur;
+    const end = idx === weights.length - 1 ? Number(totalDur.toFixed(3)) : Number(cursor.toFixed(3));
+    return { start, end, duration: Number((end - start).toFixed(3)) };
+  });
+}
+
 async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', prefetchedVoice = null) {
   fs.mkdirSync('audio_clips', { recursive: true });
   const autoBgmPath = 'sfx_clips/marimba_120bpm_bgm.wav';
@@ -707,13 +729,20 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
   if (!fullVoice && epDigits) fullVoice = findFullVoiceFile(epDigits);
   if (fullVoice) {
     console.log(`   Memakai 1 file suara utuh: ${fullVoice}`);
+    const actualDur = getAudioDuration(fullVoice);
+    // Sesuaikan durasi video secara otomatis mengikuti durasi file suara (+0.8 dtk penutup, maks 60 dtk)
+    const videoDur = actualDur > 60.0 ? 60.0 : Number(Math.max(15, actualDur + 0.8).toFixed(2));
+    const dynSlots = computeDynamicSlots(scenes, videoDur);
+    console.log(`   Durasi suara: ${actualDur.toFixed(2)} dtk -> Durasi video disesuaikan otomatis menjadi ${videoDur.toFixed(2)} dtk.`);
+
     const warmEq = 'highpass=f=85,lowpass=f=7800,equalizer=f=220:width_type=o:width=1.5:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=-1.5';
     const inputs = [], filterParts = [], sfxLabels = [];
 
-    // Pasang SFX di tiap pergantian adegan
-    for (let i = 0; i < SCENE_TIMINGS.length; i++) {
-      const slot = SCENE_TIMINGS[i];
-      const sfxName = scenes[i]?.order ? 'ting' : slot.sfx;
+    // Pasang SFX tepat di tiap pergantian adegan dinamis
+    for (let i = 0; i < dynSlots.length; i++) {
+      const slot = dynSlots[i];
+      const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
+      const sfxName = scenes[i]?.order ? 'ting' : baseSfx;
       if (sfxName && sfxFiles[sfxName]) {
         const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
         inputs.push(`-i "${sfxFiles[sfxName]}"`);
@@ -722,25 +751,29 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
       }
     }
 
-    // Input suara utuh user (otomatis di-pad ke 60 detik & sedikit di-fit jika lewat 60 detik)
+    // Input suara utuh user (fit halus hanya jika lewat 60 dtk; jika <= 60 dtk kecepatan suara 100% asli!)
     const vIdx = inputs.length;
     inputs.push(`-i "${fullVoice}"`);
-    const actualDur = getAudioDuration(fullVoice);
-    const tempoFilter = actualDur > 60.5 ? `,atempo=${Math.min(1.25, actualDur / 59.5).toFixed(3)}` : '';
-    filterParts.push(`[${vIdx}:a]${warmEq}${tempoFilter},aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:60,apad=whole_dur=60,asplit=2[voice_main][voice_sc]`);
+    const tempoFilter = actualDur > 60.0 ? `,atempo=${Math.min(1.25, actualDur / 59.5).toFixed(3)}` : '';
+    filterParts.push(`[${vIdx}:a]${warmEq}${tempoFilter},aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
 
-    // Input BGM dengan sidechain ducking otomatis saat suara kamu masuk
+    // Input BGM dipotong pas sesuai durasi video + fade out halus 0.8 dtk di akhir
     const useCustom = fs.existsSync(customBgmPath);
     const bgmIdx = inputs.length;
     inputs.push(`-stream_loop -1 -i "${useCustom ? customBgmPath : autoBgmPath}"`);
-    filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${useCustom ? '0.45' : '1.05'},atrim=0:60[bgm_raw]`);
+    const fadeStart = Math.max(0, videoDur - 0.8).toFixed(2);
+    filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${useCustom ? '0.45' : '1.05'},atrim=0:${videoDur},afade=t=out:st=${fadeStart}:d=0.8[bgm_raw]`);
 
     const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.04:ratio=2.8:attack=40:release=260[bgm_ducked]`;
     const finalMixInputs = ['[voice_main]', '[bgm_ducked]', ...sfxLabels];
-    const filterComplex = `${filterParts.join(';')};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=60[out]`;
+    const filterComplex = `${filterParts.join(';')};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=${videoDur}[out]`;
 
-    execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
-    return `Suara Utuh (${path.basename(fullVoice)}) + BGM & SFX`;
+    execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t ${videoDur} -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
+    return {
+      label: `Suara Utuh (${path.basename(fullVoice)}, ${videoDur.toFixed(1)}s) + BGM & SFX`,
+      duration: videoDur,
+      slots: dynSlots
+    };
   }
 
   const inputs = [], filterParts = [], voiceLabels = [], sfxLabels = [];
@@ -805,17 +838,51 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
   const filterComplex = `${filterParts.join(';')};${voiceBus};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=60[out]`;
 
   execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
-  return `${TTS_VOICE} + Marimba 120BPM & SFX`;
+  return { label: `${TTS_VOICE} + Marimba 120BPM & SFX`, duration: TOTAL_SECONDS, slots: SCENE_TIMINGS.map((s) => ({ start: s.start, end: s.start + s.duration })) };
+}
+
+async function runAudioOnlyMode(browser, script, ep, prefetchedVoice, sheetRowNum) {
+  const workDir = `work/ep${ep.digits}`;
+  fs.mkdirSync(workDir, { recursive: true });
+  const mixedAudioFile = `DimasNarik_Episode${ep.digits}_audio_sync.mp3`;
+  const timingJsonFile = path.join(workDir, `timing_ep${ep.digits}.json`);
+
+  console.log('3. Mengedit & menyinkronkan audio (EQ hangat + BGM auto-ducking + SFX per adegan)...');
+  const audioResult = await buildSyncedAudio(browser, script.scenes, mixedAudioFile, ep.digits, prefetchedVoice);
+
+  const timingPayload = {
+    episode: ep.digits,
+    duration: audioResult.duration,
+    slots: audioResult.slots
+  };
+  fs.writeFileSync(timingJsonFile, JSON.stringify(timingPayload, null, 2), 'utf-8');
+  console.log(`   Slot waktu tersimpan di ${timingJsonFile} (total durasi ${audioResult.duration.toFixed(2)} dtk).`);
+
+  await updateCell(`L${sheetRowNum}`, true);
+
+  let audioLink = '';
+  try {
+    audioLink = await uploadAssetToDrive(mixedAudioFile, mixedAudioFile, 'audio/mpeg', DRIVE_AUDIO_FOLDER_ID);
+    await uploadAssetToDrive(timingJsonFile, `timing_ep${ep.digits}.json`, 'application/json', DRIVE_AUDIO_FOLDER_ID);
+    console.log(`   Audio tersinkron & timing diunggah ke Google Drive: ${audioLink}`);
+  } catch (e) {
+    console.warn('   Upload audio tersinkron ke Drive dilewati (tetap ada di Artifact):', e.message);
+  }
+
+  await updateCell(`Q${sheetRowNum}`, `Audio sync siap (${audioResult.duration.toFixed(1)}s)${audioLink ? ' | ' + audioLink : ''}`.slice(0, 480));
+  console.log(`Mode AUDIO selesai! Audio: ${audioResult.label}`);
 }
 
 /* ------------------------------- Video ------------------------------- */
 
 // Data untuk template v2: format adegan baru (latar, dimas, tokoh, aksi) dikirim lewat loadEpisodeData
-function toTemplateData(ep, script) {
+function toTemplateData(ep, script, duration = TOTAL_SECONDS, slots = null) {
   return {
     number: ep.number,
     day: ep.day,
     tema: ep.tema,
+    duration,
+    slots,
     tabunganAwal: ep.awalNum,
     tabunganAkhir: ep.akhirNum,
     targetTabungan: ep.target,
@@ -837,7 +904,8 @@ async function renderVideo(browser, templateData, audioPath, outputMp4) {
   await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
   await page.evaluate((data) => window.loadEpisodeData(data), templateData);
 
-  const totalFrames = FPS * TOTAL_SECONDS;
+  const renderDur = Number(templateData.duration) || TOTAL_SECONDS;
+  const totalFrames = Math.ceil(FPS * renderDur);
   for (let i = 0; i < totalFrames; i++) {
     await page.evaluate((t) => window.seekTo(t), i / FPS);
     await page.screenshot({ path: `frames/frame_${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92 });
@@ -1083,14 +1151,22 @@ async function main() {
 
     browser = await chromium.launch();
 
-    console.log('3. Menggabungkan & menyinkronkan suara + musik + efek suara...');
-    const usedVoice = await buildSyncedAudio(browser, script.scenes, 'audio.mp3', ep.digits, prefetchedVoice);
-    await updateCell(`L${sheetRowNum}`, true);
-    console.log(`Audio selesai: ${usedVoice}`);
+    if (effectiveMode === 'audio') {
+      await runAudioOnlyMode(browser, script, ep, prefetchedVoice, sheetRowNum);
+      await browser.close();
+      browser = null;
+      await updateCell(`J${sheetRowNum}`, 'Ready');
+      return;
+    }
 
-    console.log('4. Merender video 1080x1920 (template v2)...');
+    console.log('3. Menggabungkan & menyinkronkan suara + musik + efek suara...');
+    const audioResult = await buildSyncedAudio(browser, script.scenes, 'audio.mp3', ep.digits, prefetchedVoice);
+    await updateCell(`L${sheetRowNum}`, true);
+    console.log(`Audio selesai: ${audioResult.label}`);
+
+    console.log(`4. Merender video 1080x1920 (${audioResult.duration.toFixed(1)} detik)...`);
     const outputMp4 = `DimasNarik_Episode${ep.digits}_1080p.mp4`;
-    await renderVideo(browser, toTemplateData(ep, script), 'audio.mp3', outputMp4);
+    await renderVideo(browser, toTemplateData(ep, script, audioResult.duration, audioResult.slots), 'audio.mp3', outputMp4);
     await browser.close();
     browser = null;
 
