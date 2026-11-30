@@ -719,12 +719,33 @@ function computeDynamicSlots(scenes, totalDur) {
   });
 }
 
-function detectVoiceCutPoints(audioPath, totalDur, numScenes) {
-  // Deteksi jeda alami (silence) di file MP3/WAV user agar pemotongan per adegan pas di sela kalimat
+function getSceneWordWeights(scenes) {
+  // Bobot dinamis mengikuti panjang dubbing tiap adegan (dan fallback proporsional jika kosong)
+  const raw = scenes.map((s, idx) => {
+    const words = String(s?.dubbing || '').trim().split(/\s+/).filter(Boolean).length;
+    const base = Math.max(5, words + 1);
+    if (idx === 7) return base + 2;
+    if (idx === 8) return base + 2;
+    return base;
+  });
+  const sum = raw.reduce((a, b) => a + b, 0) || scenes.length || 1;
+  const cum = [];
+  let acc = 0;
+  for (let i = 0; i < raw.length - 1; i++) {
+    acc += raw[i] / sum;
+    cum.push(acc);
+  }
+  return cum;
+}
+
+function detectVoiceCutPoints(audioPath, totalDur, scenes) {
+  // Deteksi jeda alami (silence) secara dinamis untuk episode apa pun, diarahkan ke target proporsional per adegan
+  const numScenes = scenes.length;
+  const cumRatios = getSceneWordWeights(scenes);
   const cuts = [];
   try {
     const out = execSync(
-      `ffmpeg -hide_banner -nostats -i "${audioPath}" -af "silencedetect=noise=-34dB:d=0.18" -f null - 2>&1`,
+      `ffmpeg -hide_banner -nostats -i "${audioPath}" -af "silencedetect=noise=-34dB:d=0.16" -f null - 2>&1`,
       { encoding: 'utf-8' }
     );
     const silences = [];
@@ -738,10 +759,9 @@ function detectVoiceCutPoints(audioPath, totalDur, numScenes) {
         curStart = null;
       }
     }
-    if (silences.length >= numScenes - 1) {
-      // Pilih (numScenes - 1) titik jeda yang paling mendekati pembagian proporsional
-      for (let k = 1; k < numScenes; k++) {
-        const target = (totalDur * k) / numScenes;
+    if (silences.length > 0) {
+      for (let k = 0; k < numScenes - 1; k++) {
+        const target = totalDur * (cumRatios[k] ?? ((k + 1) / numScenes));
         let best = silences[0];
         let bestDist = Math.abs(best.mid - target);
         for (const s of silences) {
@@ -752,31 +772,29 @@ function detectVoiceCutPoints(audioPath, totalDur, numScenes) {
           }
         }
         const prevCut = cuts.length ? cuts[cuts.length - 1] : 0;
-        if (best.mid > prevCut + 1.2 && best.mid < totalDur - 1.2) {
+        const remainingScenes = numScenes - 1 - k;
+        const maxAllowedCut = totalDur - remainingScenes * 1.1;
+        if (best.mid > prevCut + 1.0 && best.mid < maxAllowedCut) {
           cuts.push(Number(best.mid.toFixed(3)));
+        } else {
+          const fallbackCut = Math.min(maxAllowedCut, Math.max(prevCut + 1.0, target));
+          cuts.push(Number(fallbackCut.toFixed(3)));
         }
       }
+      return cuts;
     }
   } catch (e) {
-    console.warn('   silencedetect fallback ke pembagian proporsional:', e.message);
+    console.warn('   silencedetect fallback ke pembagian bobot naskah:', e.message);
   }
 
-  // Lengkapi titik potong yang belum terpenuhi secara proporsional
-  if (cuts.length < numScenes - 1) {
-    const fallback = [];
-    for (let k = 1; k < numScenes; k++) {
-      fallback.push(Number(((totalDur * k) / numScenes).toFixed(3)));
-    }
-    return fallback;
-  }
-  return cuts;
+  return cumRatios.map((r, k) => Number((totalDur * (r ?? ((k + 1) / numScenes))).toFixed(3)));
 }
 
 function sliceVoiceByScenes(pacedAudioPath, scenes, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const totalDur = getAudioDuration(pacedAudioPath);
   const numScenes = scenes.length;
-  const cuts = detectVoiceCutPoints(pacedAudioPath, totalDur, numScenes);
+  const cuts = detectVoiceCutPoints(pacedAudioPath, totalDur, scenes);
   const bounds = [0, ...cuts, totalDur];
 
   const clips = [];
