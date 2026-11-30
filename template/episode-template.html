@@ -998,12 +998,12 @@
 
   /* =========================== MESIN TEMPLATE =========================== */
 
-  const SLOTS = [
+  let SLOTS = [
     { start: 0, end: 5 }, { start: 5, end: 12 }, { start: 12, end: 18 },
     { start: 18, end: 25 }, { start: 25, end: 31 }, { start: 31, end: 39 },
     { start: 39, end: 45.5 }, { start: 45.5, end: 52.5 }, { start: 52.5, end: 60 }
   ];
-  const DURATION = 60;
+  let DURATION = 60;
   const SIGN_COLORS = {
     coklat: ['#5C3A2E', '#825343', '#3B231B', '#E8503A', '#FFF4E0', '#9E2B1B'],
     biru:   ['#3A4766', '#566994', '#222A3D', '#F2A93B', '#2B1E4A', '#B8741E'],
@@ -1407,7 +1407,8 @@
   function renderAt(t) {
     current = Math.max(0, Math.min(DURATION, t));
     el.scrub.value = current.toFixed(1);
-    el.time.textContent = `00:${String(Math.floor(current)).padStart(2, '0')} / 01:00`.replace('00:60', '01:00');
+    const fmtT = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    el.time.textContent = `${fmtT(current)} / ${fmtT(DURATION)}`;
 
     let idx = SLOTS.findIndex((s) => current >= s.start && current < s.end);
     if (idx < 0) idx = 8;
@@ -1582,8 +1583,10 @@
     // Meteran: hanya berubah di adegan 8, dibulatkan ke ribuan
     const awal = EPISODE.tabunganAwal, akhir = EPISODE.tabunganAkhir, target = Math.max(1, EPISODE.target);
     let saldo = awal;
-    if (current >= 45.5) {
-      const p = clamp01((current - 45.5) / 3.5);
+    const s7Start = SLOTS[7]?.start ?? 45.5;
+    const s7AnimDur = Math.max(1.2, Math.min(3.5, ((SLOTS[7]?.end ?? DURATION) - s7Start) * 0.65));
+    if (current >= s7Start) {
+      const p = clamp01((current - s7Start) / s7AnimDur);
       saldo = p >= 1 ? akhir : Math.round((awal + (akhir - awal) * easeOut(p)) / 1000) * 1000;
       el.fill.className = 'progress-fill ' + (naik ? 'up' : 'down');
       if (idx === 7 && !a.judul) el.title.textContent = rupiah(saldo);
@@ -1840,6 +1843,13 @@
   window.loadEpisodeData = function (d) {
     if (!d) return;
     externalControl = true; playing = false;
+    if (typeof d.duration === 'number' && d.duration >= 10) {
+      DURATION = d.duration;
+      el.scrub.max = DURATION.toFixed(1);
+    }
+    if (Array.isArray(d.slots) && d.slots.length === 9) {
+      SLOTS = d.slots.map((s) => ({ start: Number(s.start) || 0, end: Number(s.end) || DURATION }));
+    }
     if (Array.isArray(d.adegan)) { Object.assign(EPISODE, d); renderAt(current); return; }
     const tema = String(d.tema || '').toLowerCase();
     EPISODE.nomor = d.number ?? EPISODE.nomor;
