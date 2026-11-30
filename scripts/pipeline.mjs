@@ -719,6 +719,80 @@ function computeDynamicSlots(scenes, totalDur) {
   });
 }
 
+function detectVoiceCutPoints(audioPath, totalDur, numScenes) {
+  // Deteksi jeda alami (silence) di file MP3/WAV user agar pemotongan per adegan pas di sela kalimat
+  const cuts = [];
+  try {
+    const out = execSync(
+      `ffmpeg -hide_banner -nostats -i "${audioPath}" -af "silencedetect=noise=-34dB:d=0.18" -f null - 2>&1`,
+      { encoding: 'utf-8' }
+    );
+    const silences = [];
+    let curStart = null;
+    for (const line of out.split(/\r?\n/)) {
+      const mStart = line.match(/silence_start:\s*([0-9.]+)/);
+      const mEnd = line.match(/silence_end:\s*([0-9.]+)/);
+      if (mStart) curStart = parseFloat(mStart[1]);
+      if (mEnd && curStart !== null) {
+        silences.push({ start: curStart, end: parseFloat(mEnd[1]), mid: (curStart + parseFloat(mEnd[1])) / 2 });
+        curStart = null;
+      }
+    }
+    if (silences.length >= numScenes - 1) {
+      // Pilih (numScenes - 1) titik jeda yang paling mendekati pembagian proporsional
+      for (let k = 1; k < numScenes; k++) {
+        const target = (totalDur * k) / numScenes;
+        let best = silences[0];
+        let bestDist = Math.abs(best.mid - target);
+        for (const s of silences) {
+          const dist = Math.abs(s.mid - target);
+          if (dist < bestDist) {
+            best = s;
+            bestDist = dist;
+          }
+        }
+        const prevCut = cuts.length ? cuts[cuts.length - 1] : 0;
+        if (best.mid > prevCut + 1.2 && best.mid < totalDur - 1.2) {
+          cuts.push(Number(best.mid.toFixed(3)));
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('   silencedetect fallback ke pembagian proporsional:', e.message);
+  }
+
+  // Lengkapi titik potong yang belum terpenuhi secara proporsional
+  if (cuts.length < numScenes - 1) {
+    const fallback = [];
+    for (let k = 1; k < numScenes; k++) {
+      fallback.push(Number(((totalDur * k) / numScenes).toFixed(3)));
+    }
+    return fallback;
+  }
+  return cuts;
+}
+
+function sliceVoiceByScenes(pacedAudioPath, scenes, outDir) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const totalDur = getAudioDuration(pacedAudioPath);
+  const numScenes = scenes.length;
+  const cuts = detectVoiceCutPoints(pacedAudioPath, totalDur, numScenes);
+  const bounds = [0, ...cuts, totalDur];
+
+  const clips = [];
+  for (let i = 0; i < numScenes; i++) {
+    const start = Math.max(0, bounds[i]);
+    const end = Math.max(start + 0.6, bounds[i + 1]);
+    const segDur = Number((end - start).toFixed(3));
+    const segPath = path.join(outDir, `scene_cut_${i + 1}.wav`);
+    execSync(
+      `ffmpeg -y -ss ${start.toFixed(3)} -t ${segDur.toFixed(3)} -i "${pacedAudioPath}" -af "afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, segDur - 0.05).toFixed(3)}:d=0.05,aresample=44100,pan=stereo|c0=c0|c1=c0" "${segPath}"`
+    );
+    clips.push({ index: i, path: segPath, rawSegDur: segDur });
+  }
+  return { clips, totalDur };
+}
+
 async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', prefetchedVoice = null) {
   fs.mkdirSync('audio_clips', { recursive: true });
   const autoBgmPath = 'sfx_clips/marimba_120bpm_bgm.wav';
@@ -731,48 +805,65 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
   if (fullVoice) {
     console.log(`   Memakai 1 file suara utuh: ${fullVoice}`);
     const rawDur = getAudioDuration(fullVoice);
-    // Langkah 1 (Edit MP3): Perlambat tempo suara terlebih dahulu (0.86x) agar tidak terburu-buru / balapan,
-    // namun tetap muat di bawah 60 detik; jika melebihi 60 detik, sesuaikan halus agar pas di 60 detik.
+    // 1. Perlambat tempo MP3 terlebih dahulu (0.85x) agar tidak balapan, tetap muat <= 59 dtk
     let tempoVal = 1.0;
     if (rawDur > 60.0) {
       tempoVal = Math.min(1.25, rawDur / 59.0);
-    } else if (rawDur > 0 && rawDur / 0.86 <= 59.0) {
-      tempoVal = 0.86;
+    } else if (rawDur > 0 && rawDur / 0.85 <= 59.0) {
+      tempoVal = 0.85;
     } else if (rawDur > 0 && rawDur / 0.92 <= 59.0) {
       tempoVal = 0.92;
     }
-    const pacedVoiceDur = rawDur > 0 ? rawDur / tempoVal : rawDur;
-    const videoDur = pacedVoiceDur > 60.0 ? 60.0 : Number(Math.max(15, pacedVoiceDur + 1.0).toFixed(2));
-    // Langkah 2 (Sesuaikan Video): Bangun slot waktu 9 adegan dan durasi video agar selaras dengan MP3 yang sudah diperlambat
-    const dynSlots = computeDynamicSlots(scenes, videoDur);
-    console.log(`   [1/2 Edit Audio] Durasi awal ${rawDur.toFixed(2)} dtk -> tempo ${tempoVal.toFixed(2)}x -> durasi suara ${pacedVoiceDur.toFixed(2)} dtk.`);
-    console.log(`   [2/2 Sync Video] Durasi video & 9 slot adegan disesuaikan ke ${videoDur.toFixed(2)} dtk.`);
 
     const warmEq = 'highpass=f=85,lowpass=f=7800,equalizer=f=220:width_type=o:width=1.5:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=-1.5';
-    const inputs = [], filterParts = [], sfxLabels = [];
-
-    // Pasang SFX tepat di tiap pergantian adegan yang sudah diselaraskan dengan MP3
-    for (let i = 0; i < dynSlots.length; i++) {
-      const slot = dynSlots[i];
-      const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
-      const sfxName = scenes[i]?.order ? 'ting' : baseSfx;
-      if (sfxName && sfxFiles[sfxName]) {
-        const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
-        inputs.push(`-i "${sfxFiles[sfxName]}"`);
-        filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.35[sfx${sfxIdx}]`);
-        sfxLabels.push(`[sfx${sfxIdx}]`);
-      }
-    }
-
-    // Simpan salinan MP3 yang sudah diperlambat temponya (sebelum mixing BGM/SFX) agar bisa dicek/dipakai terpisah juga
     const pacedVoiceFile = `audio_clips/paced_ep${epDigits || 'x'}.mp3`;
     const tempoFilter = Math.abs(tempoVal - 1.0) > 0.005 ? `atempo=${tempoVal.toFixed(3)}` : 'anull';
     execSync(`ffmpeg -y -i "${fullVoice}" -filter:a "${warmEq},${tempoFilter},aresample=44100" -c:a libmp3lame -b:a 128k "${pacedVoiceFile}"`);
 
-    // Input suara yang sudah diperlambat untuk di-mix dengan BGM & SFX
-    const vIdx = inputs.length;
-    inputs.push(`-i "${pacedVoiceFile}"`);
-    filterParts.push(`[${vIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
+    // 2. Potong MP3 yang sudah diperlambat menjadi 9 potongan per adegan & susun ulang agar tiap adegan punya slot pas
+    const { clips } = sliceVoiceByScenes(pacedVoiceFile, scenes, `audio_clips/sliced_ep${epDigits || 'x'}`);
+    const gapPerScene = 0.35;
+    const alignedSlots = [];
+    let cursor = 0;
+    const inputs = [], filterParts = [], voiceLabels = [], sfxLabels = [];
+
+    for (let i = 0; i < clips.length; i++) {
+      const segDur = Math.max(1.2, clips[i].rawSegDur);
+      const start = Number(cursor.toFixed(3));
+      const end = Number((start + segDur + gapPerScene).toFixed(3));
+      alignedSlots.push({ start, end, duration: Number((end - start).toFixed(3)) });
+
+      // Pasang SFX di awal tiap adegan
+      const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
+      const sfxName = scenes[i]?.order ? 'ting' : baseSfx;
+      if (sfxName && sfxFiles[sfxName]) {
+        const sfxIdx = inputs.length, sfxDelay = Math.round(start * 1000);
+        inputs.push(`-i "${sfxFiles[sfxName]}"`);
+        filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.35[sfx${sfxIdx}]`);
+        sfxLabels.push(`[sfx${sfxIdx}]`);
+      }
+
+      // Masukkan potongan suara adegan i tepat di slotnya (sedikit delay 0.12s setelah SFX)
+      const vIdx = inputs.length;
+      const vDelay = Math.round((start + 0.12) * 1000);
+      inputs.push(`-i "${clips[i].path}"`);
+      filterParts.push(`[${vIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay=${vDelay}|${vDelay},volume=0.95[v${vIdx}]`);
+      voiceLabels.push(`[v${vIdx}]`);
+
+      cursor = end;
+    }
+
+    const videoDur = Number(Math.min(60.0, Math.max(15, cursor + 0.5)).toFixed(2));
+    // Pastikan slot terakhir tidak melebihi videoDur
+    if (alignedSlots.length > 0) {
+      alignedSlots[alignedSlots.length - 1].end = videoDur;
+      alignedSlots[alignedSlots.length - 1].duration = Number(
+        Math.max(1.0, videoDur - alignedSlots[alignedSlots.length - 1].start).toFixed(3)
+      );
+    }
+    console.log(`   [Potong & Sinkron] MP3 diperlambat (${tempoVal.toFixed(2)}x), dipotong 9 adegan -> Durasi video sinkron: ${videoDur.toFixed(2)} dtk.`);
+
+    const voiceBus = `${voiceLabels.join('')}amix=inputs=${voiceLabels.length}:duration=longest:normalize=0,apad=whole_dur=${videoDur},atrim=0:${videoDur},asplit=2[voice_main][voice_sc]`;
 
     // Input BGM dipotong pas sesuai durasi video + fade out halus 0.8 dtk di akhir
     const useCustom = fs.existsSync(customBgmPath);
