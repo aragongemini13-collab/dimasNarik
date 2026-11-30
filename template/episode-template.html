@@ -502,22 +502,22 @@
     text-shadow: 0 6px 0 rgba(20, 12, 34, 0.55);
   }
 
-  /* 3D Thick Phone Card (positioned cleanly beside Dimas on the right, never overlapping Dimas) */
+  /* 3D Thick Phone Card: Mode Video Call & Mode Chat 2 Arah */
   .phone-card {
-    left: 635px;
-    bottom: 460px;
-    width: 295px;
-    height: 500px;
+    left: 590px;
+    bottom: 300px;
+    width: 360px;
+    height: 580px;
     background: var(--text-cream);
     border: 14px solid #2B1E4A;
     border-right-width: 22px;
     border-bottom-width: 22px;
-    border-radius: 40px;
+    border-radius: 42px;
     box-shadow: 0 24px 44px rgba(15, 10, 28, 0.55);
     flex-direction: column;
     align-items: center;
-    padding: 22px 16px;
-    z-index: 24;
+    padding: 18px 16px;
+    z-index: 30;
   }
   .phone-card.show { display: flex; }
   .phone-header {
@@ -525,24 +525,79 @@
     background: var(--ojol-green);
     color: var(--text-cream);
     font-weight: 900;
-    font-size: 32px;
+    font-size: 28px;
     text-align: center;
-    padding: 12px;
+    padding: 10px 12px;
     border-radius: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 14px;
     box-shadow: 0 6px 0 #2E7D50;
+  }
+  .phone-call-view {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phone-timer {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--accent-red);
+    background: #FFE5E0;
+    padding: 4px 16px;
+    border-radius: 99px;
+    margin-bottom: 6px;
   }
   .phone-bubble {
     width: 100%;
     background: #FFFFFF;
     border-bottom: 6px solid #E0D3BE;
     border-radius: 18px;
-    padding: 16px;
-    font-size: 28px;
+    padding: 14px 16px;
+    font-size: 26px;
     font-weight: 800;
+    line-height: 1.25;
     color: #2B1E4A;
     text-align: center;
-    margin-top: 14px;
+    margin-top: 8px;
+  }
+  .phone-chat-view {
+    width: 100%;
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px;
+  }
+  .chat-msg {
+    max-width: 88%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.22;
+    box-shadow: 0 4px 0 rgba(43,30,74,0.12);
+  }
+  .chat-in {
+    align-self: flex-start;
+    background: #FFFFFF;
+    color: #2B1E4A;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-out {
+    align-self: flex-end;
+    background: #D8F5E3;
+    color: #1D4D32;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-typing {
+    align-self: flex-start;
+    font-size: 22px;
+    font-weight: 800;
+    color: #7A6E8E;
+    font-style: italic;
+    margin-top: auto;
   }
 
   /* Characters Layer: Main characters >= half screen height (960px+) in middle-lower third */
@@ -810,14 +865,17 @@
 
         <div class="prop-item phone-card" id="propPhone">
           <div class="phone-header" id="phoneHeader">Sari</div>
-          <svg width="180" height="210" viewBox="0 0 180 210">
-            <!-- Faceless 3D Toy Sari (kerudung merah bata, baju krem, kotak kue) -->
-            <path d="M40 85 A50 55 0 0 1 140 85 L146 155 L34 155 Z" fill="#E8503A"/>
-            <circle cx="90" cy="86" r="36" fill="#E09A63"/>
-            <rect x="44" y="142" width="92" height="62" rx="22" fill="#FFF4E0"/>
-            <rect x="58" y="162" width="64" height="36" rx="8" fill="#F2A93B"/>
-          </svg>
-          <div class="phone-bubble" id="phoneBubble">Semangat Mas!</div>
+          <div class="phone-call-view" id="phoneCallView">
+            <div class="phone-timer" id="phoneTimer">00:01</div>
+            <div id="phoneAvatar"></div>
+            <div class="phone-bubble" id="phoneBubble">Semangat Mas!</div>
+          </div>
+          <div class="phone-chat-view" id="phoneChatView">
+            <div class="chat-msg chat-in" id="chatIn1">Mas, lagi di mana?</div>
+            <div class="chat-msg chat-out" id="chatOut1">Lagi narik nih, bentar lagi pulang!</div>
+            <div class="chat-msg chat-in" id="chatIn2" style="display:none"></div>
+            <div class="chat-typing" id="chatTyping">mengetik...</div>
+          </div>
         </div>
       </div>
 
@@ -933,7 +991,7 @@
       { latar: 'tempat', tempat: 'PINGGIR JALAN', warna: 'ungu', dimas: 'dorong', tokoh: 'tidak', aksi: 'jalan', waktu: 'sore', cuaca: 'gerimis', label: 'Usaha Dimas', judul: 'Pantang Menyerah' },
       { latar: 'jalan',      dimas: 'bonceng', tokoh: 'artis',  aksi: 'senang', waktu: 'sore',  cuaca: 'pelangi',  label: 'Puncak Cerita',  judul: 'Dapat Tip Besar!' },
       { latar: 'tempat', tempat: 'PARKIRAN RUKO', warna: 'biru', dimas: 'makanan', tokoh: 'tidak', aksi: 'senang', waktu: 'sore', cuaca: 'pelangi', label: 'Hasil Hari Ini', judul: 'Alhamdulillah', kartuUang: '+ Rp 72.000' },
-      { latar: 'jalan',      dimas: 'motor',   tokoh: 'tidak',  aksi: 'senang', waktu: 'malam', cuaca: 'cerah',    label: 'Tabungan Naik',  judul: '', hp: { judul: 'Sari', pesan: 'Semangat terus Mas!' } },
+      { latar: 'jalan',      dimas: 'berdiri', tokoh: 'tidak',  aksi: 'senang', waktu: 'malam', cuaca: 'cerah',    label: 'Tabungan Naik',  judul: '', hp: { judul: 'Sari', call: false, pesan: 'Mas, hari ini dapet banyak?', balas: 'Alhamdulillah nambah buat kita!', pesan2: 'Hati-hati di jalan ya Mas' } },
       { latar: 'tempat', tempat: 'PANGKALAN OJOL', warna: 'merah', dimas: 'motor', tokoh: 'jarwo', aksi: 'masuk', waktu: 'malam', cuaca: 'cerah', label: 'Bersambung', judul: 'Dimas Narik' }
     ]
   };
@@ -1655,21 +1713,55 @@
       }
     }
 
-    // Layar HP: chat atau video call. Saat video call, HP berdering dulu, lalu Dimas menoleh dan mengangkat tangan ke arah HP
+    // Layar HP: Video Call (avatar dinamis + timer) ATAU Chat 2 Arah (balon kiri-kanan + mengetik)
     if (a.latar === 'hp' || a.hp) {
-      const call = !!(a.hp && a.hp.call);
+      const hp = a.hp || {};
+      const call = !!hp.call;
+      const dari = hp.judul || hp.dari || 'Sari';
       el.phone.classList.add('show');
-      el.phoneHead.textContent = call ? `Video call · ${(a.hp && a.hp.judul) || 'Sari'}` : ((a.hp && a.hp.judul) || 'Pesan');
-      el.phoneHead.style.background = call ? 'var(--accent-red)' : '';
-      el.phoneHead.style.boxShadow = call ? '0 6px 0 #A82E1E' : '';
-      el.phoneMsg.textContent = call && lt < 1.2 ? 'Berdering…' : ((a.hp && a.hp.pesan) || '');
-      const up = Math.max(0, (1 - clamp01(lt / 0.5)) * 260);
-      const ring = call && lt < 1.2 ? Math.sin(lt * 60) * 6 : 0;
+      el.phoneHead.textContent = call ? `Video Call · ${dari}` : `Chat · ${dari}`;
+      el.phoneHead.style.background = call ? 'var(--accent-red)' : 'var(--ojol-green)';
+      el.phoneHead.style.boxShadow = call ? '0 6px 0 #A82E1E' : '0 6px 0 #2E7D50';
+
+      const callView = $('phoneCallView'), chatView = $('phoneChatView');
+      if (call) {
+        callView.style.display = 'flex';
+        chatView.style.display = 'none';
+        const callerKey = /ibu|mak/i.test(dari) ? 'ibu' : /harjo|bapak/i.test(dari) ? 'harjo' : /jarwo/i.test(dari) ? 'jarwo' : /ratmi|kos/i.test(dari) ? 'ratmi' : 'sari';
+        const avatarMap = {
+          sari: '<svg width="190" height="190" viewBox="0 0 180 180"><path d="M40 80 A50 55 0 0 1 140 80 L146 145 L34 145 Z" fill="#E8503A"/><circle cx="90" cy="82" r="35" fill="#E09A63"/><rect x="44" y="132" width="92" height="46" rx="20" fill="#FFF4E0"/></svg>',
+          ibu: '<svg width="190" height="190" viewBox="0 0 180 180"><path d="M40 80 A50 55 0 0 1 140 80 L146 145 L34 145 Z" fill="#2F6E52"/><circle cx="90" cy="82" r="35" fill="#D4884E"/><rect x="44" y="132" width="92" height="46" rx="20" fill="#3F8F6B"/></svg>',
+          harjo: '<svg width="190" height="190" viewBox="0 0 180 180"><circle cx="90" cy="82" r="36" fill="#D4884E"/><rect x="52" y="34" width="76" height="32" rx="8" fill="#1A1526"/><rect x="44" y="130" width="92" height="48" rx="20" fill="#8A5A2E"/></svg>',
+          jarwo: '<svg width="190" height="190" viewBox="0 0 180 180"><circle cx="90" cy="82" r="36" fill="#D4884E"/><path d="M52 74 A40 32 0 0 1 128 74 Z" fill="#221838"/><path d="M66 96 Q90 86 114 96 Q102 106 90 100 Q78 106 66 96 Z" fill="#221838"/><rect x="44" y="130" width="92" height="48" rx="20" fill="#3B875C"/></svg>',
+          ratmi: '<svg width="190" height="190" viewBox="0 0 180 180"><circle cx="90" cy="82" r="36" fill="#E09A63"/><path d="M52 76 A38 34 0 0 1 128 76 Z" fill="#3A2A2A"/><circle cx="72" cy="46" r="10" fill="#F2A93B"/><circle cx="108" cy="46" r="10" fill="#F2A93B"/><rect x="44" y="130" width="92" height="48" rx="20" fill="#D86A8C"/></svg>'
+        };
+        $('phoneAvatar').innerHTML = avatarMap[callerKey] || avatarMap.sari;
+        $('phoneTimer').textContent = lt < 1.1 ? 'Berdering…' : `00:0${Math.min(9, Math.floor(lt))}`;
+        el.phoneMsg.textContent = lt < 1.1 ? 'Panggilan masuk…' : (hp.pesan || 'Halo Mas, lagi di mana?');
+      } else {
+        callView.style.display = 'none';
+        chatView.style.display = 'flex';
+        const c1 = $('chatIn1'), c2 = $('chatOut1'), c3 = $('chatIn2'), typ = $('chatTyping');
+        c1.textContent = hp.pesan || 'Mas, aman hari ini?';
+        c2.textContent = hp.balas || 'Aman, bentar lagi beres!';
+        c1.style.display = lt >= 0.25 ? 'block' : 'none';
+        c2.style.display = lt >= 1.7 && hp.balas ? 'block' : 'none';
+        if (hp.pesan2) {
+          c3.textContent = hp.pesan2;
+          c3.style.display = lt >= 3.2 ? 'block' : 'none';
+        } else {
+          c3.style.display = 'none';
+        }
+        typ.style.display = (lt > 1.0 && lt < 1.7) || (hp.pesan2 && lt > 2.5 && lt < 3.2) ? 'block' : 'none';
+        typ.textContent = lt < 1.7 ? 'Dimas mengetik…' : `${dari} mengetik…`;
+      }
+
+      const up = Math.max(0, (1 - clamp01(lt / 0.45)) * 260);
+      const ring = call && lt < 1.1 ? Math.sin(lt * 60) * 6 : 0;
       el.phone.style.transform = a.latar === 'hp'
-        ? `translate(-330px, ${(-260 + up).toFixed(1)}px) scale(1.7) rotate(-2deg)`
-        : `translate(${ring.toFixed(1)}px, ${(up + Math.sin(current * 2) * 4).toFixed(1)}px) rotate(${(3 + ring * 0.5).toFixed(2)}deg)`;
-      // Dimas menghadap HP (sebelah kanan) dan mengangkat tangan
-      if (call && lt > 1.0) {
+        ? `translate(-280px, ${(-220 + up).toFixed(1)}px) scale(1.45) rotate(-1.5deg)`
+        : `translate(${ring.toFixed(1)}px, ${(up + Math.sin(current * 2) * 4).toFixed(1)}px) rotate(${(2.5 + ring * 0.4).toFixed(2)}deg)`;
+      if (lt > 0.9) {
         const turn = 10 + Math.sin(lt * 3) * 3;
         if (standHead) standHead.style.transform = `rotate(${turn}deg)`;
         if (rideHead) rideHead.style.transform = `rotate(${turn}deg)`;
@@ -1723,7 +1815,7 @@
     // Penutup: teaser + ajakan follow selalu ada
     if (idx === 8) {
       const tz = (EPISODE.teaser || '').replace(/^besok:\s*/i, '');
-      el.outroMain.textContent = `Besok: ${tz}`;
+      el.outroMain.textContent = `Episode Berikutnya: ${tz}`;
       el.outroCta.textContent = 'Follow biar nggak ketinggalan!';
       el.outro.classList.add('show');
     }
@@ -1740,10 +1832,10 @@
   // Pola bawaan per adegan kalau data lama tidak menyebut tokoh/aksi
   const OLD_DEFAULT = [
     { dimas: 'motor', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'berdiri', tokoh: 'tidak', aksi: 'masuk' },
-    { dimas: 'berdiri', tokoh: 'parkir', aksi: 'muncul' }, { dimas: 'motor', tokoh: 'parkir', aksi: 'kaget' },
-    { dimas: 'dorong', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'motor', tokoh: 'parkir', aksi: 'muncul' },
+    { dimas: 'berdiri', tokoh: 'tidak', aksi: 'muncul' }, { dimas: 'motor', tokoh: 'tidak', aksi: 'kaget' },
+    { dimas: 'dorong', tokoh: 'tidak', aksi: 'jalan' }, { dimas: 'motor', tokoh: 'tidak', aksi: 'muncul' },
     { dimas: 'motor', tokoh: 'tidak', aksi: 'sedih' }, { dimas: 'motor', tokoh: 'tidak', aksi: 'senang' },
-    { dimas: 'motor', tokoh: 'jarwo', aksi: 'masuk' }];
+    { dimas: 'berdiri', tokoh: 'tidak', aksi: 'masuk' }];
   const num = (v, d) => { if (typeof v === 'number') return v; const n = parseInt(String(v || '').replace(/[^0-9-]/g, ''), 10); return isNaN(n) ? d : n; };
   window.loadEpisodeData = function (d) {
     if (!d) return;
@@ -1764,11 +1856,17 @@
       EPISODE.adegan = d.scenes.slice(0, 9).map((sc, i) => {
         const bg = String(sc.bg || 'jalan').toLowerCase();
         const a = Object.assign({}, OLD_DEFAULT[i], { label: sc.badge || '', judul: sc.headline || '', kartuUang: sc.moneyCard || '' });
-        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu', 'cuaca', 'baju', 'ikon', 'macet', 'emosi', 'order'].forEach((k) => { if (sc[k]) a[k] = sc[k]; });
+        ['dimas', 'tokoh', 'tokoh2', 'aksi', 'lingkungan', 'waktu', 'cuaca', 'baju', 'ikon', 'macet', 'emosi', 'order'].forEach((k) => { if (sc[k] !== undefined && sc[k] !== null && sc[k] !== '') a[k] = sc[k]; });
         if (sc.dimas && !sc.tokoh) a.tokoh = 'tidak'; // data baru tanpa tokoh = memang tidak ada tokoh
         a.tempatKey = bg;
         if (sc.hp && (sc.hp.pesan || sc.hp.dari || sc.hp.judul)) {
-          a.hp = { judul: sc.hp.judul || sc.hp.dari || 'Pesan', pesan: sc.hp.pesan || '', call: !!sc.hp.call };
+          a.hp = {
+            judul: sc.hp.judul || sc.hp.dari || 'Pesan',
+            pesan: sc.hp.pesan || '',
+            balas: sc.hp.balas || '',
+            pesan2: sc.hp.pesan2 || '',
+            call: !!sc.hp.call
+          };
         }
         if (bg === 'minimarket' || bg === 'semak') a.latar = bg;
         else if (PLACE_NAMES[bg]) { a.latar = 'tempat'; a.tempat = PLACE_NAMES[bg][0]; a.warna = PLACE_NAMES[bg][1]; }
