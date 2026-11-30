@@ -843,7 +843,12 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
     const gapPerScene = 0.35;
     const alignedSlots = [];
     let cursor = 0;
-    const inputs = [], filterParts = [], voiceLabels = [], sfxLabels = [];
+
+    // Bangun track suara berurutan per adegan terlebih dahulu menjadi 1 file WAV bersih (voice_track.wav)
+    const voiceTrackPath = `audio_clips/voice_track_ep${epDigits || 'x'}.wav`;
+    const vTrackInputs = [];
+    const vTrackFilters = [];
+    const vTrackPads = [];
 
     for (let i = 0; i < clips.length; i++) {
       const segDur = Math.max(1.2, clips[i].rawSegDur);
@@ -851,44 +856,52 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
       const end = Number((start + segDur + gapPerScene).toFixed(3));
       alignedSlots.push({ start, end, duration: Number((end - start).toFixed(3)) });
 
-      // Pasang SFX di awal tiap adegan
-      const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
-      const sfxName = scenes[i]?.order ? 'ting' : baseSfx;
-      if (sfxName && sfxFiles[sfxName]) {
-        const sfxIdx = inputs.length, sfxDelay = Math.round(start * 1000);
-        inputs.push(`-i "${sfxFiles[sfxName]}"`);
-        filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.35[sfx${sfxIdx}]`);
-        sfxLabels.push(`[sfx${sfxIdx}]`);
-      }
-
-      // Masukkan potongan suara adegan i tepat di slotnya (sedikit delay 0.12s setelah SFX)
-      const vIdx = inputs.length;
       const vDelay = Math.round((start + 0.12) * 1000);
-      inputs.push(`-i "${clips[i].path}"`);
-      filterParts.push(`[${vIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,adelay=${vDelay}|${vDelay},volume=0.95[v${vIdx}]`);
-      voiceLabels.push(`[v${vIdx}]`);
-
+      vTrackInputs.push(`-i "${clips[i].path}"`);
+      vTrackFilters.push(`[${i}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,adelay=${vDelay}:all=1,volume=0.95[vt${i}]`);
+      vTrackPads.push(`[vt${i}]`);
       cursor = end;
     }
 
     const videoDur = Number(Math.min(60.0, Math.max(15, cursor + 0.5)).toFixed(2));
-    // Pastikan slot terakhir tidak melebihi videoDur
     if (alignedSlots.length > 0) {
       alignedSlots[alignedSlots.length - 1].end = videoDur;
       alignedSlots[alignedSlots.length - 1].duration = Number(
         Math.max(1.0, videoDur - alignedSlots[alignedSlots.length - 1].start).toFixed(3)
       );
     }
-    console.log(`   [Potong & Sinkron] MP3 diperlambat (${tempoVal.toFixed(2)}x), dipotong 9 adegan -> Durasi video sinkron: ${videoDur.toFixed(2)} dtk.`);
 
-    const voiceBus = `${voiceLabels.join('')}amix=inputs=${voiceLabels.length}:duration=longest:normalize=0,apad=whole_dur=${videoDur},atrim=0:${videoDur},asplit=2[voice_main][voice_sc]`;
+    if (vTrackInputs.length > 0) {
+      const vtMix = `${vTrackFilters.join(';')};${vTrackPads.join('')}amix=inputs=${vTrackPads.length}:duration=longest:normalize=0,atrim=0:${videoDur},apad=whole_dur=${videoDur}[vout]`;
+      execSync(`ffmpeg -y ${vTrackInputs.join(' ')} -filter_complex "${vtMix}" -map "[vout]" -t ${videoDur} -c:a pcm_s16le "${voiceTrackPath}"`);
+    }
 
-    // Input BGM dipotong pas sesuai durasi video + fade out halus 0.8 dtk di akhir
+    // Gabungkan voiceTrack + BGM (dengan sidechain ducking) + SFX tiap adegan
+    const inputs = [], filterParts = [], sfxLabels = [];
+
+    const vIdx = inputs.length;
+    inputs.push(`-i "${voiceTrackPath}"`);
+    filterParts.push(`[${vIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
+
     const useCustom = fs.existsSync(customBgmPath);
     const bgmIdx = inputs.length;
     inputs.push(`-stream_loop -1 -i "${useCustom ? customBgmPath : autoBgmPath}"`);
     const fadeStart = Math.max(0, videoDur - 0.8).toFixed(2);
-    filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${useCustom ? '0.45' : '1.05'},atrim=0:${videoDur},afade=t=out:st=${fadeStart}:d=0.8[bgm_raw]`);
+    filterParts.push(`[${bgmIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,volume=${useCustom ? '0.45' : '1.05'},atrim=0:${videoDur},afade=t=out:st=${fadeStart}:d=0.8[bgm_raw]`);
+
+    for (let i = 0; i < alignedSlots.length; i++) {
+      const slot = alignedSlots[i];
+      const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
+      const sfxName = scenes[i]?.order ? 'ting' : baseSfx;
+      if (sfxName && sfxFiles[sfxName]) {
+        const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
+        inputs.push(`-i "${sfxFiles[sfxName]}"`);
+        filterParts.push(`[${sfxIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,adelay=${sfxDelay}:all=1,volume=1.35[sfx${sfxIdx}]`);
+        sfxLabels.push(`[sfx${sfxIdx}]`);
+      }
+    }
+
+    console.log(`   [Potong & Sinkron] MP3 diperlambat (${tempoVal.toFixed(2)}x), dipotong 9 adegan -> Durasi video sinkron: ${videoDur.toFixed(2)} dtk.`);
 
     const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.04:ratio=2.8:attack=40:release=260[bgm_ducked]`;
     const finalMixInputs = ['[voice_main]', '[bgm_ducked]', ...sfxLabels];
@@ -896,9 +909,9 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
 
     execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t ${videoDur} -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
     return {
-      label: `Suara Utuh (${path.basename(fullVoice)}, ${videoDur.toFixed(1)}s) + BGM & SFX`,
+      label: `Suara Utuh Dipotong 9 Adegan (${path.basename(fullVoice)}, ${videoDur.toFixed(1)}s) + BGM & SFX`,
       duration: videoDur,
-      slots: dynSlots
+      slots: alignedSlots
     };
   }
 
