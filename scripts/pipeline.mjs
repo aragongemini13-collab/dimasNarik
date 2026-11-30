@@ -17,7 +17,7 @@ const saAuth = new google.auth.GoogleAuth({
   credentials,
   scopes: [
     'https://www.googleapis.com/auth/spreadsheets',
-    'https://www.googleapis.com/auth/drive.file'
+    'https://www.googleapis.com/auth/drive'
   ]
 });
 const sheets = google.sheets({ version: 'v4', auth: saAuth });
@@ -36,9 +36,12 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 const DRIVE_FOLDER_ID = process.env.DRIVE_FOLDER_ID;
+const DRIVE_AUDIO_FOLDER_ID = process.env.DRIVE_AUDIO_FOLDER_ID || process.env.DRIVE_FOLDER_ID;
 const DRIVE_WEBHOOK_URL = process.env.DRIVE_WEBHOOK_URL;
 const SHEET_NAME = process.env.SHEET_NAME || 'Checklist_Episode';
 const ARC_SHEET = process.env.ARC_SHEET_NAME || 'Roadmap_Arc';
+// Mode pipeline: 'auto' (otomatis cek suara di Drive: belum ada -> buat naskah, sudah ada -> render), 'script' (manual naskah saja), 'render' (manual render), 'full' (otomatis penuh dengan fallback TTS)
+const PIPELINE_MODE = (process.env.PIPELINE_MODE || 'auto').toLowerCase();
 
 // Kolom di Checklist_Episode (A=0)
 const COL = {
@@ -55,7 +58,7 @@ const WAKTU = ['pagi', 'siang', 'sore', 'malam'];
 const CUACA = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'badai', 'banjir', 'berangin', 'pelangi', 'berkabut'];
 const BAJU = ['ojol', 'kaos', 'kemeja', 'batik', 'jashujan', 'celemek', 'pengantin'];
 // Label kecil tetap per adegan: memakai "Episode X" (bukan "Hari ke-X")
-const BADGE_TETAP = (epNum, naik) => [`Episode ${epNum}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Apes', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', 'Bersambung'];
+const BADGE_TETAP = (epNum, naik) => [`Episode ${epNum}`, 'Awal Cerita', 'Masalah Muncul', 'Makin Parah', 'Usaha Dimas', 'Puncak Cerita', 'Hasil Hari Ini', naik ? 'Tabungan Naik' : 'Tabungan Turun', `Next: Ep ${epNum + 1}`];
 const TOKOH = ['tidak', 'parkir', 'jarwo', 'ratmi', 'harjo', 'penumpang', 'sari', 'ibu', 'rina', 'hendra', 'pedagang', 'pelanggan', 'satpam', 'ondel',
   'mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis', 'bapak', 'dokter', 'artis', 'kurir', 'chef'];
 const PENUMPANG_JENIS = ['mahasiswa', 'emak', 'kantoran', 'mbak', 'nenek', 'pelajar', 'turis', 'bapak', 'dokter', 'artis', 'kurir', 'chef'];
@@ -65,19 +68,20 @@ const AKSI = ['jalan', 'masuk', 'kaget', 'muncul', 'sedih', 'senang', 'diam'];
 
 // Struktur 9 adegan terkunci sesuai Panduan Produksi (total 60 detik)
 const SCENE_TIMINGS = [
-  { start: 0.0,  duration: 5.0, sfx: 'pop',    rate: '-2%', pitch: '-4Hz' }, // 1. Hook & judul
-  { start: 5.0,  duration: 7.0, sfx: 'whoosh', rate: '-1%', pitch: '-3Hz' }, // 2. Situasi awal
-  { start: 12.0, duration: 6.0, sfx: 'ting',   rate: '+4%', pitch: '-2Hz' }, // 3. Masalah muncul
-  { start: 18.0, duration: 7.0, sfx: 'pop',    rate: '+6%', pitch: '-1Hz' }, // 4. Makin parah
-  { start: 25.0, duration: 6.0, sfx: 'whoosh', rate: '-3%', pitch: '-5Hz' }, // 5. Usaha Dimas
-  { start: 31.0, duration: 8.0, sfx: 'boom',   rate: '+7%', pitch: '+0Hz' }, // 6. Puncak
-  { start: 39.0, duration: 6.5, sfx: 'pop',    rate: '-5%', pitch: '-6Hz' }, // 7. Hasil (kartu uang)
-  { start: 45.5, duration: 7.0, sfx: 'ting',   rate: '+0%', pitch: '-3Hz' }, // 8. Tabungan berubah
-  { start: 52.5, duration: 7.5, sfx: 'pop',    rate: '+3%', pitch: '-2Hz' }  // 9. Bersambung
+  { start: 0.0,  duration: 5.0, sfx: 'pop',    rate: '+0%', pitch: '-1Hz' }, // 1. Hook & judul
+  { start: 5.0,  duration: 7.0, sfx: 'whoosh', rate: '+1%', pitch: '+0Hz' }, // 2. Situasi awal
+  { start: 12.0, duration: 6.0, sfx: 'ting',   rate: '+3%', pitch: '+1Hz' }, // 3. Masalah muncul
+  { start: 18.0, duration: 7.0, sfx: 'pop',    rate: '+4%', pitch: '+1Hz' }, // 4. Makin parah
+  { start: 25.0, duration: 6.0, sfx: 'whoosh', rate: '-1%', pitch: '-1Hz' }, // 5. Usaha Dimas
+  { start: 31.0, duration: 8.0, sfx: 'boom',   rate: '+4%', pitch: '+2Hz' }, // 6. Puncak
+  { start: 39.0, duration: 6.5, sfx: 'pop',    rate: '-2%', pitch: '-2Hz' }, // 7. Hasil (kartu uang)
+  { start: 45.5, duration: 7.0, sfx: 'ting',   rate: '+0%', pitch: '-1Hz' }, // 8. Tabungan berubah
+  { start: 52.5, duration: 7.5, sfx: 'pop',    rate: '+2%', pitch: '+0Hz' }  // 9. Bersambung
 ];
 
 const FALLBACK_TEXT_MODELS = ['gemini-2.5-pro', 'gemini-2.5-flash'];
 const TTS_VOICE = process.env.TTS_VOICE || 'id-ID-ArdiNeural';          // narator & tokoh pria
+const TTS_VOICE_FEMALE = process.env.TTS_VOICE_FEMALE || 'id-ID-GadisNeural'; // suara Sari/Ibu/Bu Ratmi
 const FPS = 30;
 const TOTAL_SECONDS = 60;
 
@@ -169,7 +173,7 @@ function normalizeScript(parsed, ep) {
 
   parsed.scenes = parsed.scenes.map((s, i) => {
     const scene = { ...s };
-    scene.bg = pick(scene.bg, LATAR, i === 8 ? 'pangkalan' : 'jalan');
+    scene.bg = pick(scene.bg, LATAR, 'jalan');
     scene.dimas = pick(scene.dimas, DIMAS, DEFAULT_DIMAS[i]);
     scene.tokoh = pick(scene.tokoh, TOKOH, 'tidak');
     scene.aksi = pick(scene.aksi, AKSI, DEFAULT_AKSI[i]);
@@ -302,7 +306,13 @@ function normalizeScript(parsed, ep) {
     const hpIn = scene.hp && typeof scene.hp === 'object' ? scene.hp : null;
     if (hpIn || isCall || isChat) {
       const dari = (hpIn && (hpIn.dari || hpIn.judul)) || (/sari/.test(words) ? 'Sari' : /harjo|bapak/.test(words) ? 'Pak Harjo' : /ibu|mak\b/.test(words) ? 'Ibu' : 'Pesan Masuk');
-      scene.hp = { judul: dari, pesan: String((hpIn && hpIn.pesan) || '').split(/\s+/).slice(0, 6).join(' '), call: (hpIn && hpIn.call === true) || isCall };
+      scene.hp = {
+        judul: dari,
+        pesan: String((hpIn && hpIn.pesan) || '').split(/\s+/).slice(0, 10).join(' '),
+        balas: String((hpIn && hpIn.balas) || '').split(/\s+/).slice(0, 10).join(' '),
+        pesan2: String((hpIn && hpIn.pesan2) || '').split(/\s+/).slice(0, 10).join(' '),
+        call: (hpIn && hpIn.call === true) || isCall
+      };
       if (scene.tokoh === 'sari' && dari === 'Sari') scene.tokoh = 'tidak';
       if (scene.dimas === 'motor' && scene.aksi === 'jalan') scene.aksi = 'diam'; // jangan main HP sambil melaju
     } else {
@@ -364,8 +374,8 @@ function normalizeScript(parsed, ep) {
   // Aturan tetap yang tidak boleh diubah Gemini
   parsed.scenes[0].badge = `Episode ${epNumClean}`;
   parsed.scenes[7].headline = ''; // template menampilkan angka saldo yang bergerak
-  parsed.scenes[8].badge = 'Bersambung';
-  parsed.scenes[8].headline = 'DIMAS NARIK';
+  parsed.scenes[8].badge = `Episode ${epNumClean + 1}`;
+  if (!parsed.scenes[8].headline || parsed.scenes[8].headline === 'DIMAS NARIK') parsed.scenes[8].headline = 'BERSAMBUNG...';
 
   // Kartu uang adegan 7 wajib ada; kalau kosong, pakai selisih saldo
   if (!/\d/.test(parsed.scenes[6].moneyCard)) {
@@ -439,9 +449,12 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - tokoh2: tokoh kedua yang BERDIRI di dekat Dimas (misalnya tukang parkir saat Dimas sedang membonceng penumpang), pilih dari daftar tokoh
 - tokoh: ${TOKOH.join(' | ')} (penumpang dibedakan: mahasiswa, emak = ibu-ibu, kantoran = pegawai kantor, mbak = karyawati muda, nenek, pelajar, turis, bapak = bapak-bapak berkumis/peci, dokter = dokter berjas putih, artis = seleb berkacamata hitam, kurir = kurir paket, chef = koki bertopi putih; parkir = tukang parkir, jarwo = Bang Jarwo, ratmi = Bu Ratmi ibu kos, harjo = Pak Harjo ayah Sari, sari = Sari, ibu = ibu Dimas, rina = Mbak Rina pemilik katering, hendra = Koko Hendra pesaing usaha, pedagang = pedagang pasar, pelanggan = pembeli/pelanggan, satpam = satpam, penumpang = penumpang umum)
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
-- VARIASI WAJIB: dua adegan berturut-turut tidak boleh punya kombinasi bg + dimas + tokoh yang sama. Selang-seling: naik motor, berdiri, dorong; ganti tokoh atau latar; pakai aksi yang berbeda-beda (masuk, kaget, muncul, sedih, senang).
+- VARIASI WAJIB: setiap adegan harus terasa beda! Jangan pakai latar (bg) yang sama di dua adegan berturut-turut, dan jangan selalu pakai pola motor->berdiri->parkir. Selang-seling: makanan (box makanan), bonceng (dengan penumpang berbeda-beda), berdiri, dorong; ganti latar (minimarket, pasar, warteg, stasiun, halte, kos, rumah, bengkel, klinik, sekolah, spbu); ganti waktu/cuaca.
 - ORDERAN MASUK: kalau adegan menampilkan orderan baru yang penting untuk cerita (orderan pertama, aneh, besar, atau dibatalkan), isi field "order": {"jemput": "nama tempat singkat", "tujuan": "nama tempat singkat", "ongkos": "Rp 12.000", "catatan": "catatan penumpang maks 8 kata, boleh lucu, atau kosong", "batal": false}. Maksimal 2 adegan per episode. Jangan sebut merek aplikasi. Selain itu "order": null.
-- TELEPON/VIDEO CALL/CHAT: tokoh yang menelepon TIDAK berdiri di sebelah Dimas. Isi field "hp": {"dari": "Sari", "pesan": "maks 6 kata isi pesan/ucapan", "call": true untuk video call/telepon, false untuk chat}, dan tokoh = "tidak". Dimas tidak boleh sedang melaju saat memegang HP.
+- VIDEO CALL & CHAT 2 ARAH (WAJIB MINIMAL 1 ADEGAN PER EPISODE):
+  - Kalau adegan Video Call ("call": true): isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "ucapan spesifik & variatif maks 10 kata sesuai cerita hari ini — JANGAN cuma 'Semangat Mas!'", "balas": "", "pesan2": "", "call": true}.
+  - Kalau adegan Chat ("call": false): buat percakapan 2 arah yang seru! Isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "chat masuk maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "balasan lanjutan opsional maks 8 kata", "call": false}.
+  - Saat adegan HP, set tokoh = "tidak" dan Dimas tidak boleh sedang melaju ("berdiri" atau "motor" dengan aksi "diam").
 - LOGIKA NYATA: penumpang yang sedang diantar = dimas "bonceng" + tokoh penumpang (bukan berdiri/jalan). Tempat sepi = lingkungan "sepi" (tanpa gedung). Tukang parkir yang muncul saat Dimas membonceng = tokoh2 "parkir". Hujan/malam = isi waktu.
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
 
@@ -454,10 +467,11 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 6. Puncak (8 dtk): momen paling lucu/apes, headline paling heboh.
 7. Hasil (6.5 dtk): moneyCard WAJIB, format "+ Rp 72.000" atau "- Rp 10.000".
 8. Tabungan berubah (7 dtk): dubbing menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?"
-9. Bersambung (7.5 dtk): bg "pangkalan" atau tempat lain yang cocok dengan teaser; buat CLIFFHANGER yang bikin penonton penasaran menunggu episode berikutnya sesuai teaser + akhiri dengan "Follow ya!"
+9. Bersambung (7.5 dtk): WAJIB sesuaikan bg, dimas, tokoh, dan headline (maks 4 kata, JANGAN tulis "DIMAS NARIK") dengan isi teaser episode berikutnya! Contoh: kalau teaser soal Sari/Pak Harjo -> tokoh "sari"/"harjo" atau pakai "hp"; kalau soal kos -> bg "kos" + tokoh "ratmi". Buat CLIFFHANGER bikin penasaran + akhiri dubbing dengan "Follow ya!"
 
-== EMOSI CERITA (WAJIB) ==
-- Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak DAN SATU momen yang bikin penonton iba/terharu. Jangan datar.
+== PLOT TWIST & EMOSI CERITA (WAJIB BIAR TIDAK BOSAN) ==
+- JANGAN BIKIN CERITA MONOTON! Setiap episode wajib punya **1 PLOT TWIST tak terduga** di adegan 5 atau 6 (contoh: pelanggan galak ternyata ngasih tip besar, orderan fiktif ternyata dari Sari, ban bocor malah ketemu rezeki, atau salah alamat yang bikin ngakak).
+- Setiap episode wajib punya minimal SATU momen kocak yang bikin ngakak, SATU adegan Chat/Video Call yang hidup, DAN SATU momen yang bikin penonton iba/terharu.
 - Nada utama episode ini: ${parseInt(ep.digits, 10) % 2 ? 'KOMEDI (puncak di adegan 6 harus lucu, momen haru kecil di adegan 7 atau 8)' : 'HARU (puncak di adegan 6 menyentuh, tetap ada satu momen lucu di adegan 3-5)'}.
 - Bahan komedi: salah paham, penumpang aneh, timing apes yang absurd, Dimas sok pede lalu gagal, Bang Jarwo sok tahu, plesetan, reaksi berlebihan.
 - Bahan haru: Dimas menahan lapar demi tabungan, mengalah untuk orang lain, kebaikan kecil dari orang asing, telepon ibu di kampung, kesepian di kos, kerja keras yang tidak terlihat, mimpi melamar Sari.
@@ -651,11 +665,83 @@ function getAudioDuration(filePath) {
 }
 
 // Suara per adegan dari edge-tts, dipasang tepat di awal adegannya, musik turun otomatis saat ada suara
-async function buildSyncedAudio(browser, scenes, finalAudioPath) {
+function findFullVoiceFile(epDigits) {
+  const exts = ['wav', 'mp3', 'm4a', 'ogg', 'flac'];
+  const candidates = [];
+  for (const ext of exts) {
+    candidates.push(
+      `audio/ep${epDigits}.${ext}`,
+      `audio/Ep${epDigits}.${ext}`,
+      `audio/${epDigits}.${ext}`,
+      `audio/ep${epDigits}/full.${ext}`,
+      `audio/ep${epDigits}/voice.${ext}`,
+      `audio/ep${epDigits}/suara.${ext}`
+    );
+  }
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+function findLocalVoiceClip(epDigits, sceneIndex) {
+  const num = sceneIndex + 1;
+  const dirs = [`audio/ep${epDigits}`, `audio/Ep${epDigits}`, `audio/${epDigits}`];
+  const exts = ['wav', 'mp3', 'm4a', 'ogg', 'flac'];
+  for (const dir of dirs) {
+    for (const ext of exts) {
+      const p1 = path.join(dir, `scene_${num}.${ext}`);
+      const p2 = path.join(dir, `${num}.${ext}`);
+      if (fs.existsSync(p1)) return p1;
+      if (fs.existsSync(p2)) return p2;
+    }
+  }
+  return null;
+}
+
+async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', prefetchedVoice = null) {
   fs.mkdirSync('audio_clips', { recursive: true });
   const autoBgmPath = 'sfx_clips/marimba_120bpm_bgm.wav';
   const sfxFiles = await buildStudioAudioWithWebAudio(browser, autoBgmPath, 'sfx_clips');
   const customBgmPath = path.resolve('assets/bgm.mp3');
+
+  // --- MODE 1 FILE SUARA UTUH (cari di Google Drive dulu, lalu folder lokal audio/) ---
+  let fullVoice = prefetchedVoice || (epDigits ? await fetchVoiceFromDrive(epDigits) : null);
+  if (!fullVoice && epDigits) fullVoice = findFullVoiceFile(epDigits);
+  if (fullVoice) {
+    console.log(`   Memakai 1 file suara utuh: ${fullVoice}`);
+    const warmEq = 'highpass=f=85,lowpass=f=7800,equalizer=f=220:width_type=o:width=1.5:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=-1.5';
+    const inputs = [], filterParts = [], sfxLabels = [];
+
+    // Pasang SFX di tiap pergantian adegan
+    for (let i = 0; i < SCENE_TIMINGS.length; i++) {
+      const slot = SCENE_TIMINGS[i];
+      const sfxName = scenes[i]?.order ? 'ting' : slot.sfx;
+      if (sfxName && sfxFiles[sfxName]) {
+        const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
+        inputs.push(`-i "${sfxFiles[sfxName]}"`);
+        filterParts.push(`[${sfxIdx}:a]aresample=44100,adelay=${sfxDelay}|${sfxDelay},volume=1.35[sfx${sfxIdx}]`);
+        sfxLabels.push(`[sfx${sfxIdx}]`);
+      }
+    }
+
+    // Input suara utuh user (otomatis di-pad ke 60 detik & sedikit di-fit jika lewat 60 detik)
+    const vIdx = inputs.length;
+    inputs.push(`-i "${fullVoice}"`);
+    const actualDur = getAudioDuration(fullVoice);
+    const tempoFilter = actualDur > 60.5 ? `,atempo=${Math.min(1.25, actualDur / 59.5).toFixed(3)}` : '';
+    filterParts.push(`[${vIdx}:a]${warmEq}${tempoFilter},aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:60,apad=whole_dur=60,asplit=2[voice_main][voice_sc]`);
+
+    // Input BGM dengan sidechain ducking otomatis saat suara kamu masuk
+    const useCustom = fs.existsSync(customBgmPath);
+    const bgmIdx = inputs.length;
+    inputs.push(`-stream_loop -1 -i "${useCustom ? customBgmPath : autoBgmPath}"`);
+    filterParts.push(`[${bgmIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=${useCustom ? '0.45' : '1.05'},atrim=0:60[bgm_raw]`);
+
+    const duckedBgm = `[bgm_raw][voice_sc]sidechaincompress=threshold=0.04:ratio=2.8:attack=40:release=260[bgm_ducked]`;
+    const finalMixInputs = ['[voice_main]', '[bgm_ducked]', ...sfxLabels];
+    const filterComplex = `${filterParts.join(';')};${duckedBgm};${finalMixInputs.join('')}amix=inputs=${finalMixInputs.length}:duration=longest:normalize=0,alimiter=limit=0.95,apad=whole_dur=60[out]`;
+
+    execSync(`ffmpeg -y ${inputs.join(' ')} -filter_complex "${filterComplex}" -map "[out]" -t 60 -c:a libmp3lame -b:a 128k "${finalAudioPath}"`);
+    return `Suara Utuh (${path.basename(fullVoice)}) + BGM & SFX`;
+  }
 
   const inputs = [], filterParts = [], voiceLabels = [], sfxLabels = [];
 
@@ -673,17 +759,31 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath) {
     if (!cleanText) continue;
 
     const rawClip = `audio_clips/raw_${i}.mp3`, fitClip = `audio_clips/fit_${i}.wav`, tmpTxt = `audio_clips/line_${i}.txt`;
-    fs.writeFileSync(tmpTxt, cleanText, 'utf-8');
-    execSync(`edge-tts --voice "${TTS_VOICE}" --rate="${slot.rate}" --pitch="${slot.pitch}" --file "${tmpTxt}" --write-media "${rawClip}"`);
+    // Tambahkan jeda koma natural agar intonasi tidak kaku seperti robot
+    const naturalText = cleanText.replace(/\.\.\./g, ', ').replace(/!/g, '! ');
+    fs.writeFileSync(tmpTxt, naturalText, 'utf-8');
 
+    const localClip = epDigits ? findLocalVoiceClip(epDigits, i) : null;
+    if (localClip) {
+      console.log(`   Adegan ${i + 1}: memakai suara lokal -> ${localClip}`);
+      fs.copyFileSync(localClip, rawClip);
+    } else {
+      const hpCaller = String(scenes[i]?.hp?.judul || '');
+      const useFemale = scenes[i]?.hp?.call && /sari|ibu|ratmi|rina/i.test(hpCaller) && /^["']/.test(naturalText);
+      const chosenVoice = useFemale ? TTS_VOICE_FEMALE : TTS_VOICE;
+      execSync(`edge-tts --voice "${chosenVoice}" --rate="${slot.rate}" --pitch="${slot.pitch}" --file "${tmpTxt}" --write-media "${rawClip}"`);
+    }
+
+    // Filter EQ hangat ala mikrofon podcast untuk menghilangkan kesan suara robot/kaleng
+    const warmEq = 'highpass=f=85,lowpass=f=7800,equalizer=f=220:width_type=o:width=1.5:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=-1.5';
     const voiceOffset = slot.sfx ? 0.35 : 0.15;
     const maxAllowedDur = slot.duration - voiceOffset - 0.45;
     const actualDur = getAudioDuration(rawClip);
     if (actualDur > maxAllowedDur && maxAllowedDur > 0.8) {
-      const tempo = Math.min(1.38, actualDur / maxAllowedDur).toFixed(3);
-      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "atempo=${tempo},atrim=0:${maxAllowedDur.toFixed(2)},afade=t=out:st=${(maxAllowedDur - 0.12).toFixed(2)}:d=0.12,aresample=44100,pan=stereo|c0=c0|c1=c0" "${fitClip}"`);
+      const tempo = Math.min(1.28, actualDur / maxAllowedDur).toFixed(3);
+      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "${warmEq},atempo=${tempo},atrim=0:${maxAllowedDur.toFixed(2)},afade=t=out:st=${(maxAllowedDur - 0.12).toFixed(2)}:d=0.12,aresample=44100,pan=stereo|c0=c0|c1=c0" "${fitClip}"`);
     } else {
-      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "aresample=44100,pan=stereo|c0=c0|c1=c0" "${fitClip}"`);
+      execSync(`ffmpeg -y -i "${rawClip}" -filter:a "${warmEq},aresample=44100,pan=stereo|c0=c0|c1=c0" "${fitClip}"`);
     }
     const voiceDelayMs = Math.round((slot.start + voiceOffset) * 1000);
     const vIdx = inputs.length;
@@ -749,6 +849,88 @@ async function renderVideo(browser, templateData, audioPath, outputMp4) {
 }
 
 /* ------------------------------- Drive ------------------------------- */
+
+async function uploadAssetToDrive(filePath, fileName, mimeType, folderId) {
+  if (DRIVE_WEBHOOK_URL) {
+    const resp = await fetch(DRIVE_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileName, mimeType, folderId, base64: fs.readFileSync(filePath).toString('base64') })
+    });
+    const rawText = await resp.text();
+    try {
+      const json = JSON.parse(rawText);
+      if (json.ok && json.viewUrl) return json.viewUrl;
+    } catch {}
+  }
+  const driveRes = await drive.files.create({
+    supportsAllDrives: true,
+    requestBody: { name: fileName, parents: folderId ? [folderId] : undefined },
+    media: { mimeType, body: fs.createReadStream(filePath) },
+    fields: 'id, webViewLink'
+  });
+  return driveRes.data.webViewLink;
+}
+
+async function downloadDriveFileById(fileId, destPath) {
+  const res = await drive.files.get(
+    { fileId, alt: 'media', supportsAllDrives: true },
+    { responseType: 'arraybuffer' }
+  );
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  fs.writeFileSync(destPath, Buffer.from(res.data));
+  return destPath;
+}
+
+async function fetchVoiceFromDrive(epDigits) {
+  if (!DRIVE_AUDIO_FOLDER_ID) return null;
+  try {
+    const res = await drive.files.list({
+      q: `'${DRIVE_AUDIO_FOLDER_ID}' in parents and trashed = false`,
+      fields: 'files(id, name, mimeType, modifiedTime)',
+      orderBy: 'modifiedTime desc',
+      pageSize: 100,
+      includeItemsFromAllDrives: true,
+      supportsAllDrives: true
+    });
+    const files = res.data.files || [];
+    const audioExtRe = /\.(wav|mp3|m4a|ogg|flac|aac)$/i;
+    const epRe = new RegExp(`(^|[^0-9])(ep|episode)?[_\s-]*0*${epDigits}([^0-9]|$)`, 'i');
+    const match = files.find((f) =>
+      (audioExtRe.test(f.name) || String(f.mimeType || '').startsWith('audio/')) &&
+      epRe.test(f.name.replace(audioExtRe, ''))
+    );
+    if (!match) return null;
+    const ext = (match.name.match(audioExtRe)?.[1] || 'wav').toLowerCase();
+    const dest = `audio_clips/drive_ep${epDigits}.${ext}`;
+    console.log(`   Menemukan suara di Google Drive: ${match.name} -> mengunduh...`);
+    return await downloadDriveFileById(match.id, dest);
+  } catch (err) {
+    console.warn('   Gagal membaca folder audio Google Drive:', err.message);
+    return null;
+  }
+}
+
+async function fetchScriptFromDrive(epDigits, destPath) {
+  if (!DRIVE_AUDIO_FOLDER_ID) return false;
+  try {
+    const res = await drive.files.list({
+      q: `'${DRIVE_AUDIO_FOLDER_ID}' in parents and name = 'script_ep${epDigits}.json' and trashed = false`,
+      fields: 'files(id, name)',
+      orderBy: 'modifiedTime desc',
+      pageSize: 5,
+      includeItemsFromAllDrives: true,
+      supportsAllDrives: true
+    });
+    const file = (res.data.files || [])[0];
+    if (!file) return false;
+    await downloadDriveFileById(file.id, destPath);
+    return true;
+  } catch (err) {
+    console.warn('   Gagal mengunduh script_ep dari Google Drive:', err.message);
+    return false;
+  }
+}
 
 async function uploadVideoToDrive(filePath, fileName) {
   if (DRIVE_WEBHOOK_URL) {
@@ -830,19 +1012,79 @@ async function main() {
     .map((r) => `${r[COL.episode]}: ${r[COL.judul] || ''} — ${r[COL.tema] || ''} (teaser: ${r[COL.teaser] || '-'}, saldo akhir ${r[COL.akhir] || '?'})`)
     .join('\n');
 
-  console.log(`Memproses ${row[COL.episode]} (Hari ke-${ep.day}): ${ep.judul || ep.tema}`);
+  console.log(`Memproses ${row[COL.episode]} (Mode: ${PIPELINE_MODE}): ${ep.judul || ep.tema}`);
   await updateCell(`J${sheetRowNum}`, 'Generating');
+
+  const workDir = `work/ep${ep.digits}`;
+  const scriptJsonPath = path.join(workDir, 'script.json');
+  const dubbingTxtPath = path.join(workDir, `dubbing_ep${ep.digits}.txt`);
 
   let browser;
   try {
-    console.log('2. Menulis naskah 9 adegan via Gemini...');
-    const { data: script, usedModel } = await generateScript(buildPrompt(ep, recap, prevTeaser), ep);
+    let effectiveMode = PIPELINE_MODE;
+    let prefetchedVoice = null;
+
+    if (PIPELINE_MODE === 'auto') {
+      console.log(`Mode AUTO: mengecek apakah suara ep${ep.digits} sudah ada di Google Drive...`);
+      prefetchedVoice = (await fetchVoiceFromDrive(ep.digits)) || findFullVoiceFile(ep.digits);
+      if (prefetchedVoice) {
+        console.log(`   Suara ditemukan (${prefetchedVoice}) -> otomatis lanjut ke mode RENDER!`);
+        effectiveMode = 'render';
+      } else {
+        const hasCachedScript = fs.existsSync(scriptJsonPath) || (await fetchScriptFromDrive(ep.digits, scriptJsonPath));
+        if (hasCachedScript) {
+          console.log(`   Naskah script_ep${ep.digits}.json sudah ada di Drive, masih menunggu kamu upload suara ep${ep.digits}.wav/.mp3.`);
+          await updateCell(`J${sheetRowNum}`, 'Ready');
+          await updateCell(`Q${sheetRowNum}`, `Menunggu upload suara ep${ep.digits}.wav/.mp3 di Google Drive`);
+          return;
+        }
+        console.log(`   Suara & naskah belum ada -> otomatis buat naskah dulu (mode SCRIPT).`);
+        effectiveMode = 'script';
+      }
+    }
+
+    let script, usedModel = 'cached-script';
+    if (effectiveMode === 'render' && !fs.existsSync(scriptJsonPath)) {
+      await fetchScriptFromDrive(ep.digits, scriptJsonPath);
+    }
+    if (effectiveMode === 'render' && fs.existsSync(scriptJsonPath)) {
+      console.log(`2. Membaca naskah tersimpan dari ${scriptJsonPath}...`);
+      script = JSON.parse(fs.readFileSync(scriptJsonPath, 'utf-8'));
+    } else {
+      console.log('2. Menulis naskah 9 adegan via Gemini...');
+      const gen = await generateScript(buildPrompt(ep, recap, prevTeaser), ep);
+      script = gen.data;
+      usedModel = gen.usedModel;
+      fs.mkdirSync(workDir, { recursive: true });
+      fs.writeFileSync(scriptJsonPath, JSON.stringify(script, null, 2), 'utf-8');
+      const fullScriptText = script.scenes.map((s) => s.dubbing).filter(Boolean).join('\n\n');
+      const timingRef = script.scenes.map((s, idx) => {
+        const slot = SCENE_TIMINGS[idx];
+        return `Adegan ${idx + 1} (${slot.start.toFixed(1)}s - ${(slot.start + slot.duration).toFixed(1)}s): ${s.dubbing}`;
+      }).join('\n');
+      const dubbingGuide = `=== NASKAH UTUH (COPY-PASTE KE VOICESTUDIO, UPLOAD HASILNYA KE GOOGLE DRIVE SEBAGAI ep${ep.digits}.wav / ep${ep.digits}.mp3) ===\n\n${fullScriptText}\n\n=== PATOKAN WAKTU PER ADEGAN (TOTAL 60 DETIK) ===\n${timingRef}\n`;
+      fs.writeFileSync(dubbingTxtPath, dubbingGuide, 'utf-8');
+    }
     await updateCell(`K${sheetRowNum}`, true);
+
+    if (effectiveMode === 'script') {
+      try {
+        const txtUrl = await uploadAssetToDrive(dubbingTxtPath, `dubbing_ep${ep.digits}.txt`, 'text/plain', DRIVE_AUDIO_FOLDER_ID);
+        await uploadAssetToDrive(scriptJsonPath, `script_ep${ep.digits}.json`, 'application/json', DRIVE_AUDIO_FOLDER_ID);
+        console.log(`Naskah & panduan dubbing diunggah ke Google Drive: ${txtUrl}`);
+      } catch (e) {
+        console.warn('Upload naskah ke Drive dilewati (tetap tersedia di GitHub Artifact):', e.message);
+      }
+      console.log(`Tahap NASKAH selesai! Upload file suara utuh kamu ke folder Google Drive sebagai ep${ep.digits}.wav (atau .mp3).`);
+      await updateCell(`J${sheetRowNum}`, 'Ready');
+      await updateCell(`Q${sheetRowNum}`, `Naskah siap di Drive. Menunggu suara ep${ep.digits}.wav/.mp3`);
+      return;
+    }
 
     browser = await chromium.launch();
 
-    console.log('3. Membuat dubbing + musik + efek suara...');
-    const usedVoice = await buildSyncedAudio(browser, script.scenes, 'audio.mp3');
+    console.log('3. Menggabungkan & menyinkronkan suara + musik + efek suara...');
+    const usedVoice = await buildSyncedAudio(browser, script.scenes, 'audio.mp3', ep.digits, prefetchedVoice);
     await updateCell(`L${sheetRowNum}`, true);
     console.log(`Audio selesai: ${usedVoice}`);
 
