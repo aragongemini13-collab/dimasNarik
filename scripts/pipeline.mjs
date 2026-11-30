@@ -858,7 +858,7 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
 
       const vDelay = Math.round((start + 0.12) * 1000);
       vTrackInputs.push(`-i "${clips[i].path}"`);
-      vTrackFilters.push(`[${i}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,adelay=${vDelay}:all=1,volume=0.95[vt${i}]`);
+      vTrackFilters.push(`[${i}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,adelay=${vDelay}:all=1,volume=0.95[vt${i}]`);
       vTrackPads.push(`[vt${i}]`);
       cursor = end;
     }
@@ -881,13 +881,13 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
 
     const vIdx = inputs.length;
     inputs.push(`-i "${voiceTrackPath}"`);
-    filterParts.push(`[${vIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
+    filterParts.push(`[${vIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
 
     const useCustom = fs.existsSync(customBgmPath);
     const bgmIdx = inputs.length;
     inputs.push(`-stream_loop -1 -i "${useCustom ? customBgmPath : autoBgmPath}"`);
     const fadeStart = Math.max(0, videoDur - 0.8).toFixed(2);
-    filterParts.push(`[${bgmIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,volume=${useCustom ? '0.45' : '1.05'},atrim=0:${videoDur},afade=t=out:st=${fadeStart}:d=0.8[bgm_raw]`);
+    filterParts.push(`[${bgmIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${useCustom ? '0.45' : '1.05'},atrim=0:${videoDur},afade=t=out:st=${fadeStart}:d=0.8[bgm_raw]`);
 
     for (let i = 0; i < alignedSlots.length; i++) {
       const slot = alignedSlots[i];
@@ -896,7 +896,7 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
       if (sfxName && sfxFiles[sfxName]) {
         const sfxIdx = inputs.length, sfxDelay = Math.round(slot.start * 1000);
         inputs.push(`-i "${sfxFiles[sfxName]}"`);
-        filterParts.push(`[${sfxIdx}:a]aformat=sample_fmts=fltp:sample_rate=44100:channel_layouts=stereo,adelay=${sfxDelay}:all=1,volume=1.35[sfx${sfxIdx}]`);
+        filterParts.push(`[${sfxIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,adelay=${sfxDelay}:all=1,volume=1.35[sfx${sfxIdx}]`);
         sfxLabels.push(`[sfx${sfxIdx}]`);
       }
     }
