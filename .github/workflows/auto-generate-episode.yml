@@ -2,13 +2,26 @@ name: Auto Generate Episode Dimas Narik
 
 on:
   schedule:
-    # Setiap hari jam 15.30 WIB (08.30 UTC), tepat setelah kuota harian Gemini reset
+    # Cek otomatis 2x sehari (15.30 WIB & 20.00 WIB):
+    # - Jika suara belum ada di Drive -> buat naskah dubbing_epX.txt
+    # - Jika suara sudah diupload ke Drive -> otomatis render video MP4
     - cron: '30 8 * * *'
+    - cron: '0 13 * * *'
   workflow_dispatch:
     inputs:
       episode_number:
-        description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft yang jatuh tempo)'
+        description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft jatuh tempo)'
         required: false
+      mode:
+        description: 'Pilih mode: auto (cek Drive otomatis), script (naskah saja), render (render suara Drive), full (paksa TTS)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - script
+          - render
+          - full
 
 jobs:
   generate-episode:
@@ -44,30 +57,31 @@ jobs:
           pip install --quiet edge-tts
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
 
-      - name: Jalankan pipeline (Sheet -> Gemini -> Dubbing -> Video 1080p -> Drive)
+      - name: Jalankan pipeline Dimas Narik
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          DRIVE_AUDIO_FOLDER_ID: ${{ secrets.DRIVE_AUDIO_FOLDER_ID }}
           DRIVE_WEBHOOK_URL: ${{ secrets.DRIVE_WEBHOOK_URL }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           TARGET_EPISODE: ${{ github.event.inputs.episode_number }}
-          # Pengaturan model & suara (diisi di Settings > Secrets and variables > Actions > tab Variables)
-          # Kosongkan untuk perilaku bawaan (Pro dulu, lalu Flash)
+          PIPELINE_MODE: ${{ github.event.inputs.mode || 'auto' }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          # Ganti kalau nama tab Anda berbeda
           SHEET_NAME: Checklist_Episode
           ARC_SHEET_NAME: Roadmap_Arc
         run: node scripts/pipeline.mjs
 
-      - name: Simpan video sebagai artifact (cadangan kalau upload Drive gagal)
+      - name: Simpan hasil (video / naskah dubbing) sebagai artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: video-episode
-          path: '*.mp4'
+          name: output-dimas-narik
+          path: |
+            *.mp4
+            work/**
           if-no-files-found: ignore
           retention-days: 7
