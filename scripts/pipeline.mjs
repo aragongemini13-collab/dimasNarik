@@ -818,6 +818,8 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
   const customBgmPath = path.resolve('assets/bgm.mp3');
 
   // --- MODE 1 FILE SUARA UTUH (cari di Google Drive dulu, lalu folder lokal audio/) ---
+  let fullVoice = prefetchedVoice || (epDigits ? await fetchVoiceFromDrive(epDigits) : null);
+  if (!fullVoice && epDigits) fullVoice = findFullVoiceFile(epDigits);
   if (fullVoice) {
     console.log(`   Memakai 1 file suara utuh: ${fullVoice}`);
     const rawDur = getAudioDuration(fullVoice);
