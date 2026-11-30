@@ -699,19 +699,20 @@ function findLocalVoiceClip(epDigits, sceneIndex) {
 }
 
 function computeDynamicSlots(scenes, totalDur) {
-  // Bagi durasi 9 adegan secara proporsional mengikuti panjang kalimat dubbing masing-masing adegan
-  // agar pergantian visual selalu selaras dengan suara utuh yang diupload.
+  // Bagi durasi 9 adegan secara proporsional dengan bobot yang lebih seimbang
+  // agar adegan tidak berganti terlalu cepat / balapan.
   const weights = scenes.map((s, idx) => {
     const words = String(s?.dubbing || '').trim().split(/\s+/).filter(Boolean).length;
-    const base = Math.max(4, words);
-    // Beri sedikit ruang ekstra untuk adegan 8 (animasi saldo) & adegan 9 (outro)
-    return idx === 8 ? base + 2 : base;
+    const base = Math.max(6, words + 2);
+    if (idx === 7) return base + 2; // beri ruang lebih untuk saldo naik/turun
+    if (idx === 8) return base + 3; // beri ruang lebih untuk outro & teaser
+    return base;
   });
   const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
   let cursor = 0;
   return weights.map((w, idx) => {
     const start = Number(cursor.toFixed(3));
-    const dur = idx === weights.length - 1 ? Math.max(2.5, totalDur - start) : (w / totalWeight) * totalDur;
+    const dur = idx === weights.length - 1 ? Math.max(3.5, totalDur - start) : (w / totalWeight) * totalDur;
     cursor += dur;
     const end = idx === weights.length - 1 ? Number(totalDur.toFixed(3)) : Number(cursor.toFixed(3));
     return { start, end, duration: Number((end - start).toFixed(3)) };
@@ -729,16 +730,28 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
   if (!fullVoice && epDigits) fullVoice = findFullVoiceFile(epDigits);
   if (fullVoice) {
     console.log(`   Memakai 1 file suara utuh: ${fullVoice}`);
-    const actualDur = getAudioDuration(fullVoice);
-    // Sesuaikan durasi video secara otomatis mengikuti durasi file suara (+0.8 dtk penutup, maks 60 dtk)
-    const videoDur = actualDur > 60.0 ? 60.0 : Number(Math.max(15, actualDur + 0.8).toFixed(2));
+    const rawDur = getAudioDuration(fullVoice);
+    // Langkah 1 (Edit MP3): Perlambat tempo suara terlebih dahulu (0.86x) agar tidak terburu-buru / balapan,
+    // namun tetap muat di bawah 60 detik; jika melebihi 60 detik, sesuaikan halus agar pas di 60 detik.
+    let tempoVal = 1.0;
+    if (rawDur > 60.0) {
+      tempoVal = Math.min(1.25, rawDur / 59.0);
+    } else if (rawDur > 0 && rawDur / 0.86 <= 59.0) {
+      tempoVal = 0.86;
+    } else if (rawDur > 0 && rawDur / 0.92 <= 59.0) {
+      tempoVal = 0.92;
+    }
+    const pacedVoiceDur = rawDur > 0 ? rawDur / tempoVal : rawDur;
+    const videoDur = pacedVoiceDur > 60.0 ? 60.0 : Number(Math.max(15, pacedVoiceDur + 1.0).toFixed(2));
+    // Langkah 2 (Sesuaikan Video): Bangun slot waktu 9 adegan dan durasi video agar selaras dengan MP3 yang sudah diperlambat
     const dynSlots = computeDynamicSlots(scenes, videoDur);
-    console.log(`   Durasi suara: ${actualDur.toFixed(2)} dtk -> Durasi video disesuaikan otomatis menjadi ${videoDur.toFixed(2)} dtk.`);
+    console.log(`   [1/2 Edit Audio] Durasi awal ${rawDur.toFixed(2)} dtk -> tempo ${tempoVal.toFixed(2)}x -> durasi suara ${pacedVoiceDur.toFixed(2)} dtk.`);
+    console.log(`   [2/2 Sync Video] Durasi video & 9 slot adegan disesuaikan ke ${videoDur.toFixed(2)} dtk.`);
 
     const warmEq = 'highpass=f=85,lowpass=f=7800,equalizer=f=220:width_type=o:width=1.5:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=-1.5';
     const inputs = [], filterParts = [], sfxLabels = [];
 
-    // Pasang SFX tepat di tiap pergantian adegan dinamis
+    // Pasang SFX tepat di tiap pergantian adegan yang sudah diselaraskan dengan MP3
     for (let i = 0; i < dynSlots.length; i++) {
       const slot = dynSlots[i];
       const baseSfx = SCENE_TIMINGS[i]?.sfx || 'pop';
@@ -751,11 +764,15 @@ async function buildSyncedAudio(browser, scenes, finalAudioPath, epDigits = '', 
       }
     }
 
-    // Input suara utuh user (fit halus hanya jika lewat 60 dtk; jika <= 60 dtk kecepatan suara 100% asli!)
+    // Simpan salinan MP3 yang sudah diperlambat temponya (sebelum mixing BGM/SFX) agar bisa dicek/dipakai terpisah juga
+    const pacedVoiceFile = `audio_clips/paced_ep${epDigits || 'x'}.mp3`;
+    const tempoFilter = Math.abs(tempoVal - 1.0) > 0.005 ? `atempo=${tempoVal.toFixed(3)}` : 'anull';
+    execSync(`ffmpeg -y -i "${fullVoice}" -filter:a "${warmEq},${tempoFilter},aresample=44100" -c:a libmp3lame -b:a 128k "${pacedVoiceFile}"`);
+
+    // Input suara yang sudah diperlambat untuk di-mix dengan BGM & SFX
     const vIdx = inputs.length;
-    inputs.push(`-i "${fullVoice}"`);
-    const tempoFilter = actualDur > 60.0 ? `,atempo=${Math.min(1.25, actualDur / 59.5).toFixed(3)}` : '';
-    filterParts.push(`[${vIdx}:a]${warmEq}${tempoFilter},aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
+    inputs.push(`-i "${pacedVoiceFile}"`);
+    filterParts.push(`[${vIdx}:a]aresample=44100,pan=stereo|c0=c0|c1=c0,volume=0.95,atrim=0:${videoDur},apad=whole_dur=${videoDur},asplit=2[voice_main][voice_sc]`);
 
     // Input BGM dipotong pas sesuai durasi video + fade out halus 0.8 dtk di akhir
     const useCustom = fs.existsSync(customBgmPath);
