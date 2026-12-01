@@ -1789,7 +1789,7 @@
       }
 
       const up = Math.max(0, (1 - clamp01(lt / 0.45)) * 260);
-      const ring = call && lt < 1.1 ? Math.sin(lt * 60) * 6 : 0;
+      const ring = isAnyCall && lt < 1.1 ? Math.sin(lt * 60) * 6 : 0;
       el.phone.style.transform = a.latar === 'hp'
         ? `translate(-280px, ${(-220 + up).toFixed(1)}px) scale(1.45) rotate(-1.5deg)`
         : `translate(${ring.toFixed(1)}px, ${(up + Math.sin(current * 2) * 4).toFixed(1)}px) rotate(${(2.5 + ring * 0.4).toFixed(2)}deg)`;
