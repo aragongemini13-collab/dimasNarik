@@ -340,7 +340,7 @@
     z-index: 30;
   }
   .pill {
-    display: inline-block;
+    display: none !important;
     background: var(--accent-red);
     border-top: 5px solid #FF7A66;
     border-bottom: 7px solid #A82E1E;
@@ -1438,30 +1438,38 @@
     if (a.waktu === 'hujan' || EPISODE.cuaca === 'hujan') { cuaca = a.cuaca || 'hujan'; if (waktu === 'hujan') waktu = 'sore'; }
     if (!['pagi', 'siang', 'sore', 'malam'].includes(waktu)) waktu = 'sore';
     const SKY = {
-      pagi:  ['#6B7FB8', '#E9A98E', '#FFE1A8'],
-      siang: ['#4F86C6', '#8FC0E6', '#DCEBF2'],
-      sore:  ['#2B1E4A', '#633461', '#C9654B'],
-      malam: ['#140E24', '#24193D', '#392759']
+      pagi:  ['#5C7EC2', '#EAA88E', '#FFE6B3'],
+      siang: ['#2575D4', '#6BB5FF', '#E6F4FF'],
+      sore:  ['#2B1E4A', '#7B3466', '#F28B38'],
+      malam: ['#0B0718', '#1A1136', '#2C1B52']
     }[waktu];
     const gloomy = ['mendung', 'gerimis', 'hujan', 'banjir', 'badai', 'berkabut'].includes(cuaca);
     const mix = (c, t) => `color-mix(in srgb, ${c} ${100 - t}%, #5C5A70)`;
     const g = gloomy ? SKY.map((c) => mix(c, cuaca === 'mendung' ? 45 : 60)) : SKY;
     el.sky.className = 'sky-backdrop';
-    const groundCol = { pagi: '#463F5E', siang: '#4E4964', sore: '#1F1636', malam: '#171126' }[waktu];
+    const groundCol = { pagi: '#484061', siang: '#4A5270', sore: '#22173B', malam: '#120C21' }[waktu];
     el.sky.style.background = `linear-gradient(180deg, ${g[0]} 0%, ${g[1]} 48%, ${g[2]} 76%, ${groundCol} 76%)`;
     el.rig.dataset.waktu = waktu;
-    // Matahari / bulan / bintang
-    const sunPos = { pagi: [820, 980], siang: [760, 420], sore: [260, 900] }[waktu];
-    $('sunGroup').style.display = sunPos && !gloomy ? '' : 'none';
+    // Matahari / bulan / bintang (ditempatkan di area langit atas terbuka agar selalu terlihat jelas)
+    const sunPos = { pagi: [240, 740], siang: [780, 620], sore: [220, 820] }[waktu];
+    const sunEl = $('sunGroup');
+    sunEl.style.display = sunPos && !gloomy ? '' : 'none';
+    sunEl.style.zIndex = '5';
     if (sunPos) {
-      $('sunGroup').setAttribute('transform', `translate(${sunPos[0]} ${sunPos[1] + Math.sin(current * 0.4) * 6})`);
-      $('sunDisc').setAttribute('fill', waktu === 'sore' ? '#F7B267' : '#FFE08A');
-      $('sunGlow').setAttribute('r', cuaca === 'terik' ? 300 + Math.sin(current * 3) * 14 : 190);
-      $('sunGlow').setAttribute('opacity', cuaca === 'terik' ? 0.38 : 0.22);
+      sunEl.setAttribute('transform', `translate(${sunPos[0]} ${(sunPos[1] + Math.sin(current * 0.6) * 8).toFixed(1)})`);
+      $('sunDisc').setAttribute('fill', waktu === 'siang' ? '#FFF078' : waktu === 'pagi' ? '#FFE28A' : '#FF9E44');
+      $('sunDisc').setAttribute('r', waktu === 'siang' ? '115' : '95');
+      $('sunGlow').setAttribute('r', cuaca === 'terik' || waktu === 'siang' ? (310 + Math.sin(current * 3) * 14).toFixed(1) : '220');
+      $('sunGlow').setAttribute('opacity', waktu === 'siang' || cuaca === 'terik' ? '0.42' : '0.28');
     }
-    $('moonGroup').style.display = waktu === 'malam' && !gloomy ? '' : 'none';
-    $('moonGroup').setAttribute('transform', 'translate(820 300)');
-    $('stars').style.display = waktu === 'malam' && !gloomy ? '' : 'none';
+    const moonEl = $('moonGroup');
+    moonEl.style.display = waktu === 'malam' && !gloomy ? '' : 'none';
+    moonEl.setAttribute('transform', `translate(820 ${(620 + Math.sin(current * 0.5) * 6).toFixed(1)})`);
+    const starsEl = $('stars');
+    starsEl.style.display = waktu === 'malam' && !gloomy ? '' : 'none';
+    if (waktu === 'malam' && !gloomy) {
+      starsEl.setAttribute('opacity', (0.75 + 0.25 * Math.sin(current * 2.5)).toFixed(2));
+    }
     // Awan: tipis saat cerah, tebal & gelap saat mendung/hujan, bergerak pelan
     const cl = $('cloudLayer');
     const cloudA = gloomy ? '#4A4660' : waktu === 'malam' ? '#3A2F58' : '#FFF4E0';
@@ -1471,11 +1479,21 @@
     cl.style.opacity = { cerah: 0.35, terik: 0.12, mendung: 0.95, gerimis: 0.95, hujan: 1, banjir: 1 }[cuaca] ?? 0.35;
     cl.style.transform = `translateX(${(-(current * (gloomy ? 18 : 8)) % 1080).toFixed(1)}px)`;
     // Warna suasana di atas segalanya
-    const TINT = { terik: 'rgba(255,180,80,0.10)', mendung: 'rgba(60,60,80,0.18)', gerimis: 'rgba(50,60,90,0.22)', hujan: 'rgba(30,35,60,0.32)', banjir: 'rgba(30,40,70,0.32)' };
-    const NIGHT = waktu === 'malam' ? 'rgba(10,8,30,0.28)' : waktu === 'pagi' ? 'rgba(255,200,150,0.06)' : '';
+    const TINT = { terik: 'rgba(255,195,80,0.12)', mendung: 'rgba(60,60,80,0.18)', gerimis: 'rgba(50,60,90,0.22)', hujan: 'rgba(30,35,60,0.32)', banjir: 'rgba(30,40,70,0.32)' };
+    const TIME_LIGHT = {
+      pagi:  'rgba(255, 214, 153, 0.14)',
+      siang: 'rgba(225, 245, 255, 0.12)',
+      sore:  'rgba(242, 130, 58, 0.16)',
+      malam: 'rgba(12, 8, 34, 0.42)'
+    }[waktu] || '';
+    const lampGlowEl = document.querySelector('.lamp-glow');
+    if (lampGlowEl) {
+      lampGlowEl.style.display = (waktu === 'malam' || waktu === 'sore') ? 'block' : 'none';
+      lampGlowEl.style.opacity = waktu === 'malam' ? '1' : '0.6';
+    }
     // Suasana hati adegan: haru/sedih sedikit kebiruan & redup, lucu/senang sedikit hangat
     const MOOD = { haru: 'rgba(40,60,120,0.18)', sedih: 'rgba(40,50,100,0.16)', senang: 'rgba(255,190,90,0.06)', lucu: 'rgba(255,200,120,0.06)', tegang: 'rgba(120,30,30,0.10)' };
-    $('weatherTint').style.background = [TINT[cuaca], NIGHT, MOOD[a.emosi]].filter(Boolean).map((c) => `linear-gradient(${c},${c})`).join(',') || 'none';
+    $('weatherTint').style.background = [TINT[cuaca], TIME_LIGHT, MOOD[a.emosi]].filter(Boolean).map((c) => `linear-gradient(${c},${c})`).join(',') || 'none';
     // Hujan, badai, banjir, pelangi, berangin, berkabut
     const rainAmt = { gerimis: 0.35, hujan: 1, banjir: 1, badai: 1 }[cuaca] || 0;
     $('rainbowLayer').classList.toggle('show', cuaca === 'pelangi');
@@ -1563,12 +1581,12 @@
     const naik = EPISODE.tabunganAkhir >= EPISODE.tabunganAwal;
     const goodNews = ['senang', 'masuk'].includes(a.aksi) && idx !== 8;
     el.badge.className = 'pill' + ((idx === 7 && naik) || goodNews ? ' green' : '');
-    el.badge.textContent = a.label || (idx === 0 ? `Episode ${EPISODE.nomor}` : '');
+    el.badge.textContent = '';
     el.title.className = 'big-title' + (['kaget', 'muncul', 'sedih'].includes(a.aksi) ? ' gold' : '');
     el.title.textContent = a.judul || '';
     const tIn = clamp01(lt / 0.5);
     el.title.style.transformOrigin = '0 50%';
-    el.title.style.transform = a.emosi === 'lucu' ? `scale(${(0.6 + 0.4 * backOut(lt / 0.45)).toFixed(3)}) rotate(${(Math.sin(lt * 6) * 2).toFixed(2)}deg)`
+    el.title.style.transform = a.emosi === 'lucu' ? `scale(${(0.6 + 0.4 * backOut(lt / 0.45)).toFixed(3)}) rotate(${(Math.sin(lt * 3.5) * 1.4).toFixed(2)}deg)`
       : a.emosi === 'kaget' ? `scale(${(1 + 0.25 * Math.max(0, 1 - lt / 0.35)).toFixed(3)})`
       : ['haru', 'sedih'].includes(a.emosi) ? `translateY(${(20 * (1 - easeOut(lt / 1.2))).toFixed(1)}px)` : `translateY(${(30 * (1 - easeOut(tIn))).toFixed(1)}px)`;
     el.title.style.opacity = ['haru', 'sedih'].includes(a.emosi) ? easeOut(lt / 1.2).toFixed(3) : '1';
@@ -1629,7 +1647,7 @@
     if (a.latar === 'semak') { el.bush.classList.add('show'); el.bush.style.left = '540px'; el.bush.style.transform = `rotate(${Math.sin(lt * (a.aksi === 'muncul' ? 26 : 4)) * (a.aksi === 'muncul' && lt < 1.6 ? 5 : 1.5)}deg)`; }
 
     // Gerak umum: semua tokoh "bernapas", bergoyang, dan masuk ke layar dengan pantulan
-    const bob = Math.sin(current * 15) * 9;
+    const bob = Math.sin(current * 7.5) * 6;
     const kaget = lt < 0.6 ? -Math.sin((lt / 0.6) * Math.PI) * 70 : 0;
     const masuk = easeOut(lt / 1.1);
     const enter = backOut(lt / 0.55);                 // 0 -> 1 dengan sedikit lewat lalu balik
@@ -1640,16 +1658,16 @@
     // Dimas
     const rideHead = document.getElementById('dimasRideHead');
     const standHead = document.getElementById('dimasStandHead');
-    const headRot = a.aksi === 'sedih' ? -16 + sway(0, 2) : a.aksi === 'senang' ? Math.sin(lt * 10) * 7 : a.aksi === 'kaget' && lt < 0.9 ? 12 : Math.sin(lt * 2.2) * 4;
+    const headRot = a.aksi === 'sedih' ? -16 + sway(0, 2) : a.aksi === 'senang' ? Math.sin(lt * 5) * 5 : a.aksi === 'kaget' && lt < 0.9 ? 12 : Math.sin(lt * 2.2) * 4;
     if (rideHead) rideHead.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
     if (standHead) standHead.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
     const jump = (a.aksi === 'kaget' || (a.aksi === 'muncul' && a.tokoh !== 'tidak')) ? kaget : 0;
     const legA = document.getElementById('dimasLegA'), legB = document.getElementById('dimasLegB'), arm = document.getElementById('dimasArm');
     const walking = a.dimas === 'dorong' || (a.dimas === 'berdiri' && a.aksi === 'masuk' && lt < 1.1);
-    const legSwing = walking ? Math.sin(lt * 11) * 20 : 0;
+    const legSwing = walking ? Math.sin(lt * 6.5) * 14 : 0;
     if (legA) legA.style.transform = `rotate(${legSwing.toFixed(1)}deg)`;
     if (legB) legB.style.transform = `rotate(${(-legSwing).toFixed(1)}deg)`;
-    const armRot = a.aksi === 'senang' ? -60 + Math.sin(lt * 9) * 25 : a.aksi === 'kaget' && lt < 1 ? -80 : a.aksi === 'sedih' ? 15 : walking ? Math.sin(lt * 11) * 15 : sway(1, 8);
+    const armRot = a.aksi === 'senang' ? -60 + Math.sin(lt * 5) * 16 : a.aksi === 'kaget' && lt < 1 ? -80 : a.aksi === 'sedih' ? 15 : walking ? Math.sin(lt * 6.5) * 10 : sway(1, 8);
     if (arm) arm.style.transform = `rotate(${armRot.toFixed(1)}deg)`;
 
     if (a.dimas === 'motor' || a.dimas === 'bonceng' || a.dimas === 'makanan') {
@@ -1661,7 +1679,7 @@
       if (rh) rh.style.transform = `rotate(${headRot.toFixed(2)}deg)`;
       const x = a.aksi === 'masuk' ? 560 - masuk * 420 : a.aksi === 'jalan' ? 230 - (lt / dur) * 40 : 110 + (1 - enter) * -140;
       el.ride.style.left = `${x.toFixed(1)}px`;
-      const tilt = a.aksi === 'jalan' || a.aksi === 'masuk' ? Math.sin(current * 7) * 1.2 : sway(0, 0.8);
+      const tilt = a.aksi === 'jalan' || a.aksi === 'masuk' ? Math.sin(current * 3.8) * 0.9 : sway(0, 0.8);
       el.ride.style.transformOrigin = '50% 100%';
       el.ride.style.transform = `translateY(${((a.aksi === 'jalan' || a.aksi === 'masuk' ? bob : breath(0) * 0.5) + jump).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
     } else if (a.dimas === 'berdiri') {
@@ -1702,7 +1720,7 @@
       el.npc.style.transform = `translateY(${breath(1.3).toFixed(1)}px) rotate(${sway(2, 2).toFixed(2)}deg) scale(${Math.max(0.01, sc).toFixed(3)})`;
       const npcArm = el.npc.querySelector('.npc-arm');
       if (npcArm) {
-        const wave = standing === 'parkir' ? Math.sin(lt * 10) * 22 : standing === 'jarwo' ? Math.sin(lt * 4) * 10 : standing === 'ratmi' ? Math.sin(lt * 6) * 14 : sway(3, 10);
+        const wave = standing === 'parkir' ? Math.sin(lt * 5.5) * 14 : standing === 'jarwo' ? Math.sin(lt * 4) * 10 : standing === 'ratmi' ? Math.sin(lt * 6) * 14 : sway(3, 10);
         npcArm.style.transform = `rotate(${wave.toFixed(1)}deg)`;
       }
       // Lingkaran kaget hanya sebentar di awal, tidak terus-menerus
@@ -1716,18 +1734,21 @@
       }
     }
 
-    // Layar HP: Video Call (avatar dinamis + timer) ATAU Chat 2 Arah (balon kiri-kanan + mengetik)
+    // Layar HP: Video Call / Telepon (avatar dinamis + timer) ATAU Chat 2 Arah (balon kiri-kanan sesuai naskah)
     if (a.latar === 'hp' || a.hp) {
       const hp = a.hp || {};
-      const call = !!hp.call;
+      const hpMode = String(hp.mode || '').toLowerCase();
+      const isVideoCall = hp.call === true || hpMode === 'videocall' || /video\s*call|vidcall/i.test(`${a.judul || ''} ${hp.pesan || ''}`);
+      const isPhoneCall = hpMode === 'phone' || hpMode === 'call' || (!isVideoCall && /\b(telepon|nelpon|menelepon|panggilan)\b/i.test(`${a.judul || ''} ${hp.pesan || ''}`));
+      const isAnyCall = isVideoCall || isPhoneCall;
       const dari = hp.judul || hp.dari || 'Sari';
       el.phone.classList.add('show');
-      el.phoneHead.textContent = call ? `Video Call · ${dari}` : `Chat · ${dari}`;
-      el.phoneHead.style.background = call ? 'var(--accent-red)' : 'var(--ojol-green)';
-      el.phoneHead.style.boxShadow = call ? '0 6px 0 #A82E1E' : '0 6px 0 #2E7D50';
+      el.phoneHead.textContent = isVideoCall ? `Video Call · ${dari}` : isPhoneCall ? `Telepon · ${dari}` : `Chat · ${dari}`;
+      el.phoneHead.style.background = isAnyCall ? 'var(--accent-red)' : 'var(--ojol-green)';
+      el.phoneHead.style.boxShadow = isAnyCall ? '0 6px 0 #A82E1E' : '0 6px 0 #2E7D50';
 
       const callView = $('phoneCallView'), chatView = $('phoneChatView');
-      if (call) {
+      if (isAnyCall) {
         callView.style.display = 'flex';
         chatView.style.display = 'none';
         const callerKey = /ibu|mak/i.test(dari) ? 'ibu' : /harjo|bapak/i.test(dari) ? 'harjo' : /jarwo/i.test(dari) ? 'jarwo' : /ratmi|kos/i.test(dari) ? 'ratmi' : 'sari';
@@ -1739,24 +1760,32 @@
           ratmi: '<svg width="190" height="190" viewBox="0 0 180 180"><circle cx="90" cy="82" r="36" fill="#E09A63"/><path d="M52 76 A38 34 0 0 1 128 76 Z" fill="#3A2A2A"/><circle cx="72" cy="46" r="10" fill="#F2A93B"/><circle cx="108" cy="46" r="10" fill="#F2A93B"/><rect x="44" y="130" width="92" height="48" rx="20" fill="#D86A8C"/></svg>'
         };
         $('phoneAvatar').innerHTML = avatarMap[callerKey] || avatarMap.sari;
-        $('phoneTimer').textContent = lt < 1.1 ? 'Berdering…' : `00:0${Math.min(9, Math.floor(lt))}`;
-        el.phoneMsg.textContent = lt < 1.1 ? 'Panggilan masuk…' : (hp.pesan || 'Halo Mas, lagi di mana?');
+        $('phoneTimer').textContent = lt < 1.0 ? 'Berdering…' : `00:0${Math.min(9, Math.floor(lt))}`;
+        el.phoneMsg.textContent = hp.pesan || (isPhoneCall ? `Panggilan suara dari ${dari}` : `Video call dari ${dari}`);
       } else {
         callView.style.display = 'none';
         chatView.style.display = 'flex';
         const c1 = $('chatIn1'), c2 = $('chatOut1'), c3 = $('chatIn2'), typ = $('chatTyping');
-        c1.textContent = hp.pesan || 'Mas, aman hari ini?';
-        c2.textContent = hp.balas || 'Aman, bentar lagi beres!';
-        c1.style.display = lt >= 0.25 ? 'block' : 'none';
-        c2.style.display = lt >= 1.7 && hp.balas ? 'block' : 'none';
-        if (hp.pesan2) {
-          c3.textContent = hp.pesan2;
-          c3.style.display = lt >= 3.2 ? 'block' : 'none';
+        const msgIn1 = String(hp.pesan || '').trim();
+        const msgOut1 = String(hp.balas || '').trim();
+        const msgIn2 = String(hp.pesan2 || '').trim();
+        c1.textContent = msgIn1;
+        c1.style.display = msgIn1 && lt >= 0.2 ? 'block' : 'none';
+        if (msgOut1) {
+          c2.textContent = msgOut1;
+          c2.style.display = lt >= 1.4 ? 'block' : 'none';
+        } else {
+          c2.style.display = 'none';
+        }
+        if (msgIn2) {
+          c3.textContent = msgIn2;
+          c3.style.display = lt >= 2.7 ? 'block' : 'none';
         } else {
           c3.style.display = 'none';
         }
-        typ.style.display = (lt > 1.0 && lt < 1.7) || (hp.pesan2 && lt > 2.5 && lt < 3.2) ? 'block' : 'none';
-        typ.textContent = lt < 1.7 ? 'Dimas mengetik…' : `${dari} mengetik…`;
+        const showTyping = (!msgIn1 && !msgOut1) || (msgOut1 && lt > 0.7 && lt < 1.4) || (msgIn2 && lt > 2.0 && lt < 2.7);
+        typ.style.display = showTyping ? 'block' : 'none';
+        typ.textContent = (!msgIn1 && !msgOut1) ? 'Chat masuk…' : (lt < 1.4 ? 'Dimas mengetik…' : `${dari} mengetik…`);
       }
 
       const up = Math.max(0, (1 - clamp01(lt / 0.45)) * 260);
@@ -1880,7 +1909,7 @@
         }
         if (bg === 'minimarket' || bg === 'semak') a.latar = bg;
         else if (PLACE_NAMES[bg]) { a.latar = 'tempat'; a.tempat = PLACE_NAMES[bg][0]; a.warna = PLACE_NAMES[bg][1]; }
-        else if (bg === 'hp') { a.latar = 'jalan'; a.hp = { judul: 'Sari', pesan: EPISODE.tabunganAkhir >= EPISODE.tabunganAwal ? 'Alhamdulillah nambah!' : 'Sabar ya Mas!' }; }
+        else if (bg === 'hp') { a.latar = 'jalan'; a.hp = { judul: 'Sari', pesan: 'Mas, udah sampe mana?', balas: 'Masih narik nih, bentar lagi!' }; }
         else if (bg === 'hujan') { a.latar = 'jalan'; EPISODE.cuaca = 'hujan'; }
         else if (sc.tempat) { a.latar = 'tempat'; a.tempat = sc.tempat; a.warna = sc.warna || 'ungu'; }
         else a.latar = 'jalan';
