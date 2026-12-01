@@ -85,6 +85,48 @@ const TTS_VOICE_FEMALE = process.env.TTS_VOICE_FEMALE || 'id-ID-GadisNeural'; //
 const FPS = 30;
 const TOTAL_SECONDS = 60;
 
+function getMultiEpisodeArcContext(epNumInt, ep, rows, rowIndex) {
+  // Mulai dari Episode 9, cerita berjalan dalam blok mini-arc 3-4 episode (contoh: blok 4 episode mulai Ep 9 -> Ep 9-12,
+  // lalu tuntas/habis di akhir blok dan lanjut ke mini-arc berikutnya mulai Ep 13).
+  const startBase = epNumInt >= 9 ? 9 : 1;
+  const relIdx = Math.max(0, epNumInt - startBase);
+  const blockSize = 4;
+  const arcIndex = Math.floor(relIdx / blockSize) + 1;
+  const posInBlock = (relIdx % blockSize) + 1; // 1..4
+
+  const historySlice = rows.slice(Math.max(0, rowIndex - 4), rowIndex).map((r) => {
+    const epLbl = r[COL.episode] || '';
+    const jdl = r[COL.judul] || '';
+    const tm = r[COL.tema] || '';
+    const tz = r[COL.teaser] || '';
+    const sl = r[COL.akhir] || '';
+    return `- ${epLbl}: ${jdl ? `[${jdl}] ` : ''}${tm} | Teaser: ${tz || '-'} | Saldo akhir: ${sl || '-'}`;
+  });
+
+  const remainingInArc = Math.max(0, blockSize - posInBlock);
+  const targetPct = ((Math.max(0, ep.akhirNum) / Math.max(1, ep.target)) * 100).toFixed(2);
+  const sisaTarget = Math.max(0, ep.target - ep.akhirNum);
+
+  let phaseLabel = '';
+  if (posInBlock === 1) {
+    phaseLabel = `AWAL MINI-ARC #${arcIndex} (Ep ${posInBlock}/${blockSize} dari blok ${blockSize} episode): buka konflik/misi utama mini-arc ini dan gantungkan ke episode berikutnya.`;
+  } else if (posInBlock < blockSize) {
+    phaseLabel = `LANJUTAN MINI-ARC #${arcIndex} (Ep ${posInBlock}/${blockSize}, sisa ${remainingInArc} ep lagi di arc ini): teruskan benang merah dari episode sebelumnya, naikkan konflik/komedi, dan siapkan kelanjutan ke ep berikutnya.`;
+  } else {
+    phaseLabel = `PENUTUP MINI-ARC #${arcIndex} (Ep ${posInBlock}/${blockSize} — arc ini tuntas di episode ini): selesaikan benang merah mini-arc #${arcIndex} lalu beri pancingan awal untuk mini-arc #${arcIndex + 1} di episode berikutnya.`;
+  }
+
+  return {
+    arcIndex,
+    posInBlock,
+    blockSize,
+    remainingInArc,
+    phaseLabel,
+    targetSummary: `Saldo akhir ${rupiah(ep.akhirNum)} / ${rupiah(ep.target)} (${targetPct}%, kurang ${rupiah(sisaTarget)})`,
+    historyText: historySlice.join('\n')
+  };
+}
+
 /* ----------------------------- Utilitas ----------------------------- */
 
 const toNumber = (v) => {
@@ -429,7 +471,8 @@ async function generateScript(prompt, ep) {
   throw new Error(`Semua model Gemini gagal. Error terakhir: ${lastError?.message}`);
 }
 
-function buildPrompt(ep, recap, prevTeaser) {
+function buildPrompt(ep, recap, prevTeaser, arcCtx = null) {
+  const ctx = arcCtx || getMultiEpisodeArcContext(parseInt(ep.digits, 10) || ep.day || 1, ep, [], 0);
   const epNumClean = parseInt(ep.digits, 10) || ep.day || 1;
   return `Kamu adalah sutradara dan penulis naskah seri animasi TikTok "Dimas Narik" (60 detik, 9 adegan). Balas HANYA JSON murni tanpa markdown.
 
@@ -444,8 +487,14 @@ function buildPrompt(ep, recap, prevTeaser) {
 - Target musim: ${rupiah(ep.target)}
 - Teaser besok: ${ep.teaser}
 
-== CERITA SEBELUMNYA (jaga kesinambungan, jangan diulang) ==
-${recap || 'Ini episode pertama.'}
+== ALUR BERSAMBUNG TIAP 3-4 EPISODE (BIAR PENONTON PENASARAN) ==
+- Posisi cerita: ${ctx.phaseLabel}
+- Lanjutan langsung dari episode sebelumnya: ${prevTeaser || 'Buka benang merah cerita pertama.'}
+- Benang merah episode-episode sebelumnya:
+${ctx.historyText || recap || 'Ini awal seri.'}
+- Aturan kesinambungan antar-episode:
+  * Jika episode ini berada di tengah/akhir blok 3-4 episode (posisi 2 atau 3), JANGAN reset total seolah kejadian kemarin tidak pernah ada—sebut atau lanjutkan akibat/petunjuk dari kejadian sebelumnya secara nyata di adegan 1 dan adegan 9!
+  * Akhiri adegan 9 dengan cliffhanger/pertanyaan menggantung yang bikin penonton nunggu episode berikutnya (kecuali saat menutup satu mini-arc, tetap beri hook kecil ke episode selanjutnya).
 
 == RASA JAKARTA (WAJIB) ==
 Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang relate: macet jam berangkat/pulang kerja, KRL penuh, halte bus kota, angkot ngetem, ganjil-genap, banjir saat hujan deras, panas terik dan polusi, warteg, gang sempit kampung kota, ondel-ondel ngamen, tanggal tua vs gajian, pak ogah di putaran, JPO, CFD hari Minggu, ojol ngetem di depan mal/stasiun. Pakai detail ini sebagai bumbu kejadian, bukan tempelan.
@@ -491,7 +540,7 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 6. Puncak (8 dtk): momen paling lucu/apes, headline paling heboh.
 7. Hasil (6.5 dtk): moneyCard WAJIB, format "+ Rp 72.000" atau "- Rp 10.000".
 8. Tabungan berubah (7 dtk): dubbing menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?"
-9. Bersambung (7.5 dtk): WAJIB sesuaikan bg, dimas, tokoh, dan headline (maks 4 kata, JANGAN tulis "DIMAS NARIK") dengan isi teaser episode berikutnya! Contoh: kalau teaser soal Sari/Pak Harjo -> tokoh "sari"/"harjo" atau pakai "hp"; kalau soal kos -> bg "kos" + tokoh "ratmi". Buat CLIFFHANGER bikin penasaran + akhiri dubbing dengan "Follow ya!"
+9. Bersambung & Update Target (7.5 dtk): WAJIB sesuaikan bg, dimas, tokoh, dan headline (maks 4 kata, JANGAN tulis "DIMAS NARIK") dengan isi teaser episode berikutnya, sertakan update target tabungan (mis. progres ke target), buat CLIFFHANGER bikin penasaran, + akhiri dubbing dengan "Follow ya!"
 
 == PLOT TWIST & EMOSI CERITA (WAJIB BIAR TIDAK BOSAN) ==
 - JANGAN BIKIN CERITA MONOTON! Setiap episode wajib punya **1 PLOT TWIST tak terduga** di adegan 5 atau 6 (contoh: pelanggan galak ternyata ngasih tip besar, orderan fiktif ternyata dari Sari, ban bocor malah ketemu rezeki, atau salah alamat yang bikin ngakak).
@@ -1270,7 +1319,9 @@ async function main() {
       script = JSON.parse(fs.readFileSync(scriptJsonPath, 'utf-8'));
     } else {
       console.log('2. Menulis naskah 9 adegan via Gemini...');
-      const gen = await generateScript(buildPrompt(ep, recap, prevTeaser), ep);
+      const arcCtx = getMultiEpisodeArcContext(epNumInt, ep, rows, rowIndex);
+      console.log(`   Alur bersambung: ${arcCtx.phaseLabel}`);
+      const gen = await generateScript(buildPrompt(ep, recap, prevTeaser, arcCtx), ep);
       script = gen.data;
       usedModel = gen.usedModel;
       fs.mkdirSync(workDir, { recursive: true });
