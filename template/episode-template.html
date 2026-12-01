@@ -1846,16 +1846,12 @@
 
     // Penutup: teaser + ajakan follow selalu ada
     if (idx === 8) {
-      const rawEpStr = String(EPISODE.nomor ?? EPISODE.hari ?? '1');
-      const epNumForHook = parseInt(rawEpStr.replace(/[^0-9]/g, ''), 10) || 1;
-      const startBase = epNumForHook >= 9 ? 9 : 1;
-      const blockSize = 4;
-      const partNum = ((Math.max(0, epNumForHook - startBase)) % blockSize) + 1;
-      const tz = (EPISODE.teaser || '').replace(/^besok:\s*/i, '');
+      const tz = (EPISODE.teaser || '').replace(/^besok:\s*/i, '').trim();
+      const judulLanjutan = tz ? tz.charAt(0).toUpperCase() + tz.slice(1) : 'Kelanjutan cerita';
       const akhirVal = num(EPISODE.tabunganAkhir, 0);
       const targetVal = Math.max(1, num(EPISODE.target, 5000000));
       const sisaTarget = Math.max(0, targetVal - akhirVal);
-      el.outroMain.textContent = `Arc ${partNum}/${blockSize}: ${tz}`;
+      el.outroMain.textContent = judulLanjutan;
       el.outroCta.textContent = `Target: ${rupiah(akhirVal)} / ${angka(targetVal)} (kurang ${rupiah(sisaTarget)}) · Follow ya!`;
       el.outro.classList.add('show');
     }
