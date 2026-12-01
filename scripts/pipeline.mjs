@@ -299,19 +299,35 @@ function normalizeScript(parsed, ep) {
       if (scene.dimas === 'motor' && scene.aksi === 'jalan') scene.aksi = 'diam'; // cek HP saat berhenti
     } else delete scene.order;
 
-    // Telepon, video call, chat, notifikasi: tampil di layar HP, bukan orangnya berdiri di sebelah Dimas
-    const words = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''}`.toLowerCase();
-    const isCall = /video ?call|vidcall|nelpon|menelepon|telepon|panggilan/.test(words);
-    const isChat = /\bchat\b|\bwa\b|whatsapp|pesan masuk|notifikasi|\bsms\b/.test(words);
+    // Telepon, video call, chat: sesuaikan layar HP persis dengan konteks naskah adegan
+    const words = `${scene.badge} ${scene.headline} ${scene.dubbing} ${scene.note || ''} ${scene.kejadian || ''}`.toLowerCase();
+    const isVideoCall = /video ?call|vidcall/.test(words);
+    const isPhoneCall = !isVideoCall && /\b(telepon|nelpon|menelepon|panggilan)\b/.test(words);
+    const isChat = !isVideoCall && !isPhoneCall && /\bchat\b|\bwa\b|whatsapp|pesan masuk|notifikasi|\bsms\b/.test(words);
     const hpIn = scene.hp && typeof scene.hp === 'object' ? scene.hp : null;
-    if (hpIn || isCall || isChat) {
-      const dari = (hpIn && (hpIn.dari || hpIn.judul)) || (/sari/.test(words) ? 'Sari' : /harjo|bapak/.test(words) ? 'Pak Harjo' : /ibu|mak\b/.test(words) ? 'Ibu' : 'Pesan Masuk');
+    if (hpIn || isVideoCall || isPhoneCall || isChat) {
+      const dari = (hpIn && (hpIn.dari || hpIn.judul)) || (/sari/.test(words) ? 'Sari' : /harjo|bapak/.test(words) ? 'Pak Harjo' : /ibu|mak\b/.test(words) ? 'Ibu' : /ratmi|kos/.test(words) ? 'Bu Ratmi' : /jarwo/.test(words) ? 'Bang Jarwo' : 'Sari');
+      const finalIsVideo = (hpIn && hpIn.call === true && hpIn.mode !== 'phone') || isVideoCall;
+      const finalIsPhone = !finalIsVideo && ((hpIn && hpIn.mode === 'phone') || isPhoneCall);
+      const isAnyCall = finalIsVideo || finalIsPhone;
+      let pesanClean = String((hpIn && hpIn.pesan) || '').split(/\s+/).filter(Boolean).slice(0, 10).join(' ');
+      let balasClean = String((hpIn && hpIn.balas) || '').split(/\s+/).filter(Boolean).slice(0, 10).join(' ');
+      let pesan2Clean = String((hpIn && hpIn.pesan2) || '').split(/\s+/).filter(Boolean).slice(0, 10).join(' ');
+      // Pastikan isi chat/call relevan dengan jalan cerita adegan ini & tidak kosong/generik
+      if (!pesanClean) {
+        const dubShort = String(scene.dubbing || '').replace(/^episode\s+\d+[.,!\s]*/i, '').split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
+        pesanClean = dubShort || (isAnyCall ? `Halo Mas, lagi di mana?` : `Mas, kabarin kalau udah sampe ya`);
+      }
+      if (!isAnyCall && !balasClean) {
+        balasClean = /kos|bayar|uang|saldo/.test(words) ? 'Lagi di jalan, aman kok!' : 'Siap, ini lagi narik nih!';
+      }
       scene.hp = {
         judul: dari,
-        pesan: String((hpIn && hpIn.pesan) || '').split(/\s+/).slice(0, 10).join(' '),
-        balas: String((hpIn && hpIn.balas) || '').split(/\s+/).slice(0, 10).join(' '),
-        pesan2: String((hpIn && hpIn.pesan2) || '').split(/\s+/).slice(0, 10).join(' '),
-        call: (hpIn && hpIn.call === true) || isCall
+        mode: finalIsVideo ? 'videocall' : finalIsPhone ? 'phone' : 'chat',
+        pesan: isAnyCall ? pesanClean : pesanClean,
+        balas: isAnyCall ? '' : balasClean,
+        pesan2: isAnyCall ? '' : pesan2Clean,
+        call: isAnyCall
       };
       if (scene.tokoh === 'sari' && dari === 'Sari') scene.tokoh = 'tidak';
       if (scene.dimas === 'motor' && scene.aksi === 'jalan') scene.aksi = 'diam'; // jangan main HP sambil melaju
@@ -331,10 +347,15 @@ function normalizeScript(parsed, ep) {
   let curCuaca = /banjir/.test(temaTxt) ? 'banjir' : /hujan/.test(temaTxt) ? 'hujan' : /mendung/.test(temaTxt) ? 'mendung' : /terik|panas/.test(temaTxt) ? 'terik' : 'cerah';
   const arcNo = parseInt(String(ep.arc || '').replace(/\D/g, ''), 10) || 1;
   let curBaju = 'ojol';
+  const CYCLE_WAKTU = ['pagi', 'pagi', 'siang', 'siang', 'sore', 'sore', 'sore', 'malam', 'malam'];
   const ORDER = { pagi: 0, siang: 1, sore: 2, malam: 3 };
   parsed.scenes.forEach((sc, i) => {
-    // waktu tidak boleh mundur di tengah episode (pagi -> malam boleh, malam -> pagi tidak), kecuali adegan 9 (besok)
-    if (sc.waktu && (ORDER[sc.waktu] >= ORDER[curWaktu] || i === 8)) curWaktu = sc.waktu;
+    const suggested = CYCLE_WAKTU[i] || curWaktu;
+    if (sc.waktu && (ORDER[sc.waktu] >= ORDER[curWaktu] || i === 8)) {
+      curWaktu = sc.waktu;
+    } else if (!sc.waktu && ORDER[suggested] >= ORDER[curWaktu]) {
+      curWaktu = suggested;
+    }
     sc.waktu = curWaktu;
     if (sc.cuaca) curCuaca = sc.cuaca;
     sc.cuaca = curCuaca;
@@ -451,11 +472,12 @@ Cerita terjadi di Jakarta. Selipkan detail khas kehidupan kota Jakarta yang rela
 - aksi: ${AKSI.join(' | ')} (jalan = sedang melaju, masuk = baru datang, kaget = terkejut, muncul = tokoh lain muncul tiba-tiba, sedih, senang, diam)
 - VARIASI WAJIB: setiap adegan harus terasa beda! Jangan pakai latar (bg) yang sama di dua adegan berturut-turut, dan jangan selalu pakai pola motor->berdiri->parkir. Selang-seling: makanan (box makanan), bonceng (dengan penumpang berbeda-beda), berdiri, dorong; ganti latar (minimarket, pasar, warteg, stasiun, halte, kos, rumah, bengkel, klinik, sekolah, spbu); ganti waktu/cuaca.
 - ORDERAN MASUK: kalau adegan menampilkan orderan baru yang penting untuk cerita (orderan pertama, aneh, besar, atau dibatalkan), isi field "order": {"jemput": "nama tempat singkat", "tujuan": "nama tempat singkat", "ongkos": "Rp 12.000", "catatan": "catatan penumpang maks 8 kata, boleh lucu, atau kosong", "batal": false}. Maksimal 2 adegan per episode. Jangan sebut merek aplikasi. Selain itu "order": null.
-- VIDEO CALL & CHAT 2 ARAH (OPSIONAL — HANYA JIKA RELEVAN DENGAN JALAN CERITA EPISODE INI, TIDAK WAJIB ADA DI SETIAP VIDEO):
-  - Jika memang pas dengan cerita episode ini, isi "hp" hanya pada adegan yang membutuhkan:
-    - Video Call ("call": true): {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "ucapan spesifik & variatif maks 10 kata sesuai cerita hari ini", "balas": "", "pesan2": "", "call": true}.
-    - Chat ("call": false): {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "pesan": "chat masuk maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "balasan lanjutan opsional maks 8 kata", "call": false}.
-  - Jika tidak ada adegan HP/chat/video call di cerita episode ini, biarkan "hp": null di semua adegan.
+- TELEPON, VIDEO CALL & CHAT 2 ARAH (OPSIONAL — HANYA JIKA RELEVAN DENGAN JALAN CERITA EPISODE INI, TIDAK WAJIB ADA DI SETIAP VIDEO):
+  - WAJIB SAMAKAN JENIS LAYAR DENGAN NASKAH ADEGAN:
+    - Jika naskah adegan adalah VIDEO CALL: isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "mode": "videocall", "pesan": "ucapan spesifik sesuai adegan maks 10 kata", "balas": "", "pesan2": "", "call": true}.
+    - Jika naskah adegan adalah TELEPON SUARA (bukan video call): isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "mode": "phone", "pesan": "ucapan spesifik sesuai adegan maks 10 kata", "balas": "", "pesan2": "", "call": true}.
+    - Jika naskah adegan adalah CHAT: isi "hp": {"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi", "mode": "chat", "pesan": "chat masuk nyata sesuai cerita maks 9 kata", "balas": "balasan Dimas nyata sesuai cerita maks 9 kata", "pesan2": "balasan lanjutan opsional maks 8 kata", "call": false}.
+  - Jika tidak ada adegan HP/telepon/video call/chat di cerita episode ini, biarkan "hp": null di semua adegan.
   - Saat adegan HP dipakai, set tokoh = "tidak" dan Dimas tidak boleh sedang melaju ("berdiri" atau "motor" dengan aksi "diam").
 - LOGIKA NYATA: penumpang yang sedang diantar = dimas "bonceng" + tokoh penumpang (bukan berdiri/jalan). Tempat sepi = lingkungan "sepi" (tanpa gedung). Tukang parkir yang muncul saat Dimas membonceng = tokoh2 "parkir". Hujan/malam = isi waktu.
 - Gambar harus sesuai kata-kata: kalau headline bilang "dorong", dimas wajib "dorong"; kalau ada tukang parkir, tokoh wajib "parkir"; "keluar dari semak" wajib bg "semak".
