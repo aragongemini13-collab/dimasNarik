@@ -1,13 +1,14 @@
 {
  "episodes": {
   "10": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "local",
    "note": "ban bocor ganti ban min tiga puluh lima ribu",
    "title": "BAN BOCOR",
    "sheet_row": 11,
-   "updated": "2026-12-04 14:56:19",
-   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/3"
+   "updated": "2026-12-04 15:07:09",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/3",
+   "voice_file_id": null
   }
  }
 }
