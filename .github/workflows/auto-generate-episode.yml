@@ -3,8 +3,8 @@ name: Auto Generate Episode Dimas Narik
 # Alur interaktif: tiap episode ditutup 'Besok Dimas cari orderan di mana? Komen!'. Komentar terpilih (akun + isi)
 # diinput di Run workflow (kolom akun & komentar) -> tampil di awal video & jadi tujuan Dimas.
 # Cek otomatis 2x sehari (15.30 & 20.00 WIB), baca Sheet Checklist_Episode:
-#  - suara epN belum ada di folder suara Drive -> tulis naskah 3D + dubbing_epN.txt ke Drive, Sheet = Ready (menunggu suara)
-#  - suara epN.mp3 sudah diupload -> render video 3D paralel -> Drive + Releases, Sheet = Generated
+#  - suara tts -> langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
+#  - hasil (video, thumbnail, caption) -> GitHub Releases + artifact; Sheet = Generated (link Release)
 on:
   schedule:
     - cron: '30 8 * * *'
@@ -18,7 +18,7 @@ on:
         description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft jatuh tempo)'
         required: false
       suara:
-        description: 'Suara narator: tts = otomatis langsung jadi video | upload_mp3 = naskah dulu, lalu upload MP3 rekamanmu'
+        description: 'Suara narator: tts = otomatis langsung jadi video | upload_mp3 = naskah dulu, lalu upload MP3 rekamanmu ke GitHub'
         required: false
         default: 'tts'
         type: choice
@@ -32,6 +32,7 @@ permissions:
 concurrency: {group: harian, cancel-in-progress: false}
 env:
   SERIES: harian
+  NO_DRIVE: '1'   # MP3 & hasil video hanya di GitHub (Releases)
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   GH_TOKEN: ${{ github.token }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -40,12 +41,6 @@ env:
   ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
   ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
   GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-  GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-  GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-  GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-  DRIVE_WEBHOOK_URL: ${{ secrets.DRIVE_WEBHOOK_URL }}
-  DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
-  DRIVE_AUDIO_FOLDER_ID: ${{ secrets.DRIVE_AUDIO_FOLDER_ID }}
   SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
   SHEET_NAME: Checklist_Episode
   ARC_SHEET_NAME: Roadmap_Arc
@@ -141,7 +136,7 @@ jobs:
         with: {name: 'work-harian-${{ needs.prepare.outputs.dir }}', path: 'komentar/work/${{ needs.prepare.outputs.dir }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'part-harian-${{ needs.prepare.outputs.dir }}-*', path: 'komentar/work/${{ needs.prepare.outputs.dir }}/parts', merge-multiple: true}
-      - name: "Gabung, cek, thumbnail, Drive, Sheet, Release"
+      - name: "Gabung, cek, thumbnail, caption, Sheet, Release"
         working-directory: komentar
         run: python3 pipeline/video.py finish --ep ${{ needs.prepare.outputs.ep }}
       - uses: actions/upload-artifact@v4

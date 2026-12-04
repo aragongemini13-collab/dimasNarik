@@ -143,7 +143,7 @@ def write_script(fixed=None):
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')
     full = '\n\n'.join(s['text'] for s in ep['shots'])
-    open(os.path.join(d, f'dubbing_ep{n}.txt'), 'w').write(f"=== NASKAH UTUH EPISODE {n} (rekam di ElevenLabs/VoiceStudio, upload hasilnya ke folder suara Google Drive sebagai ep{n}.mp3) ===\n\n{full}\n")
+    open(os.path.join(d, f'dubbing_ep{n}.txt'), 'w').write(f"=== NASKAH UTUH EPISODE {n} (rekam di ElevenLabs, upload MP3-nya ke GitHub: komentar/episodes_harian/ep{n:03d}/) ===\n\n{full}\n")
     total = sum(len(words(s['text'])) for s in ep['shots'])
     md = [f"# Episode {n}: {ep['title']}", '', f"Tema: {EP['tema']} | Saldo {EP['awal_rp']} → {EP['akhir_rp']}", f"Jumlah kata: {total}", '', '| # | Narasi | Adegan | Dimas |', '|---|---|---|---|']
     md += [f"| {i} | {s['text']} | {s['scene']} / {s['focus']} | {(s.get('dimas') or {}).get('action', '-')} |" for i, s in enumerate(ep['shots'], 1)]
@@ -170,11 +170,11 @@ info = {'title': g(row, 'judul') or g(row, 'tema'), 'sheet_row': row_num}
 
 if MODE == 'script' or (MODE == 'auto' and not voice):
     if MODE == 'auto' and have:
-        sw(f'J{row_num}:J{row_num}', ['Ready']); sw(f'Q{row_num}:Q{row_num}', [f'Menunggu upload suara ep{n}.mp3 di Google Drive (versi 3D)'])
-        set_status(n, status='menunggu_suara', voice_mode='drive', **info); stop(f'Naskah Episode {n} sudah ada, menunggu suara ep{n}.mp3 di Drive.', ep=str(n), made='false')
+        sw(f'J{row_num}:J{row_num}', ['Ready']); sw(f'Q{row_num}:Q{row_num}', [f'Menunggu upload MP3 di GitHub: komentar/episodes_harian/ep{n:03d}/'])
+        set_status(n, status='menunggu_suara', voice_mode='drive', **info); stop(f'Naskah Episode {n} sudah ada, menunggu MP3 di komentar/episodes_harian/ep{n:03d}/.', ep=str(n), made='false')
     ep = write_script(); upload_dubbing()
     if MODE == 'auto':
-        sw(f'J{row_num}:J{row_num}', ['Ready']); sw(f'Q{row_num}:Q{row_num}', [f'Menunggu upload suara ep{n}.mp3 di Google Drive (versi 3D)'])
+        sw(f'J{row_num}:J{row_num}', ['Ready']); sw(f'Q{row_num}:Q{row_num}', [f'Menunggu upload MP3 di GitHub: komentar/episodes_harian/ep{n:03d}/'])
     set_status(n, status='menunggu_suara', voice_mode='drive', note=ep.get('note', ''), **{**info, 'title': ep['title']})
     from common import gh, gh_available, repo_url
     if gh_available():
@@ -182,9 +182,8 @@ if MODE == 'script' or (MODE == 'auto' and not voice):
         body = f"""## Naskah Episode {n} siap: {ep['title']}
 {('Membalas komentar @' + COMMENT['akun'] + ': ' + COMMENT['text']) if COMMENT else ''}
 
-**Upload MP3 rekamanmu** ke salah satu tempat ini (video dibuat otomatis):
-- GitHub: {repo_url()}/upload/main/{folder} lalu klik *Commit changes*
-- atau folder suara Google Drive dengan nama `ep{n}.mp3`
+**Upload MP3 rekamanmu** di sini, lalu klik *Commit changes*. Video dibuat otomatis:
+{repo_url()}/upload/main/{folder}
 
 ### Teks untuk direkam (salin semua)
 ```
@@ -192,10 +191,10 @@ if MODE == 'script' or (MODE == 'auto' and not voice):
 ```"""
         url = gh('issue', 'create', '--title', f"Episode {n}: {ep['title']} (tunggu suara)", '--body', body)
         if url: set_status(n, issue=url); log('Issue:', url)
-    stop(f'Naskah Episode {n} selesai. Upload ep{n}.mp3 ke {"komentar/episodes_harian/ep%03d/" % n} atau folder suara Drive.', ep=str(n), made='true')
+    stop(f'Naskah Episode {n} selesai. Upload MP3 ke komentar/episodes_harian/ep{n:03d}/ di GitHub.', ep=str(n), made='true')
 
 if MODE in ('auto', 'render'):
-    if not voice: stop(f'Suara ep{n} belum ada (repo komentar/episodes_harian/ep{n:03d}/ atau folder suara Drive).', ep=str(n), made='false')
+    if not voice: stop(f'MP3 Episode {n} belum ada di komentar/episodes_harian/ep{n:03d}/.', ep=str(n), made='false')
     if not have:
         fixed = old_script_texts()
         log('Suara sudah ada tapi naskah 3D belum; ' + ('memakai kalimat dari script lama.' if fixed else 'naskah baru dibuat (pastikan rekaman sesuai!).'))

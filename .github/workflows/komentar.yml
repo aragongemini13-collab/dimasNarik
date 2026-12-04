@@ -17,6 +17,7 @@ permissions:
   issues: write
 concurrency: {group: komentar, cancel-in-progress: false}
 env:
+  NO_DRIVE: '1'   # semua hasil di GitHub (Releases)
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   GH_TOKEN: ${{ github.token }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -25,12 +26,7 @@ env:
   TTS_VOICE: ${{ vars.TTS_VOICE }}
   ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
   ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-  GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-  GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-  GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
   GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-  DRIVE_WEBHOOK_URL: ${{ secrets.DRIVE_WEBHOOK_URL }}
-  DRIVE_FOLDER_ID: ${{ secrets.KOMENTAR_DRIVE_FOLDER_ID }}
 jobs:
   naskah:
     if: github.event_name == 'workflow_dispatch'

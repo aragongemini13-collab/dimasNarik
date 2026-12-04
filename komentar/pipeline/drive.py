@@ -25,6 +25,7 @@ COMMON = {'supportsAllDrives': 'true'}
 
 def oauth(): return bool(CID() and CSEC() and RTOK())
 def enabled():
+    if os.environ.get('NO_DRIVE'): return False   # semua hasil disimpan di GitHub
     return bool(oauth() or SAJ())
 
 def token():

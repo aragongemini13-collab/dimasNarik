@@ -132,7 +132,7 @@ def finish(a):
     if SERIES == 'harian' and e.get('sheet_row'):
         try:
             import serial
-            link = drive.link(info['drive_folder']) if info.get('drive_folder') else info.get('release', '')
+            link = info.get('release') or (drive.link(info['drive_folder']) if info.get('drive_folder') else '')
             serial.mark_generated(e['sheet_row'], link, (ep.get('captions') or {}).get('tiktok', ''), f"3D | {ep['title']} | {e.get('note', '')}")
             log('Sheet diperbarui: baris', e['sheet_row'])
         except Exception as ex: log('Update Sheet gagal:', ex)

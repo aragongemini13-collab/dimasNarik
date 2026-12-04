@@ -18,7 +18,6 @@ Di detik pertama video muncul stiker **"Membalas komentar @akun"** berisi koment
 ## Pasang (sekali saja)
 1. **Settings › Actions › General › Workflow permissions** pilih **Read and write permissions**.
 2. Secret `GEMINI_API_KEY`, `SPREADSHEET_ID`, dan `GOOGLE_SERVICE_ACCOUNT_JSON` sudah ada di repo ini (dipakai juga oleh pipeline lama). Tidak perlu secret baru.
-3. Opsional: secret `KOMENTAR_DRIVE_FOLDER_ID` untuk menyalin hasil ke folder Google Drive tertentu. Ini memakai akses Drive yang sama dengan pipeline lama.
 
 ## Pilihan saat Run workflow
 | Kolom | Isi |
@@ -46,17 +45,17 @@ Event komedi: kaget, zoom, keringat, malu, jatuh, krik, boing, tepuk (badum-tss)
 1. Setiap episode ditutup narator dengan: *"Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"* Di layar muncul **BESOK NARIK KE MANA? / KOMEN DI BAWAH!**.
 2. Pilih satu komentar penonton, lalu buka **Actions › Auto Generate Episode Dimas Narik › Run workflow** dan isi kolom **akun** serta **komentar**. Run terjadwal yang berjalan tanpa komentar tetap membuat episode biasa. Kalau setelah itu kamu input komentar lewat Run workflow sebelum suara direkam, naskahnya otomatis ditulis ulang.
 3. Video dibuka dengan stiker "Membalas komentar @akun". Narator menyebut sarannya, Dimas pergi ke tempat itu, dan misi menabung menuju target berlanjut.
-4. Setiap video selalu disertai **thumbnail** dan **caption** (TikTok, Instagram, YouTube). Semuanya ada di Releases, folder Drive episode, dan kolom P di Sheet.
+4. Setiap video selalu disertai **thumbnail** dan **caption** (TikTok, Instagram, YouTube). Semuanya ada di **GitHub Releases** (`harian-NNN`), dan link Release-nya ditulis ke Sheet.
 
 
 Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekarang memakai mesin 3D yang sama:
 1. Membaca Sheet `Checklist_Episode` seperti dulu (Ready / Draft jatuh tempo, saldo, teaser, arc).
-2. Kalau suara belum ada: Gemini menulis naskah 3D, `dubbing_epN.txt` diunggah ke folder suara Drive, dan status Sheet menjadi **Ready** (menunggu suara).
-3. Rekam teksnya, lalu upload sebagai `epN.mp3` ke folder suara Drive. Run berikutnya merender video 3D, mengunggahnya ke Drive dan Releases (`harian-NNN`), lalu mengubah status Sheet menjadi **Generated**.
+2. Kalau suara belum ada: Gemini menulis naskah 3D, Issue berisi teks rekaman dibuat, dan status Sheet menjadi **Ready** (menunggu suara).
+3. Rekam teksnya, lalu upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub. Video 3D langsung dirender dan disimpan ke **Releases** (`harian-NNN`), lalu status Sheet menjadi **Generated**. Google Drive tidak dipakai lagi.
 
 **Pilihan suara di Run workflow:**
 - `tts`: suara otomatis, video langsung jadi.
-- `upload_mp3`: naskah dibuat dulu, lalu muncul **Issue** berisi teks yang harus direkam dan link upload. Upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub (klik *Commit changes*) **atau** ke folder suara Google Drive dengan nama `epN.mp3`. Video dibuat otomatis, lalu Issue ditutup.
+- `upload_mp3`: naskah dibuat dulu, lalu muncul **Issue** berisi teks yang harus direkam dan link upload. Upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub, lalu klik *Commit changes*. Video langsung dibuat otomatis dan Issue ditutup.
 
 Run terjadwal (tanpa input) berjalan seperti `upload_mp3`.
 Naskah tersimpan di `komentar/episodes_harian/epNNN/`. Adegan khusus serial: **jalan_jakarta** (Dimas naik motor, bonceng penumpang, antar makanan, dorong motor; macet, KRL, Monas, JPO) dan **kos** (kamar kos, celengan tabungan, Bu Ratmi mengetuk pintu).
