@@ -1,0 +1,397 @@
+{
+ "ep": 10,
+ "title": "BAN BOCOR",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode sepuluh. Kena paku gede, tukang tambal ban malah pada tutup semua!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "sepi",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "angin",
+    "langkah"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "dorong_motor",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "BAN BOCOR",
+   "place": "Jalan Percetakan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Bocornya parah banget!",
+     "at": 7.0
+    }
+   ],
+   "badge": "Episode 10"
+  },
+  {
+   "key": "awal_cerita",
+   "text": "Malam makin larut, jalanan gelap cuma ditemani suara kereta lewat.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": false
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "keramaian",
+    "langkah"
+   ],
+   "events": [
+    {
+     "type": "krl_lewat",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "dorong_motor",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "DORONG MOTOR SEPI",
+   "place": "Pinggir Rel KRL",
+   "bubbles": []
+  },
+  {
+   "key": "masalah_muncul",
+   "text": "Tiga kios tambal ban yang dilewati pintunya sudah digembok rapat.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "bengkel",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "toko",
+   "motion": "pan",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "SEMUA KIOS TUTUP",
+   "place": "Jalan Percetakan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Tutup semua...",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Peluh mengucur deras... kaki Dimas gemetar dorong motor tiga kilometer.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Gang Melati"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "jatuh",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "kesal",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "KAKI SUDAH GEMETAR",
+   "place": "Gang Buntu",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Kaki mau copot!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "usaha_dimas",
+   "text": "Untung di ujung gang ada kakek montir yang baru mau tidur.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Tambal Ban Kakek"
+   },
+   "focus": "warung",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "bicara",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "BENGKEL RUMAHAN",
+   "place": "Ujung Gang",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Sini le, kakek tambal.",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "puncak_cerita",
+   "text": "Pas ban dicopot, eh... yang nancap malah anak kunci lemari!",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Tambal Ban Kakek"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 2.0
+    },
+    {
+     "type": "zoom",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "ketawa",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "BUKAN PAKU BIASA",
+   "place": "Bengkel Kakek",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Kok bisa kunci lemari?!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "hasil_hari_ini",
+   "text": "Kakek menolak ongkos lebih dan malah menyodorkan teh manis hangat.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Tambal Ban Kakek"
+   },
+   "focus": "luas",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "SEKOTAK TEH HANGAT",
+   "place": "Depan Bengkel",
+   "money": "- Rp 35.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Hati-hati di jalan ya.",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Saldo tersisa enam puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 60.000",
+    "board": "SABAR IKHLAS"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "diam",
+    "where": "celengan",
+    "baju": "kaos"
+   },
+   "headline": "SISA ENAM PULUH",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 60.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 14
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "bicara",
+    "where": null,
+    "baju": "kaos"
+   },
+   "headline": "BESOK LEBIH PAGI",
+   "place": "Kamar Kos",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Tengah malam ban bocor, yang nancep malah kunci lemari! Komen tempat orderan berikutnya! #DimasNarik Episode 10",
+  "instagram": "Dorong motor berkilo-kilo di tengah malam Jakarta, tapi kebaikan kakek montir bikin hati hangat. Besok narik ke mana lagi ya? Tulis di komentar!",
+  "youtube_title": "Ban Bocor Malah Kena Kunci Lemari #shorts",
+  "youtube_description": "Episode 10: Ban motor Dimas bocor dan semua kios tambal ban tutup. Di tengah keputusasaan, seorang kakek montir baik hati menolongnya. Komen lokasi narik Dimas berikutnya!"
+ },
+ "thumbnail": {
+  "shot": "puncak_cerita",
+  "title": "BAN|BOCOR|PARAH",
+  "hl": 1,
+  "sub": "Episode 10"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "note": "ban bocor ganti ban min tiga puluh lima ribu",
+ "sheet": {
+  "row": 11,
+  "episode": 10
+ },
+ "savings": {
+  "awal": 95000,
+  "akhir": 60000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}

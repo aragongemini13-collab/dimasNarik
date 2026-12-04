@@ -1,0 +1,9 @@
+hook | Episode sepuluh. Kena paku gede, tukang tambal ban malah pada tutup semua!
+awal_cerita | Malam makin larut, jalanan gelap cuma ditemani suara kereta lewat.
+masalah_muncul | Tiga kios tambal ban yang dilewati pintunya sudah digembok rapat.
+makin_parah | Peluh mengucur deras... kaki Dimas gemetar dorong motor tiga kilometer.
+usaha_dimas | Untung di ujung gang ada kakek montir yang baru mau tidur.
+puncak_cerita | Pas ban dicopot, eh... yang nancap malah anak kunci lemari!
+hasil_hari_ini | Kakek menolak ongkos lebih dan malah menyodorkan teh manis hangat.
+tabungan | Saldo tersisa enam puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?
+bersambung | Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!
