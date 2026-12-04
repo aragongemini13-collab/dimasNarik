@@ -69,6 +69,28 @@ def old_script_texts():
         return t or None
     except Exception as e: log('script lama tidak terbaca:', e); return None
 
+SATUAN = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas']
+def terbilang(x):
+    x = int(x)
+    if x < 12: return SATUAN[x]
+    if x < 20: return f'{SATUAN[x - 10]} belas'
+    if x < 100: return f"{SATUAN[x // 10]} puluh" + (f' {terbilang(x % 10)}' if x % 10 else '')
+    if x < 200: return 'seratus' + (f' {terbilang(x - 100)}' if x - 100 else '')
+    if x < 1000: return f'{SATUAN[x // 100]} ratus' + (f' {terbilang(x % 100)}' if x % 100 else '')
+    if x < 2000: return 'seribu' + (f' {terbilang(x - 1000)}' if x - 1000 else '')
+    return f'{terbilang(x // 1000)} ribu' + (f' {terbilang(x % 1000)}' if x % 1000 else '')
+
+def fix_episode_wording(ep):
+    """opening line always says the real episode number from the Sheet (never left to Gemini)"""
+    s0 = ep['shots'][0]; before = len(words(s0['text']))
+    t = re.sub(r'^\s*(episode|eps?\.?|hari ke-?)\s*[^.!?,]*[.!?,]\s*', '', s0['text'].strip(), flags=re.I)
+    s0['text'] = f'Episode {terbilang(n)}. ' + t
+    delta = len(words(s0['text'])) - before   # keep word-synced events/bubbles/signs on the same words
+    for k in ('events', 'bubbles', 'signs'):
+        for e in s0.get(k) or []:
+            if isinstance(e, dict) and isinstance(e.get('at'), (int, float)): e['at'] = max(0, e['at'] + delta)
+    ep['shots'][0]['badge'] = f'Episode {n}'
+
 def write_script(fixed=None):
     os.environ.setdefault('AB_WORDS_MIN', '100'); os.environ.setdefault('AB_WORDS_MAX', '155'); os.environ.setdefault('AB_SHOTS_MIN', '9'); os.environ.setdefault('AB_SHOTS_MAX', '9')
     ep, problems, fb, raw = None, [], '', {}
@@ -92,7 +114,8 @@ def write_script(fixed=None):
     for sh in ep['shots']:
         sh.pop('badge', None)
         if re.fullmatch(STAGES, str(sh.get('headline', '')).strip(), re.I): sh.pop('headline')
-    ep['shots'][0]['badge'] = f'Episode {n}'
+    if fixed: ep['shots'][0]['badge'] = f'Episode {n}'
+    else: fix_episode_wording(ep)
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')
