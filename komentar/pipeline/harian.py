@@ -88,7 +88,11 @@ def write_script(fixed=None):
     if fixed and len(ep['shots']) != len(fixed): raise SystemExit('Jumlah shot tidak sama dengan rekaman lama')
     ep['note'] = str(raw.get('note') or '')[:80]; ep['sheet'] = {'row': row_num, 'episode': n}
     ep['ep'] = n; ep['savings'] = {'awal': awal, 'akhir': akhir, 'target': target}; ep['outro'] = {'main': 'BERSAMBUNG...', 'cta': 'Follow ya!'}
-    ep['shots'][0].setdefault('badge', f'Episode {n}')
+    STAGES = r'(awal cerita|masalah muncul|makin parah|usaha dimas|puncak cerita|hasil hari ini|tabungan (naik|turun)|bersambung|next:?)'
+    for sh in ep['shots']:
+        sh.pop('badge', None)
+        if re.fullmatch(STAGES, str(sh.get('headline', '')).strip(), re.I): sh.pop('headline')
+    ep['shots'][0]['badge'] = f'Episode {n}'
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')

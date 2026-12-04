@@ -57,7 +57,7 @@ def clean_episode(ep, n):
         if s.get('tone') == 'sepia': c['tone'] = 'sepia'
         dm = s.get('dimas')
         c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None, 'baju': dm.get('baju') if dm.get('baju') in ('ojol', 'kaos', 'kemeja', 'batik') else 'ojol'} if isinstance(dm, dict) else None
-        for k2, n2 in (('badge', 24), ('headline', 30), ('place', 24)):
+        for k2, n2 in (('headline', 30), ('place', 24)):
             if s.get(k2): c[k2] = str(s[k2]).strip()[:n2]
         if s.get('money') or s.get('moneyCard'): c['money'] = str(s.get('money') or s.get('moneyCard')).strip()[:16]
         if s.get('suara') == 'perempuan': c['suara'] = 'perempuan'
