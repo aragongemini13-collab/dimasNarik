@@ -69,7 +69,7 @@ export const PALETTES = {
   ojol: {jacket: '#2f9e4f', jacket2: '#25803f', tie: '#2f9e4f', hair: '#1f1a18'},
 };
 
-export function character({palette = 'engineer', hat = 'none', glasses = false, seed = 1, scale = 1, tie = true, hijab = null, gamis = false, mustache = false, pattern = false} = {}) {
+export function character({palette = 'engineer', hat = 'none', glasses = false, seed = 1, scale = 1, tie = true, hijab = null, gamis = false, mustache = false, pattern = false, skin = '#f4ecdc', outfit = null, sunglasses = false, beard = false} = {}) {
   const P = PALETTES[palette];
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
@@ -112,7 +112,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     veil.push([-0.42, -0.2], [-0.46, -0.52], [0.46, -0.52], [0.42, -0.2]);
     head.add(flat(veil.reverse(), hijab, -0.02, 0.022, seed + 20));
   }
-  head.add(flat(circlePts(0, 0, 0.33, 0.31, 36), '#f4ecdc', 0, 0.024, seed + 10));
+  head.add(flat(circlePts(0, 0, 0.33, 0.31, 36), skin, 0, 0.024, seed + 10));
   if (hijab) {
     // band of the veil framing the face
     const band = circlePts(0, 0.03, 0.37, 0.36, 20, 0.2, Math.PI - 0.2);
@@ -169,6 +169,50 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   } else if (hat === 'top') {
     head.add(flat([[-0.2, 0.2], [0.2, 0.2], [0.18, 0.62], [-0.18, 0.62]], '#2e2a2b', 0.035, 0.02, seed + 17));
     head.add(flat([[-0.36, 0.22], [0.36, 0.22], [0.36, 0.16], [-0.36, 0.16]], '#2e2a2b', 0.036, 0.02, seed + 18));
+  } else if (hat === 'helm') {   // ojol half-face helmet with visor
+    head.add(flat(circlePts(0, 0.06, 0.38, 0.33, 24, -0.05, Math.PI + 0.05), '#2f9e4f', 0.035, 0.022, seed + 26));
+    head.add(flat([[-0.36, 0.06], [0.36, 0.06], [0.33, 0.0], [-0.33, 0.0]], '#1f1f24', 0.038, 0.01, seed + 27));
+    head.add(flat([[-0.05, 0.36], [0.05, 0.36], [0.05, 0.12], [-0.05, 0.12]], '#f2c12e', 0.039, 0.0, seed + 28));
+  } else if (hat === 'chef') {
+    head.add(flat([[-0.24, 0.18], [0.24, 0.18], [0.24, 0.3], [-0.24, 0.3]], '#ffffff', 0.035, 0.016, seed + 29));
+    for (const [x, y, rr] of [[-0.16, 0.46, 0.15], [0.0, 0.52, 0.17], [0.16, 0.46, 0.15]]) head.add(flat(circlePts(x, y, rr, rr, 16), '#ffffff', 0.034, 0.016, seed + 31));
+  } else if (hat === 'blangkon') {
+    head.add(flat(circlePts(0, 0.14, 0.33, 0.2, 20, 0, Math.PI), '#5a3a22', 0.035, 0.02, seed + 32));
+    for (let i = 0; i < 5; i++) head.add(flat(circlePts(-0.2 + i * 0.1, 0.22, 0.025), '#d9a441', 0.037, 0.0, seed + 33 + i));
+  } else if (hat === 'sanggul') {
+    head.add(flat(circlePts(0, 0.36, 0.13, 0.11, 16), P.hair, -0.005, 0.016, seed + 38));
+  } else if (hat === 'ondel') {   // ondel-ondel: big painted face + crown of flowers
+    head.add(flat(circlePts(0, -0.02, 0.4, 0.42, 30), outfit === 'ondel_putih' ? '#f6efe2' : '#c43d32', 0.032, 0.022, seed + 39));
+    for (let i = 0; i < 7; i++) head.add(flat(circlePts(-0.36 + i * 0.12, 0.42 + Math.sin(i) * 0.04, 0.07), ['#f2c12e', '#2f9e4f', '#e88fb0', '#2f86d6'][i % 4], 0.034, 0.012, seed + 40 + i));
+    for (const ex of [-0.13, 0.13]) head.add(flat(circlePts(ex, 0.02, 0.07, 0.05), '#ffffff', 0.036, 0.01, seed + 48), flat(circlePts(ex, 0.02, 0.03), INK, 0.038, 0.0, seed + 49));
+    head.add(flat([[-0.12, -0.18], [0.12, -0.18], [0.0, -0.24]], '#1f1f24', 0.038, 0.0, seed + 58));
+  }
+  if (sunglasses) {
+    for (const ex of [-0.11, 0.11]) head.add(flat(circlePts(ex, -0.01, 0.09, 0.065, 16), '#141418', 0.042, 0.006, seed + 59));
+    const br2 = stick(-0.03, 0.01, 0.03, 0.01, 0.012, 0.012); br2.position.z = 0.042; head.add(br2);
+  }
+  if (beard) head.add(flat([...circlePts(0, -0.06, 0.3, 0.27, 16, Math.PI * 1.05, Math.PI * 1.95)], P.hair, 0.022, 0.006, seed + 61));
+  // outfit overlays
+  if (outfit === 'jas_dokter') {
+    body.add(flat([[-0.27, 1.24], [-0.04, 1.24], [-0.06, 0.62], [-0.32, 0.62]], '#ffffff', 0.032, 0.018, seed + 62), flat([[0.04, 1.24], [0.27, 1.24], [0.32, 0.62], [0.06, 0.62]], '#ffffff', 0.032, 0.018, seed + 63));
+    body.add(flat([[-0.2, 1.05], [-0.1, 1.05], [-0.1, 1.1]], '#2f8f8a', 0.034, 0.0, seed + 64));
+  } else if (outfit === 'celemek') {
+    body.add(flat([[-0.13, 1.18], [0.13, 1.18], [0.2, 0.72], [-0.2, 0.72]], '#f2f0e6', 0.034, 0.016, seed + 65), flat([[-0.09, 0.95], [0.09, 0.95], [0.09, 0.85], [-0.09, 0.85]], '#e0533d', 0.036, 0.004, seed + 66));
+  } else if (outfit === 'jas_hujan') {
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[-0.32, 1.32], [0.32, 1.32], [0.38, 0.5], [-0.38, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)))), new THREE.MeshBasicMaterial({color: '#f2d23a', transparent: true, opacity: 0.78}));
+    m.position.z = 0.04; body.add(m);
+    head.add(flat(circlePts(0, 0.04, 0.4, 0.38, 24, -0.2, Math.PI + 0.2), '#f2d23a', -0.015, 0.02, seed + 67));
+  } else if (outfit === 'rompi') {   // tukang parkir orange vest with reflective stripes
+    body.add(flat([[-0.25, 1.2], [-0.06, 1.2], [-0.06, 0.72], [-0.27, 0.72]], '#f08a2e', 0.032, 0.014, seed + 68), flat([[0.06, 1.2], [0.25, 1.2], [0.27, 0.72], [0.06, 0.72]], '#f08a2e', 0.032, 0.014, seed + 69));
+    for (const y of [0.95, 0.82]) body.add(flat([[-0.27, y], [0.27, y], [0.27, y - 0.035], [-0.27, y - 0.035]], '#f6f3d0', 0.034, 0.0, seed + 70));
+  } else if (outfit === 'pengantin') {   // beskap: dark jacket with gold buttons
+    body.add(flat([[-0.24, 1.26], [0.24, 1.26], [0.28, 0.7], [-0.28, 0.7]], '#1f1f24', 0.031, 0.018, seed + 71));
+    for (let i = 0; i < 4; i++) body.add(flat(circlePts(0.05, 1.15 - i * 0.1, 0.018), '#d9a441', 0.034, 0.0, seed + 72 + i));
+    body.add(flat([[-0.3, 0.72], [0.3, 0.72], [0.34, 0.1], [-0.34, 0.1]], '#7a4b2a', 0.005, 0.02, seed + 77));
+  } else if (outfit === 'seragam') {   // school uniform: white shirt, red/grey bottom
+    body.add(flat([[-0.26, 1.24], [0.26, 1.24], [0.28, 0.82], [-0.28, 0.82]], '#fbf7ee', 0.031, 0.016, seed + 78));
+  } else if (outfit === 'kurir') {
+    body.add(flat([[-0.3, 1.1], [-0.18, 1.18], [0.3, 0.8], [0.22, 0.72]], '#5a3a22', 0.034, 0.008, seed + 79));
   }
   // soft contact shadow blob
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.22, depthWrite: false}));

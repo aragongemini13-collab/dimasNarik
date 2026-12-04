@@ -134,3 +134,22 @@ export function crowd(n, x0, x1, z, seed = 1, chars = []) {
   return grp;
 }
 export {at};
+
+export function motor(c = '#c43d32', {box: withBox = false} = {}) {
+  const g = new THREE.Group();
+  if (withBox) { g.add(box(0.55, 0.5, 0.5, '#2f9e4f', {x: -0.6, y: 1.12, thick: 0.01})); g.add(box(0.5, 0.06, 0.52, '#f2c12e', {x: -0.6, y: 1.2, thick: 0.004})); }
+  for (const x of [-0.55, 0.55]) { const w = cyl(0.3, 0.3, 0.12, '#2b2b2e', {seg: 16, thick: 0.01}); w.rotation.x = Math.PI / 2; w.position.set(x, 0.3, 0); g.add(w); }
+  g.add(box(1.0, 0.3, 0.3, c, {y: 0.6, thick: 0.01}), box(0.5, 0.12, 0.32, '#2b2b2e', {x: -0.2, y: 0.82, thick: 0.008}), box(0.08, 0.5, 0.08, '#555', {x: 0.5, y: 0.85, thick: 0.005}), box(0.08, 0.06, 0.6, '#2b2b2e', {x: 0.5, y: 1.1, thick: 0.005}));
+  return g;
+}
+export function angkot(c = '#2f9e8f') {
+  const g = new THREE.Group();
+  g.add(box(3.6, 1.5, 1.7, c, {y: 1.1}), box(1.0, 0.9, 1.6, c, {x: 1.9, y: 0.8}));
+  for (const x of [-1.2, 1.1]) for (const z of [-0.85, 0.85]) { const w = cyl(0.36, 0.36, 0.2, '#2b2b2e', {seg: 14, thick: 0.01}); w.rotation.x = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w); }
+  for (let i = 0; i < 3; i++) g.add(box(0.8, 0.55, 0.04, '#bfe3f5', {x: -1.2 + i * 0.95, y: 1.45, z: 0.86, thick: 0.005}));
+  g.add(box(3.4, 0.12, 0.04, '#f2c12e', {y: 0.85, z: 0.87, thick: 0.004}));
+  return g;
+}
+
+
+export function lamp(c = '#f2c12e') { const g = new THREE.Group(); g.add(cyl(0.1, 0.12, 0.05, '#555', {y: 0.03, seg: 10}), cyl(0.02, 0.02, 0.4, '#555', {y: 0.22, seg: 6})); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.2, 12, 1, true), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide, toneMapped: false})); sh.position.y = 0.45; g.add(sh); return g; }

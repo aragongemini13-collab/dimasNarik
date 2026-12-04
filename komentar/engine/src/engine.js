@@ -1,5 +1,6 @@
 // Builds the whole video world from episode.json + timing.json using the scene library.
 import * as THREE from 'three';
+import * as P from './props.js';
 import {character} from './char.js';
 import {sign, signTex, rng} from './kit.js';
 import {SHOTS, KEYS, S, EP, EPISODE, CUTS, END, wordT, shotAt, shotSpan, ease, evTime} from './time.js';
@@ -31,7 +32,7 @@ function cleanShot(raw, key) {
   s.people = {type: CATALOG.people_types[p.type] ? p.type : 'warga', count: Math.max(0, Math.min(10, Number(p.count) || 0)), action: CATALOG.people_actions.includes(p.action) ? p.action : 'diam', where: p.where || null};
   if (cat.people === false) s.people.count = 0;
   const d = s.dimas;
-  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null} : null;
+  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null, baju: ['ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin'].includes(d.baju) ? d.baju : 'ojol'} : null;
   s.bubbles = (Array.isArray(s.bubbles) ? s.bubbles : []).filter((b) => b && b.text).slice(0, 3).map((b) => ({who: ['dimas', 'orang', 'semua'].includes(b.who) ? b.who : 'orang', text: String(b.text).slice(0, 42), at: Number(b.at) || 0}));
   s.key = key;
   return s;
@@ -64,6 +65,30 @@ const LOOKS = {
   ibu_dimas: [{palette: 'gamisBlue', hijab: '#f2e6cc', gamis: true}],
   mbak_rina: [{palette: 'red', hijab: '#2f5d62'}],
   koko_hendra: [{palette: 'clerk', glasses: true}],
+  // penumpang & figuran Jakarta
+  mahasiswa: [{palette: 'kaos', hat: 'cap', skin: '#e8c39e'}, {palette: 'pink', hijab: '#2f5d62'}, {palette: 'teal', glasses: true, skin: '#c99a6e'}],
+  emak: [{palette: 'gamis', hijab: '#c4793d', gamis: true, skin: '#e8c39e'}, {palette: 'gamisBlue', hijab: '#7a4f73', gamis: true}],
+  kantoran: [{palette: 'clerk', glasses: true}, {palette: 'navy', skin: '#c99a6e'}, {palette: 'official', hijab: '#2f5d9e'}],
+  mbak: [{palette: 'red', hijab: '#e88fb0'}, {palette: 'pink', skin: '#e8c39e', hat: 'sanggul'}],
+  nenek: [{palette: 'gamis', hijab: '#f2e6cc', gamis: true, glasses: true, skin: '#e8c39e'}, {palette: 'batik', pattern: true, hat: 'sanggul', glasses: true}],
+  kakek: [{palette: 'koko', hat: 'peci', mustache: true, beard: true, glasses: true}],
+  pelajar: [{palette: 'red', outfit: 'seragam', skin: '#e8c39e'}, {palette: 'navy', outfit: 'seragam', hijab: '#ffffff'}],
+  turis: [{palette: 'mustard', hat: 'cap', sunglasses: true, skin: '#f8e6d6'}, {palette: 'teal', sunglasses: true, skin: '#f8e6d6'}],
+  dokter: [{palette: 'teal', outfit: 'jas_dokter', glasses: true}, {palette: 'navy', outfit: 'jas_dokter', hijab: '#2f8f8a'}],
+  artis: [{palette: 'pink', sunglasses: true, hat: 'sanggul'}, {palette: 'clerk', sunglasses: true, tie: true}],
+  kurir: [{palette: 'mustard', hat: 'cap', outfit: 'kurir', skin: '#c99a6e'}],
+  chef: [{palette: 'putih', hat: 'chef', mustache: true}],
+  parkir: [{palette: 'navy', outfit: 'rompi', hat: 'cap', skin: '#a8774e', mustache: true}],
+  ondel_ondel: [{palette: 'batik', pattern: true, hat: 'ondel', gamis: true}, {palette: 'gamis', hat: 'ondel', outfit: 'ondel_putih', gamis: true}],
+  pedagang: [{palette: 'kaos', outfit: 'celemek', hat: 'cap', skin: '#c99a6e'}, {palette: 'hijau', outfit: 'celemek', hijab: '#c4793d'}],
+  pelanggan: [{palette: 'teal'}, {palette: 'pink', hijab: '#7a4f73'}, {palette: 'mustard', glasses: true}],
+  pengamen: [{palette: 'kaos', hat: 'cap', beard: true, skin: '#a8774e'}],
+  // tokoh sampingan baru (boleh muncul berulang)
+  mpok_atun: [{palette: 'gamis', hijab: '#e0533d', gamis: true, skin: '#e8c39e'}],
+  ucup: [{palette: 'kaos', hat: 'cap', glasses: true, skin: '#c99a6e'}],
+  pak_rt: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, beard: true}],
+  mang_ujang: [{palette: 'kaos', outfit: 'celemek', hat: 'cap', mustache: true, skin: '#a8774e'}],
+  cici_mei: [{palette: 'red', glasses: true, hat: 'sanggul', skin: '#f8e6d6'}],
 };
 
 // ---------------------------------------------------------------- world
@@ -94,7 +119,7 @@ function buildAll() {
       first: (type) => { let best = null; for (const k of inst.shots) for (const e of SHOTCFG[k].events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (best === null || et < best) best = et; } return best; },
       cfg: (k) => SHOTCFG[k],
     };
-    try { inst.api = SCENES[inst.scene].build(ctx); } catch (err) { console.error('scene failed', inst.scene, err); inst.api = SCENES.angka.build({...ctx, params: {items: [{value: '', sub: ''}]}}); }
+    try { inst.api = SCENES[inst.scene].build(ctx); } catch (err) { console.error('SCENE FAILED', inst.scene, err && err.message, err && err.stack); if (typeof window !== 'undefined') (window.__sceneErrors = window.__sceneErrors || []).push(inst.scene + ': ' + (err && err.message)); inst.api = SCENES.angka.build({...ctx, params: {items: [{value: '', sub: ''}]}}); }
   }
 
   // people per shot
@@ -112,7 +137,7 @@ function buildAll() {
       const sc = (lk.scale || 1) * (spot.scale || 1);
       const c = character({tie: false, ...lk, scale: sc, seed: 500 + KEYS.indexOf(k) * 20 + i});
       const n = s.people.count, row = i % 2;
-      const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? 1.25 * (spot.scale || 1) : 0);
+      const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? (n === 1 ? 0.65 : 1.2) * (spot.scale || 1) + ((spot.dimas ? spot.dimas.x : spot.x) - spot.x) : 0);
       const z = spot.z + row * 0.6 * (spot.scale || 1) + (r() - 0.5) * 0.2;
       c.position.set(x, spot.y || 0, z); c.userData.base = c.position.clone(); c.userData.i = i;
       if (spot.back) c.userData.baseYaw = Math.PI;
@@ -144,13 +169,19 @@ function buildAll() {
     if (s.dimas) {
       const spot = (api.spots && (api.spots[s.dimas.where] || api.spots[s.focus] || api.spots.default)) || null;
       if (spot && !spot.none) {
-        dm = character({palette: 'dimas', tie: false, seed: 7});
-        const dp = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)};
+        const bj = s.dimas.baju, riding0 = ['motor', 'bonceng', 'antar_makanan'].includes(s.dimas.action);
+        dm = character({palette: {ojol: 'dimas', kaos: 'kaos', kemeja: 'putih', batik: 'batik', celemek: 'kaos', jashujan: 'dimas', pengantin: 'putih'}[bj] || 'dimas', pattern: bj === 'batik', outfit: {celemek: 'celemek', jashujan: 'jas_hujan', pengantin: 'pengantin'}[bj] || null, hat: bj === 'pengantin' ? 'blangkon' : (riding0 && bj !== 'jashujan' ? 'helm' : 'none'), tie: false, seed: 7});
+        const dp0 = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)}; const dp = {x: dp0.x - ((s.people && s.people.count && !['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(s.dimas.action)) ? 0.55 * (spot.scale || 1) : 0), z: dp0.z};
         dm.scale.setScalar(spot.scale || 1); dm.position.set(dp.x, spot.y || 0, dp.z); dm.userData.base = dm.position.clone(); dm.userData.spot = spot;
         const phone = new THREE.Group(); phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.27, 0.03), new THREE.MeshBasicMaterial({color: '#2b2b2e'})));
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.22), new THREE.MeshBasicMaterial({color: '#bfe8ff', toneMapped: false})); scr.position.z = 0.017; phone.add(scr);
         phone.position.set(-0.12, -0.5, 0.06); dm.userData.armL.add(phone); dm.userData.phone = phone; phone.visible = s.dimas.action === 'main_hp';
         dm.visible = false; inst.group.add(dm);
+        const act = s.dimas.action;
+        if (['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(act)) {
+          const mt = P.motor('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
+          if (act === 'bonceng') { const pt = (LOOKS[(s.people && s.people.type)] || LOOKS.warga || [{palette: 'kaos'}])[0]; const ps = character({...pt, tie: false, seed: 77}); ps.scale.setScalar(0.92 * (spot.scale || 1)); ps.visible = false; inst.group.add(ps); dm.userData.passenger = ps; }
+        }
       }
     }
     const cr = crowds[k];
@@ -240,7 +271,7 @@ function buildAll() {
     // Dimas + bubbles
     for (const [k, D] of Object.entries(DIMAS)) {
       const on = k === key;
-      if (D.dm) D.dm.visible = on;
+      if (D.dm) { D.dm.visible = on; if (D.dm.userData.motor) D.dm.userData.motor.visible = false; if (D.dm.userData.passenger) D.dm.userData.passenger.visible = false; }
       D.bubbles.forEach((b) => { b.m.visible = false; });
       if (!on) continue;
       const [a] = shotSpan(k); const sc = SHOTCFG[k];
@@ -268,6 +299,16 @@ function buildAll() {
         const jt = evAt('jatuh') ?? (act === 'jatuh' ? a + 0.4 : null);
         if (jt !== null) { const q = Math.min(1, Math.max(0, (t - jt) / 0.3)); c.rotation.z = -1.45 * q * q; c.position.y += Math.sin(q * Math.PI) * 0.2; U.armR.rotation.z = 2.4 * q; U.armL.rotation.z = -2.4 * q; }
         if (evAt('keringat') !== null) U.sweat.visible = true;
+        if (U.motor) {
+          const sc2 = c.scale.x, el = Math.max(0, t - a), riding = act !== 'dorong_motor';
+          const dir = (U.spot && U.spot.run) || [1, 0, 0];
+          const sp = riding ? 0.35 : 0.25, mx = B.x - 0.7 * dir[0] + dir[0] * el * sp, mz = B.z + dir[2] * el * sp;
+          U.motor.visible = true; U.motor.position.set(mx + (riding ? 0 : 0.75 * sc2), B.y + (riding ? Math.abs(Math.sin(t * 14)) * 0.012 : 0), mz - 0.08);
+          c.position.x = mx + (riding ? 0.12 * sc2 : 0); c.position.z = mz;
+          if (riding) { c.position.y = B.y + 0.34 * sc2 + Math.abs(Math.sin(t * 14)) * 0.012; U.armR.rotation.z = 0.95; U.armL.rotation.z = -0.35; }
+          else { c.position.y += Math.abs(Math.sin(t * 6)) * 0.03; U.armR.rotation.z = 1.25; U.armL.rotation.z = 0.9; U.sweat.visible = true; }
+          if (U.passenger) { U.passenger.visible = true; U.passenger.userData.update(t, camera.position, 0); U.passenger.position.set(mx - 0.42 * sc2, B.y + 0.38 * sc2 + Math.abs(Math.sin(t * 14 + 1)) * 0.012, mz - 0.12); }
+        }
       }
       D.bubbles.forEach((b) => {
         if (t < b.at || !b.a.visible && b.a !== D.dm) return;

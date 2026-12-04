@@ -3,22 +3,10 @@
 import * as THREE from 'three';
 import {toon, box, cyl, sign, paintTex, ground, lampPost, rng} from '../kit.js';
 import * as P from '../props.js';
-import {nightSky, clouds, weatherFx, skyLight} from './common.js';
+import {nightSky, clouds, skyLight} from './common.js';
+import {atmos, lightWeather, cat, kabel, steam} from './atmos.js';
 
-function motor(c = '#c43d32') {
-  const g = new THREE.Group();
-  for (const x of [-0.55, 0.55]) { const w = cyl(0.3, 0.3, 0.12, '#2b2b2e', {seg: 16, thick: 0.01}); w.rotation.x = Math.PI / 2; w.position.set(x, 0.3, 0); g.add(w); }
-  g.add(box(1.0, 0.3, 0.3, c, {y: 0.6, thick: 0.01}), box(0.5, 0.12, 0.32, '#2b2b2e', {x: -0.2, y: 0.82, thick: 0.008}), box(0.08, 0.5, 0.08, '#555', {x: 0.5, y: 0.85, thick: 0.005}), box(0.08, 0.06, 0.6, '#2b2b2e', {x: 0.5, y: 1.1, thick: 0.005}));
-  return g;
-}
-function angkot(c = '#2f9e8f') {
-  const g = new THREE.Group();
-  g.add(box(3.6, 1.5, 1.7, c, {y: 1.1}), box(1.0, 0.9, 1.6, c, {x: 1.9, y: 0.8}));
-  for (const x of [-1.2, 1.1]) for (const z of [-0.85, 0.85]) { const w = cyl(0.36, 0.36, 0.2, '#2b2b2e', {seg: 14, thick: 0.01}); w.rotation.x = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w); }
-  for (let i = 0; i < 3; i++) g.add(box(0.8, 0.55, 0.04, '#bfe3f5', {x: -1.2 + i * 0.95, y: 1.45, z: 0.86, thick: 0.005}));
-  g.add(box(3.4, 0.12, 0.04, '#f2c12e', {y: 0.85, z: 0.87, thick: 0.004}));
-  return g;
-}
+const {motor, angkot} = P;
 
 export function build(ctx) {
   const {ox, params, G, since, addChar} = ctx;
@@ -60,27 +48,28 @@ export function build(ctx) {
   for (let i = -6; i <= 6; i++) add(box(5.5, 4 + (i % 2) * 2, 4, cols[(i + 7) % 5], {thick: 0.02}), i * 6.4, (4 + (i % 2) * 2) / 2, 18);
   // a few street extras
   const r = rng(2240);
-  for (let i = 0; i < 3; i++) addChar({palette: ['kaos', 'teal', 'batik'][i], hat: i === 2 ? 'peci' : 'none', seed: 2241 + i}, ox - 7 + i * 6.5 + r(), 0.05, 2.6 + r());
+  for (let i = 0; i < 3; i++) addChar({palette: ['kaos', 'teal', 'batik'][i], hat: i === 2 ? 'peci' : 'none', seed: 2241 + i}, ox + [-8.5, 6.8, 10][i] + r(), 0.05, 2.4 + r());
   clouds(G, ox, 4, 2250, {y: 40, z: -120, spread: 60, size: 7});
   const ns = nightSky(G, ox, 2251); ns.set(night);
-  const rain = weatherFx(G, ox, 0, 'hujan', {w: 40, d: 30, h: 18}); if (rain) rain.set(params.weather === 'hujan');
+  const AT = atmos(G, ox, params.weather || 'cerah', {w: 40, d: 30, cz: 2, floodY: 0.25, floodW: 120, floodD: 14, since});
+  kabel(G, ox, -9, 9, -0.6, 6.0); const kucing = cat('#f2f0e6'); add(kucing, 2.6, 0.05, 1.6, -0.5); const stm = steam(G, ox + 5.4, 2.2, -0.6);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({color: '#fff1c0', toneMapped: false})); add(bulb, 0, 2.6, -1.4);
   const update = (t) => {
     const ml = since('motor_lewat', t); const mx = ml !== null ? -20 + (t - ml) * 26 : -60;
     mlewat.position.set(ox + mx, 0.05, 5.2); rider.position.set(ox + mx - 0.1, 0.4, 5.2);
     ak.position.x = ox - 10 + Math.sin(t * 0.3) * 0.4;
-    const hj = since('hujan', t); if (rain) { rain.set(params.weather === 'hujan' || hj !== null); if (rain.obj.visible) rain.update(t); }
+    AT.update(t); stm(t); kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
     bulb.visible = since('mati_lampu', t) === null;
   };
   const focus = {
     luas: {p: [ox + 3.5, 3.0, 9.5], l: [ox, 1.6, -1.5]},
     warung: {p: [ox + 0.8, 2.0, 2.6], l: [ox, 1.5, -2.2]},
-    bangku: {p: [ox + 1.6, 1.7, 3.6], l: [ox + 0.2, 1.3, 0.6]},
-    orang: {p: [ox + 0.4, 1.75, 3.2], l: [ox + 0.2, 1.5, 0.8]},
+    bangku: {p: [ox + 1.4, 1.8, 4.8], l: [ox + 0.2, 1.3, 0.8]},
+    orang: {p: [ox + 0.2, 1.8, 4.6], l: [ox + 0.1, 1.5, 1.0]},
     jalan: {p: [ox - 2, 2.2, 11], l: [ox - 4, 1.3, 5.5]},
     gerobak: {p: [ox + 4.6, 1.9, 3.8], l: [ox + 5.2, 1.3, -0.4]},
   };
-  return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 8, pos: [ox, 2.6, -0.6], d: 12}} : skyLight(params.time, params.weather)),
+  return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 8, pos: [ox, 2.6, -0.6], d: 12}} : skyLight(params.time, lightWeather(params.weather || 'cerah'))),
     spots: {default: {x: ox + 0.2, z: 1.2, y: 0.05, w: 2.6, dimas: {x: ox - 0.4, z: 1.6}}, bangku: {x: ox + 0.4, z: 1.0, y: 0.05, w: 2.8, dimas: {x: ox - 0.6, z: 1.5}}, orang: {x: ox + 0.4, z: 1.0, y: 0.05, w: 2.8, dimas: {x: ox - 0.4, z: 1.7}},
       warung: {x: ox + 0.8, z: -1.2, y: 0.05, w: 2.0, dimas: {x: ox - 0.6, z: -1.0}}, jalan: {x: ox - 4, z: 3.4, y: 0.05, w: 3.5, run: [1, 0, 0], dimas: {x: ox - 4, z: 4.0}}, gerobak: {x: ox + 5.2, z: 0.6, y: 0.05, w: 1.6, dimas: {x: ox + 4.2, z: 1.0}}, luas: {x: ox + 0.2, z: 1.2, y: 0.05, w: 3, dimas: {x: ox - 0.4, z: 1.6}}}};
 }

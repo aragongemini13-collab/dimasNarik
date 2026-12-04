@@ -15,6 +15,7 @@ import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass
 import timing from './timing.json';
 import {getWorld, cameraAt, dipAt, flashAt, dimAt, zoomAt, SHOTCFG} from './engine.js';
 import {CUTS, shotAt, EPISODE} from './time.js';
+import {SerialOverlays} from './overlays.jsx';
 
 const Vignette = {
   uniforms: {tDiffuse: {value: null}, amount: {value: 0.32}},
@@ -135,15 +136,17 @@ const AV = ['#e0533d', '#2f86d6', '#2f9e4f', '#d9a441', '#7a4f73', '#2f8f8a'];
 const CommentCard = ({t}) => {
   if (!CM || !CM.text) return null;
   const big = t < (CUTS[1] ?? 4);
-  const pop = Math.min(1, t / 0.35);
-  const shrink = big ? 0 : Math.min(1, (t - CUTS[1]) / 0.4);
+  const SERIAL = !!EPISODE.savings;
+  if (SERIAL && t > (CUTS[1] ?? 4) + 0.3) return null;
+  const pop = Math.min(1, t / 0.35) * (SERIAL ? Math.min(1, Math.max(0, ((CUTS[1] ?? 4) + 0.3 - t) / 0.3)) : 1);
+  const shrink = big || SERIAL ? 0 : Math.min(1, (t - CUTS[1]) / 0.4);
   const sc = (0.75 + 0.25 * pop) * (1 - 0.4 * shrink);
   const akun = String(CM.akun || 'netizen').replace(/^@/, '').slice(0, 24);
   const col = AV[[...akun].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
   const text = String(CM.text).slice(0, 150);
   const fs = text.length > 90 ? 28 : text.length > 50 ? 33 : 38;
   return (
-    <div style={{position: 'absolute', top: `${6 - 2.5 * shrink}%`, left: `${8 - 5 * shrink}%`, width: '84%', transformOrigin: 'top left', transform: `scale(${sc})`, opacity: pop}}>
+    <div style={{position: 'absolute', top: `${(SERIAL ? 11 : 6) - 2.5 * shrink}%`, left: `${8 - 5 * shrink}%`, width: '84%', transformOrigin: 'top left', transform: `scale(${sc})`, opacity: pop}}>
       <div style={{background: '#ffffff', borderRadius: 26, padding: '18px 24px 22px', boxShadow: '0 6px 0 rgba(0,0,0,0.25)', border: '4px solid #1a1414'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 10}}>
           <div style={{width: 54, height: 54, borderRadius: 27, background: col, color: '#fff', fontFamily: '"Arial Black", Arial', fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid #1a1414'}}>{akun[0]?.toUpperCase() || 'N'}</div>
@@ -161,7 +164,7 @@ const EndCard = ({t}) => {
   return (
     <AbsoluteFill style={{backgroundColor: '#2f86d6', opacity: k, alignItems: 'center', justifyContent: 'center', gap: 24, display: 'flex', flexDirection: 'column'}}>
       <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 92, color: '#fff6dc', lineHeight: 1, WebkitTextStroke: '6px #1a1414', paintOrder: 'stroke fill', transform: `scale(${0.85 + 0.15 * k})`}}>DIMAS NARIK</div>
-      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>Punya keresahan? Tulis di komentar, nanti Dimas bales!</div>
+      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>{EPISODE.comment ? 'Punya keresahan? Tulis di komentar, nanti Dimas bales!' : `Bersambung ke Episode ${(Number(EPISODE.ep) || 0) + 1}!`}</div>
       <div style={{marginTop: 8, background: '#1a1414', color: '#fff6dc', borderRadius: 999, padding: '14px 32px', fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 32}}>Ikuti @dimasnarik</div>
     </AbsoluteFill>
   );
@@ -193,6 +196,7 @@ export const Full = () => {
       <AbsoluteFill style={{backgroundColor: '#f6ecd6', opacity: dip}} />
       <AbsoluteFill style={{backgroundColor: '#fffaf0', opacity: flashAt(frame / fps)}} />
       {!CLEAN && <Overlay t={frame / fps} />}
+      {!CLEAN && <SerialOverlays t={frame / fps} />}
       {!CLEAN && <CommentCard t={frame / fps} />}
       {!CLEAN && <Caption t={frame / fps} />}
       {!CLEAN && <EndCard t={frame / fps} />}

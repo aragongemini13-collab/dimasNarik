@@ -18,7 +18,6 @@ Di detik pertama video muncul stiker **"Membalas komentar @akun"** berisi koment
 ## Pasang (sekali saja)
 1. **Settings › Actions › General › Workflow permissions** pilih **Read and write permissions**.
 2. Secret `GEMINI_API_KEY`, `SPREADSHEET_ID`, dan `GOOGLE_SERVICE_ACCOUNT_JSON` sudah ada di repo ini (dipakai juga oleh pipeline lama). Tidak perlu secret baru.
-3. Opsional: secret `KOMENTAR_DRIVE_FOLDER_ID` untuk menyalin hasil ke folder Google Drive tertentu. Ini memakai akses Drive yang sama dengan pipeline lama.
 
 ## Pilihan saat Run workflow
 | Kolom | Isi |
@@ -42,4 +41,32 @@ Gemini tidak menulis kode. Ia memilih adegan dari `engine/src/catalog.json`:
 Aksi Dimas: diam, bicara, kaget, kesal, senang, malu, menunjuk, tepok_jidat, panik, lari, jatuh, nunggu, main_hp.
 Event komedi: kaget, zoom, keringat, malu, jatuh, krik, boing, tepuk (badum-tss), ketawa, kesal.
 
-Pipeline lama (Sheet → Drive, `auto-generate-episode.yml`) tidak diubah.
+## Serial harian (juga 3D): alur interaktif dengan komentar
+1. Setiap episode ditutup narator dengan: *"Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"* Di layar muncul **BESOK NARIK KE MANA? / KOMEN DI BAWAH!**.
+2. Pilih satu komentar penonton, lalu buka **Actions › Auto Generate Episode Dimas Narik › Run workflow** dan isi kolom **akun** serta **komentar**. Run terjadwal yang berjalan tanpa komentar tetap membuat episode biasa. Kalau setelah itu kamu input komentar lewat Run workflow sebelum suara direkam, naskahnya otomatis ditulis ulang.
+3. Video dibuka dengan stiker "Membalas komentar @akun". Narator menyebut sarannya, Dimas pergi ke tempat itu, dan misi menabung menuju target berlanjut.
+4. Setiap video selalu disertai **thumbnail** dan **caption** (TikTok, Instagram, YouTube). Semuanya ada di **GitHub Releases** (`harian-NNN`), dan link Release-nya ditulis ke Sheet.
+
+
+Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekarang memakai mesin 3D yang sama:
+1. Membaca Sheet `Checklist_Episode` seperti dulu (Ready / Draft jatuh tempo, saldo, teaser, arc).
+2. Kalau suara belum ada: Gemini menulis naskah 3D, Issue berisi teks rekaman dibuat, dan status Sheet menjadi **Ready** (menunggu suara).
+3. Rekam teksnya, lalu upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub. Video 3D langsung dirender dan disimpan ke **Releases** (`harian-NNN`), lalu status Sheet menjadi **Generated**. Google Drive tidak dipakai lagi.
+
+**Pilihan suara di Run workflow:**
+- `tts`: suara otomatis, video langsung jadi.
+- `upload_mp3`: naskah dibuat dulu, lalu muncul **Issue** berisi teks yang harus direkam dan link upload. Upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub, lalu klik *Commit changes*. Video langsung dibuat otomatis dan Issue ditutup.
+
+Run terjadwal (tanpa input) berjalan seperti `upload_mp3`.
+Naskah tersimpan di `komentar/episodes_harian/epNNN/`. Adegan khusus serial: **jalan_jakarta** (Dimas naik motor, bonceng penumpang, antar makanan, dorong motor; macet, KRL, Monas, JPO) dan **kos** (kamar kos, celengan tabungan, Bu Ratmi mengetuk pintu).
+Semua fitur template HTML lama ikut dipindahkan ke versi 3D:
+- **Tampilan layar:** badge, headline, bar tabungan ke target (bergerak saat hasil hari ini), kartu uang, kartu orderan (bisa dibatalkan), HP (chat dua arah dengan animasi mengetik, telepon dengan timer, video call), label tempat, dan "Bersambung... Follow ya!".
+- **Cuaca:** cerah, terik, mendung, gerimis, hujan, badai (petir), banjir, berangin (daun terbang), pelangi, berkabut.
+- **Latar:** pangkalan ojol, ruko, kios, gang sempit, lingkungan sepi atau semak, plus semua latar sebelumnya.
+- **Suasana:** kabel listrik, kucing, jemuran, uap warteg dan gerobak, pejalan kaki berpayung saat hujan.
+- **Tokoh:** penumpang (mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef), figuran (tukang parkir, ondel-ondel, pedagang, pengamen), dan tokoh sampingan baru (Mpok Atun, Ucup, Pak RT Darmo, Mang Ujang, Cici Mei).
+- **Dimas:** helm otomatis saat naik motor, baju ojol, kaos, kemeja, batik, celemek, jas hujan, dan pengantin.
+- **Suara:** shot berisi ucapan tokoh perempuan dibacakan dengan suara perempuan (TTS Gadis).
+- **Struktur:** 9 adegan, sekitar 60 detik.
+
+Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan dan tidak dipanggil lagi.
