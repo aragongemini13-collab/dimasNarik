@@ -2,8 +2,10 @@
 import json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.join(ROOT, 'engine')
-EPDIR = os.path.join(ROOT, 'episodes')
+SERIES = os.environ.get('SERIES', 'komentar')   # komentar | harian
+EPDIR = os.path.join(ROOT, 'episodes' if SERIES == 'komentar' else 'episodes_harian')
 WORK = os.path.join(ROOT, 'work')
+LABEL = {'komentar': ('K', 'komentar', 'Komentar #'), 'harian': ('Ep', 'harian', 'Episode ')}[SERIES]
 CATALOG = json.load(open(os.path.join(ENGINE, 'src', 'catalog.json')))
 _cfg = json.load(open(os.path.join(ROOT, 'config', 'channel.json')))
 def cfg(key, default=None):

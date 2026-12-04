@@ -5,12 +5,12 @@ from common import log
 
 COL = dict(episode=0, hari=1, arc=2, tanggal=3, tema=4, judul=5, awal=6, akhir=7, teaser=8, status=9, link=14, caption=15, catatan=16)
 
-def _token():
+def _token(write=False):
     raw = os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '').strip()
     if not raw: return None
     from google.oauth2 import service_account
     from google.auth.transport.requests import Request
-    c = service_account.Credentials.from_service_account_info(json.loads(raw), scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+    c = service_account.Credentials.from_service_account_info(json.loads(raw), scopes=['https://www.googleapis.com/auth/spreadsheets' if write else 'https://www.googleapis.com/auth/spreadsheets.readonly'])
     c.refresh(Request()); return c.token
 
 def _num(v):
@@ -56,3 +56,29 @@ def context(ep_ref=''):
     }
     log(f"Episode yang dikomentari: Ep {ctx['episode']} - {ctx['judul'] or ctx['tema']}")
     return ctx
+
+
+def sheet_name(): return os.environ.get('SHEET_NAME') or 'Checklist_Episode'
+
+def write(cell_range, values):
+    """write a row range like 'J12:Q12' (values = list of cells)"""
+    sid = os.environ.get('SPREADSHEET_ID', '').strip(); tok = _token(True)
+    if not sid or not tok: return
+    r = requests.put(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet_name())}!{cell_range}', params={'valueInputOption': 'USER_ENTERED'},
+                     headers={'Authorization': f'Bearer {tok}'}, json={'values': [values]}, timeout=60)
+    r.raise_for_status()
+
+def mark_generated(row_num, link, caption, note):
+    write(f'J{row_num}:Q{row_num}', ['Generated', True, True, True, False, link, caption, note[:480]])
+
+def arc_target(arc, ep_num):
+    try:
+        sid = os.environ.get('SPREADSHEET_ID', '').strip(); tok = _token()
+        arc_sheet = os.environ.get('ARC_SHEET_NAME') or 'Roadmap_Arc'
+        r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(arc_sheet)}!A2:D20', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
+        for row in r.json().get('values', []):
+            if row and str(row[0]).strip() == str(arc).strip() and len(row) > 3 and _num(row[3]): return _num(row[3])
+    except Exception as e: log('Roadmap_Arc tidak terbaca:', e)
+    for lim, t in [(60, 5_000_000), (150, 15_000_000), (240, 6_000_000), (330, 9_000_000), (420, 12_000_000), (510, 20_000_000), (600, 15_000_000)]:
+        if ep_num <= lim: return t
+    return 50_000_000

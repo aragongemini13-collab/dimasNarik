@@ -6,7 +6,7 @@
   python3 pipeline/video.py local --ep N [--voice tts]               (semua tahap berurutan di satu mesin)"""
 import argparse, glob, json, os, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ROOT, ENGINE, WORK, cfg, log, run, ep_path, load_index, set_status, epname, safe_name, gh_output, gh, gh_available, repo_url
+from common import LABEL, SERIES, ROOT, ENGINE, WORK, cfg, log, run, ep_path, load_index, set_status, epname, safe_name, gh_output, gh, gh_available, repo_url
 import drive
 
 AUDIO_EXT = ('.mp3', '.wav', '.m4a', '.ogg', '.aac', '.flac')
@@ -25,6 +25,7 @@ def pick_episode(want, voice):
         if not os.path.exists(ep_path(n, 'episode.json')): log(f'Ep {n}: episode.json tidak ada'); continue
         mode = voice or e.get('voice_mode') or cfg('voice_mode', 'drive')
         if mode == 'tts': return n, 'tts', None
+        if e.get('voice_file_id') and drive.enabled(): return n, 'drive', {'id': e['voice_file_id'], 'name': e.get('voice_file_name', 'voice.mp3'), 'modifiedTime': ''}
         if drive.enabled() and e.get('drive_folder'):
             files = [f for f in drive.list_files(e['drive_folder']) if f['name'].lower().endswith(AUDIO_EXT) and not f['name'].lower().startswith(('voiceover', 'tts'))]
             if files:
@@ -87,7 +88,7 @@ def finish(a):
             render(argparse.Namespace(ep=n, part=p['part'], frames=p['frames']))
     parts = sorted(glob.glob(os.path.join(W, 'parts', 'p*.mp4')))
     open(os.path.join(W, 'list.txt'), 'w').write(''.join(f"file '{p}'\n" for p in parts))
-    name = f"Dimas_Narik_K{n:03d}_{safe_name(ep['title']).replace(' ', '_')[:40]}"
+    name = f"Dimas_Narik_{LABEL[0]}{n:03d}_{safe_name(ep['title']).replace(' ', '_')[:40]}"
     out = os.path.join(W, name + '.mp4')
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', os.path.join(W, 'list.txt'), '-c', 'copy', os.path.join(W, 'video.mp4')])
     run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(W, 'video.mp4'), '-i', os.path.join(W, 'voiceover.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out])
@@ -110,7 +111,7 @@ def finish(a):
     e = load_index()['episodes'].get(str(n), {})
     if drive.enabled():
         try:
-            fid = e.get('drive_folder') or drive.folder(f"K{n:03d} - {safe_name(ep['title'])}", drive.root())
+            fid = e.get('drive_folder') or drive.folder(f"{LABEL[0]}{n:03d} - {safe_name(ep['title'])}", drive.root())
             for f in [out, thumb, os.path.join(W, 'captions.md'), os.path.join(W, 'contact_sheet.jpg')]:
                 if f and os.path.exists(f): drive.upload(f, fid)
             info['drive_folder'] = fid; log('Hasil di Drive:', drive.link(fid))
@@ -119,15 +120,22 @@ def finish(a):
     for f in [out, thumb, os.path.join(W, 'contact_sheet.jpg')]:
         if f and os.path.exists(f): shutil.copy(f, os.path.join(ROOT, 'out'))
     if gh_available():
-        tag = f'komentar-{n:03d}'
+        tag = f'{LABEL[1]}-{n:03d}'
         files = [f for f in [out, thumb, os.path.join(W, 'captions.md'), os.path.join(W, 'contact_sheet.jpg')] if f and os.path.exists(f)]
         cap = open(os.path.join(W, 'captions.md')).read()
         gh('release', 'delete', tag, '--yes', '--cleanup-tag')
-        rel = gh('release', 'create', tag, *files, '--title', f"Komentar #{n}: {ep['title']}", '--notes', f"Membalas komentar @{(ep.get('comment') or {}).get('akun', '')}: {(ep.get('comment') or {}).get('text', '')}\n\nVideo, thumbnail, dan caption ada di bagian Assets.\n\n{cap}")
+        rel = gh('release', 'create', tag, *files, '--title', f"{LABEL[2]}{n}: {ep['title']}", '--notes', (f"Membalas komentar @{ep['comment'].get('akun', '')}: {ep['comment'].get('text', '')}\n\n" if (ep.get('comment') or {}).get('text') else '') + f"Video, thumbnail, dan caption ada di bagian Assets.\n\n{cap}")
         if rel:
             info['release'] = rel; log('Release:', rel)
             iss = e.get('issue')
             if iss: gh('issue', 'comment', iss, '--body', f"Video selesai: {rel}"); gh('issue', 'close', iss)
+    if SERIES == 'harian' and e.get('sheet_row'):
+        try:
+            import serial
+            link = drive.link(info['drive_folder']) if info.get('drive_folder') else info.get('release', '')
+            serial.mark_generated(e['sheet_row'], link, (ep.get('captions') or {}).get('tiktok', ''), f"3D | {ep['title']} | {e.get('note', '')}")
+            log('Sheet diperbarui: baris', e['sheet_row'])
+        except Exception as ex: log('Update Sheet gagal:', ex)
     set_status(n, **info); log('SELESAI:', out)
 
 if __name__ == '__main__':

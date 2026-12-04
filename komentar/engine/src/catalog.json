@@ -225,6 +225,94 @@
   ]
  },
  "scenes": {
+  "jalan_jakarta": {
+   "desc": "Jalan kota Jakarta untuk adegan narik ojol: jalan raya dengan mobil, angkot, bus, motor; trotoar dengan toko di depan kamera (params.toko); ikon Jakarta opsional (Monas jauh, KRL layang, JPO); bisa macet; lingkungan kota (gedung) atau kampung (rumah rendah).",
+   "params": {
+    "time": [
+     "siang",
+     "pagi",
+     "sore",
+     "malam"
+    ],
+    "weather": [
+     "cerah",
+     "mendung",
+     "hujan"
+    ],
+    "lingkungan": [
+     "kota",
+     "kampung"
+    ],
+    "toko": [
+     "minimarket",
+     "warteg",
+     "pasar",
+     "stasiun",
+     "halte",
+     "spbu",
+     "bengkel",
+     "apotek",
+     "klinik",
+     "sekolah",
+     "mal"
+    ],
+    "ikon": [
+     "none",
+     "monas",
+     "krl",
+     "jpo"
+    ],
+    "macet": [
+     false,
+     true
+    ]
+   },
+   "focus": [
+    "jalan",
+    "motor",
+    "trotoar",
+    "toko",
+    "orang",
+    "luas",
+    "langit"
+   ],
+   "events": [
+    "klakson",
+    "hujan",
+    "krl_lewat",
+    "lampu_merah"
+   ],
+   "people": true
+  },
+  "kos": {
+   "desc": "Kamar kos Dimas yang sempit: kasur lantai, lemari, kipas angin, jendela, jaket & helm ojol, celengan babi (tabungan) di meja, pintu ke lorong (kos Bu Ratmi). Untuk adegan santai, menghitung tabungan, telepon ibu/Sari, ditagih uang kos.",
+   "params": {
+    "time": [
+     "siang",
+     "malam"
+    ],
+    "warna": [
+     "krem",
+     "hijau"
+    ],
+    "tabungan": "teks label celengan <= 18 huruf, mis. 'Rp 1.150.000'",
+    "board": "tulisan poster dinding <= 20 huruf"
+   },
+   "focus": [
+    "kamar",
+    "orang",
+    "celengan",
+    "kasur",
+    "pintu",
+    "luas"
+   ],
+   "events": [
+    "celengan",
+    "lampu_mati",
+    "ketuk_pintu"
+   ],
+   "people": true
+  },
   "kantor_pelayanan": {
    "desc": "Aula kantor pelayanan publik yang ramai: loket 1-3, layar nomor antrean, tali antrean, kursi tunggu penuh orang, mesin ambil nomor, jam dinding, pintu masuk. Untuk keresahan antre, birokrasi, pelayanan lambat, serobot antrean, berkas kurang.",
    "params": {
@@ -763,19 +851,23 @@
   }
  },
  "dimas_actions": [
-  "diam",
+  "antar_makanan",
   "bicara",
+  "bonceng",
+  "diam",
+  "dorong_motor",
+  "jatuh",
   "kaget",
   "kesal",
-  "senang",
+  "lari",
+  "main_hp",
   "malu",
   "menunjuk",
-  "tepok_jidat",
-  "panik",
-  "lari",
-  "jatuh",
+  "motor",
   "nunggu",
-  "main_hp"
+  "panik",
+  "senang",
+  "tepok_jidat"
  ],
  "comedy_events": {
   "kaget": "Dimas lompat kaget + tanda seru merah + bunyi",

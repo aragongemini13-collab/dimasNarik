@@ -23,7 +23,7 @@ def catalog_text():
     for sid, sc in CATALOG['scenes'].items():
         ps = []
         for k, v in sc['params'].items():
-            ps.append(f"{k}: {'|'.join(v) if isinstance(v, list) else v}")
+            ps.append(f"{k}: {'|'.join(str(x).lower() for x in v) if isinstance(v, list) else v}")
         lines.append(f"- {sid}: {sc['desc']}\n    params {{{'; '.join(ps)}}}\n    focus: {'|'.join(sc['focus'])}; events: {'|'.join(sc['events']) or '-'}; people: {'ya' if sc.get('people') else 'tidak'}")
     return '\n'.join(lines)
 
@@ -90,5 +90,72 @@ CAPTION: tiktok (≤150 huruf, diawali "Balas @akun:", + 4-6 hashtag termasuk #d
 THUMBNAIL: title 2-3 baris pendek dipisah "|" (huruf besar, ≤14 huruf per baris), hl = nomor baris yang diwarnai, sub = "Balas komentar @akun".
 
 Balas HANYA JSON valid dengan bentuk seperti contoh ini (isi lengkap, jangan pakai "..."):
+{json.dumps(example, ensure_ascii=False, indent=1)}
+"""
+
+
+# ---------------------------------------------------------------- serial harian (Sheet Checklist_Episode)
+HARIAN_STYLE = """Kamu adalah sutradara dan penulis naskah serial animasi 3D vertikal "Dimas Narik" (TikTok/Reels/Shorts, ±55-65 detik). Gaya visual: karakter kartun 2D di dunia 3D yang ramai, kamera selalu bergerak, caption satu kata.
+DIMAS: driver ojol di Jakarta (jaket hijau), polos, pantang menyerah, tidak pernah curang; kesialan datang dari luar. Ia menabung mengejar target tabungan musim ini.
+Tokoh tetap: Sari (gebetan Dimas, berhijab), Pak Harjo (ayah Sari, berpeci), Bu Ratmi (ibu kos, suka nagih), Bang Jarwo (sesama ojol, sok tahu), Ibu (ibu Dimas di kampung), Mbak Rina (pemilik katering), Koko Hendra (pesaing usaha).
+Satu narator membacakan semua teks: orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif ("Waduh!", "Astaga...", "Eh, ternyata..."), jeda "..." untuk efek.
+RASA JAKARTA (wajib, sebagai bumbu kejadian): macet jam berangkat/pulang, KRL penuh, halte, angkot ngetem, ganjil-genap, banjir saat hujan, panas & polusi, warteg, gang sempit, ondel-ondel, tanggal tua vs gajian, pak ogah, JPO, ojol ngetem di depan mal/stasiun.
+ATURAN: jangan sebut merek aplikasi/bank/toko sungguhan ("aplikasi", "bank", "minimarket"); tidak ada ngebut berbahaya yang dibuat keren; semua nominal cocok dengan perubahan saldo; SEMUA angka di field text ditulis dengan huruf (tanpa digit); balon kata & papan boleh digit."""
+
+def compose_harian(ep, arc, feedback='', fixed_texts=None):
+    cat = CATALOG
+    n = ep['n']
+    tone = 'KOMEDI (puncak lucu, momen haru kecil menjelang akhir)' if n % 2 else 'HARU (puncak menyentuh, tetap ada satu momen lucu di tengah)'
+    fixed = ''
+    if fixed_texts:
+        fixed = 'SUARA SUDAH DIREKAM. Pakai PERSIS kalimat berikut sebagai field text, satu baris = satu shot, urutan sama, jangan ubah satu huruf pun; tugasmu hanya merancang adegan untuk tiap baris:\n' + '\n'.join(f'{i + 1}. {t}' for i, t in enumerate(fixed_texts)) + '\n'
+    fb = ('PERBAIKI MASALAH BERIKUT DARI VERSI SEBELUMNYA:\n' + feedback + '\n') if feedback else ''
+    example = {"title": "BAN BOCOR LAGI", "note": "ban bocor, tip dua puluh ribu",
+               "shots": [
+                   {"key": "buka", "text": "Episode tiga belas. Habis disuruh balik besok, pagi ini Dimas narik lagi dengan semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
+                   {"key": "tabungan", "text": "Hari ini dapat tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Rezeki nggak ke mana... tapi ke mana ya?", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [{"text": "+ Rp 72.000", "sub": "hasil hari ini", "at": 3}], "mood": "hangat", "sfx": ["ding"]}],
+               "captions": {"tiktok": "Ban bocor pas lagi rame orderan... besok Dimas ketemu siapa? #DimasNarik Episode 13", "instagram": "...", "youtube_title": "Ban Bocor Pas Rame Orderan #shorts", "youtube_description": "..."},
+               "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"}}
+    hist = '\n'.join('  ' + h for h in arc['history']) or '  (awal seri)'
+    return f"""{HARIAN_STYLE}
+
+== DATA EPISODE (dari Sheet) ==
+- Episode ke: {n}
+- Musim/Arc: {ep['arc'] or '-'}
+- Lanjutan langsung dari episode sebelumnya (WAJIB nyambung di shot 1): {ep['prev_teaser'] or 'Episode pembuka seri.'}
+- Judul target: {ep['judul'] or 'buat sendiri, maksimal 3 kata'}
+- Inti cerita / keresahan: {ep['tema'] or '-'}
+- Saldo awal: {ep['awal_rp']} | Saldo akhir: {ep['akhir_rp']} (selisih {ep['selisih_rp']}) | Target musim: {ep['target_rp']} ({ep['pct']}%)
+- Teaser besok: {ep['teaser'] or '-'}
+- Posisi cerita: {arc['phase']}
+- Benang merah episode sebelumnya:
+{hist}
+- Nada utama: {tone}
+
+{fixed}{fb}
+== STRUKTUR ({cfg('shots_min', 9)}-{cfg('shots_max', 12)} shot, total 100-150 kata, 1-2 kalimat per shot) ==
+1. Hook: text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
+2-3. Situasi awal + pemicu masalah (orderan, tokoh lain, cuaca).
+4-5. Makin parah, lokasi berganti. Dimas melakukan sesuatu yang jujur.
+6-7. PUNCAK + 1 PLOT TWIST tak terduga (mis. penumpang galak ternyata kasih tip, orderan fiktif ternyata dari Sari, salah alamat bikin ngakak).
+Menjelang akhir: hasil hari ini (signs "+ Rp ..." atau "- Rp ...") dan text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya di scene kos dengan params.tabungan = saldo akhir berformat "Rp 1.200.000").
+Shot terakhir: CLIFFHANGER sesuai teaser besok + progres target, text diakhiri "Follow ya!".
+Wajib ada minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
+
+== PUSTAKA ADEGAN 3D (pilih scene + params dari opsi) ==
+{catalog_text()}
+
+- dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor). dimas.baju: ojol|kaos|kemeja|batik (ojol saat narik, kaos di kos, kemeja urusan resmi, batik ketemu keluarga Sari). dimas.where = salah satu focus scene (opsional).
+- Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos.
+- people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])}; count 0-5 (tokoh tetap count 1).
+- bubbles (maks 2 per shot, maks 6 kata): who = dimas|orang|semua; "orang" butuh people.count >= 1. Pakai untuk chat/telepon pendek juga (Dimas action main_hp + bubble isi pesan).
+- events komedi: {'; '.join(f'{k} = {v}' for k, v in cat['comedy_events'].items())}; plus guncang, kilat.
+- motion: {'|'.join(cat['motions'])}; mood: {'|'.join(cat['moods'])}; sfx (maks 3): {'|'.join(cat['sfx'])}
+- Shot di tempat yang sama pakai scene+params SAMA PERSIS. Variasikan lokasi, waktu (maju, tidak mundur), action, dan focus.
+- "at" = indeks kata (mulai 0) di text shot itu.
+- note = ringkasan internal maks 8 kata (untuk Sheet, sebut nominal).
+
+CAPTION: tiktok = 1-2 kalimat + pertanyaan bikin penasaran + "#DimasNarik Episode {n}" (≤150 huruf); instagram; youtube_title (≤70 huruf + #shorts); youtube_description. THUMBNAIL: title 2-3 baris pendek dipisah "|", hl, sub = "Episode {n}".
+Balas HANYA JSON valid seperti contoh (isi lengkap):
 {json.dumps(example, ensure_ascii=False, indent=1)}
 """

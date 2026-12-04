@@ -42,4 +42,12 @@ Gemini tidak menulis kode. Ia memilih adegan dari `engine/src/catalog.json`:
 Aksi Dimas: diam, bicara, kaget, kesal, senang, malu, menunjuk, tepok_jidat, panik, lari, jatuh, nunggu, main_hp.
 Event komedi: kaget, zoom, keringat, malu, jatuh, krik, boing, tepuk (badum-tss), ketawa, kesal.
 
-Pipeline lama (Sheet → Drive, `auto-generate-episode.yml`) tidak diubah.
+## Serial harian (juga 3D)
+Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekarang memakai mesin 3D yang sama:
+1. Membaca Sheet `Checklist_Episode` seperti dulu (Ready / Draft jatuh tempo, saldo, teaser, arc).
+2. Kalau suara belum ada: Gemini menulis naskah 3D, `dubbing_epN.txt` diunggah ke folder suara Drive, dan status Sheet menjadi **Ready** (menunggu suara).
+3. Rekam teksnya, lalu upload sebagai `epN.mp3` ke folder suara Drive. Run berikutnya merender video 3D, mengunggahnya ke Drive dan Releases (`harian-NNN`), lalu mengubah status Sheet menjadi **Generated**.
+
+Mode manual: `script` (naskah saja), `render` (video dari suara di Drive), `full` (naskah + suara TTS otomatis, tanpa rekam).
+Naskah tersimpan di `komentar/episodes_harian/epNNN/`. Adegan khusus serial: **jalan_jakarta** (Dimas naik motor, bonceng penumpang, antar makanan, dorong motor; macet, KRL, Monas, JPO) dan **kos** (kamar kos, celengan tabungan, Bu Ratmi mengetuk pintu).
+Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan dan tidak dipanggil lagi.
