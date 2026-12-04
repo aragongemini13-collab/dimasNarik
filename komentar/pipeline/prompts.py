@@ -4,10 +4,12 @@ import json
 from common import CATALOG, cfg
 
 STYLE = """Channel "Dimas Narik" (@dimasnarik): serial animasi vertikal ±50-60 detik tentang KERESAHAN SEHARI-HARI masyarakat Indonesia, gaya komedi situasi yang relate, bahasa Indonesia santai (gaya ngobrol anak muda, boleh "gue/aku", "sih", "dong", "anjir" TIDAK boleh), untuk TikTok, Reels, Shorts.
-Tokoh utama: DIMAS (cowok, kemeja biru, polos, niat baik tapi selalu apes). Satu narator membacakan semua teks (orang ketiga, menyebut "Dimas").
+Ini serial bersambung: DIMAS adalah driver ojol di Jakarta (jaket hijau, polos, niat baik tapi selalu apes) yang sedang menabung mengejar target tabungan.
+Tokoh tetap: Sari (gebetan Dimas, berhijab), Pak Harjo (ayah Sari, berpeci, galak tapi baik), Bu Ratmi (ibu kos Dimas, suka nagih), Bang Jarwo (sesama ojol, sok tahu), Ibu (ibu Dimas di kampung), Mbak Rina (pemilik katering), Koko Hendra (pesaing usaha).
+Satu narator membacakan semua teks (orang ketiga, menyebut "Dimas").
 Format episode ini: MEMBALAS KOMENTAR NETIZEN. Komentarnya tampil di layar sebagai stiker "Membalas komentar @akun".
 Struktur naskah:
-1) Shot 1 (HOOK): narator membacakan inti komentar dengan menyebut nama akunnya (tanpa simbol @, tulis seperti diucapkan), lalu Dimas menerima tantangan. Contoh: "Rina nanya, kenapa tiap ngurus surat selalu disuruh balik besok. Oke Rina, Dimas cobain."
+1) Shot 1 (HOOK): narator membacakan inti komentar dengan menyebut nama akunnya (tanpa simbol @, tulis seperti diucapkan) dan langsung mengaitkannya dengan kejadian di episode yang dikomentari. Contoh: "Di episode kemarin Dimas disuruh balik besok. Rina nanya, emang besoknya beres? Nah, ini yang terjadi."
 2) Shot 2-3: Dimas masuk ke situasinya dengan semangat/percaya diri (setup).
 3) Shot tengah: eskalasi kejadian apes yang makin absurd tapi tetap realistis dan relate (tangga masalah: kecil → besar → absurd).
 4) Satu momen "Jadi gini..." atau "Ternyata..." yang menjelaskan kenapa hal itu terjadi dengan perbandingan lucu sehari-hari.
@@ -25,7 +27,20 @@ def catalog_text():
         lines.append(f"- {sid}: {sc['desc']}\n    params {{{'; '.join(ps)}}}\n    focus: {'|'.join(sc['focus'])}; events: {'|'.join(sc['events']) or '-'}; people: {'ya' if sc.get('people') else 'tidak'}")
     return '\n'.join(lines)
 
-def compose_prompt(n, akun, komentar, arahan='', feedback=''):
+def serial_block(ctx):
+    if not ctx: return 'EPISODE YANG DIKOMENTARI: (data serial tidak tersedia) Buat cerita yang tetap sesuai dunia serial: Dimas driver ojol di Jakarta yang menabung, dengan tokoh tetap di atas.'
+    prev = '\n'.join('  - ' + x for x in ctx['sebelumnya']) or '  - (awal seri)'
+    return f"""EPISODE YANG DIKOMENTARI (cerita balasan WAJIB nyambung dengan episode ini):
+- Episode {ctx['episode']}: {ctx['judul'] or '-'} (arc: {ctx['arc'] or '-'})
+- Inti cerita: {ctx['tema'] or '-'}
+- Catatan adegan: {ctx['catatan'] or '-'}
+- Tabungan Dimas: dari {ctx['awal']} jadi {ctx['akhir']}
+- Teaser di akhir episode itu: {ctx['teaser'] or '-'}
+- Episode sebelumnya:\n{prev}
+- Episode berikutnya yang sudah direncanakan: {ctx['berikutnya'] or '-'}
+ATURAN KESINAMBUNGAN: balasan ini adalah episode spesial yang terjadi di dunia cerita yang sama, tepat setelah atau di sela kejadian Episode {ctx['episode']}. Sebut kejadian episode itu secara nyata di shot 1, pakai tokoh/tempat/masalah yang sama bila cocok, dan jawab komentar lewat kelanjutan cerita itu. Jangan bertentangan dengan teaser/episode berikutnya, dan jangan mengubah angka tabungan (boleh disebut, jangan ditambah/dikurangi besar-besaran)."""
+
+def compose_prompt(n, akun, komentar, arahan='', feedback='', ctx=None):
     cat = CATALOG
     example = {
         "title": "Disuruh Balik Besok",
@@ -43,7 +58,9 @@ def compose_prompt(n, akun, komentar, arahan='', feedback=''):
     ar = f'\nARAHAN TAMBAHAN DARI PEMILIK CHANNEL (ikuti): {arahan}\n' if arahan else ''
     return f"""{STYLE}
 
-TUGAS: Tulis episode #{n} Dimas Narik yang membalas komentar ini.
+{serial_block(ctx)}
+
+TUGAS: Tulis episode spesial balasan komentar #{n} Dimas Narik yang membalas komentar ini (komentarnya ditulis di episode di atas).
 Akun: @{akun}
 Komentar: "{komentar}"
 {ar}
@@ -53,7 +70,7 @@ Video dibuat otomatis dari PUSTAKA ADEGAN 3D berikut (kartun 2D di dunia 3D). Un
 
 Daftar lain:
 - dimas.action (Dimas tampil di shot itu): {'|'.join(cat['dimas_actions'])}; dimas.where = salah satu focus scene (opsional). Isi "dimas": null bila Dimas tidak tampil.
-- people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])}; people.count 0-5 (orang tambahan di dekat Dimas; adegan sudah punya figuran sendiri).
+- people.type: {'|'.join(cat['people_types'])} (tokoh tetap: sari, pak_harjo, bu_ratmi, bang_jarwo, ibu_dimas, mbak_rina, koko_hendra; pakai count 1 untuk tokoh tetap); people.action: {'|'.join(cat['people_actions'])}; people.count 0-5 (orang tambahan di dekat Dimas; adegan sudah punya figuran sendiri).
 - bubbles (balon kata, maks 2 per shot, maks 6 kata, boleh digit): who = dimas|orang|semua; at = indeks kata saat muncul. "orang" butuh people.count >= 1.
 - events komedi (semua scene): {'; '.join(f'{k} = {v}' for k, v in cat['comedy_events'].items())}; plus guncang, kilat.
 - motion kamera: {'|'.join(cat['motions'])} ("travel" butuh focus2 + travel_at)

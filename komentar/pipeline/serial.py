@@ -1,0 +1,58 @@
+"""Read the main Dimas Narik serial (Google Sheet 'Checklist_Episode', same as scripts/pipeline.mjs)
+so a comment reply continues the episode that was commented on."""
+import json, os, re, requests
+from common import log
+
+COL = dict(episode=0, hari=1, arc=2, tanggal=3, tema=4, judul=5, awal=6, akhir=7, teaser=8, status=9, link=14, caption=15, catatan=16)
+
+def _token():
+    raw = os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '').strip()
+    if not raw: return None
+    from google.oauth2 import service_account
+    from google.auth.transport.requests import Request
+    c = service_account.Credentials.from_service_account_info(json.loads(raw), scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
+    c.refresh(Request()); return c.token
+
+def _num(v):
+    d = re.sub(r'\D', '', str(v or '')); return int(d) if d else None
+
+def rupiah(v):
+    n = _num(v); return f"Rp {n:,}".replace(',', '.') if n is not None else '-'
+
+def rows():
+    sid = os.environ.get('SPREADSHEET_ID', '').strip()
+    tok = _token()
+    if not sid or not tok: log('Sheet serial tidak dibaca (SPREADSHEET_ID / GOOGLE_SERVICE_ACCOUNT_JSON kosong)'); return []
+    sheet = os.environ.get('SHEET_NAME') or 'Checklist_Episode'
+    r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet)}!A2:Q1000', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
+    r.raise_for_status(); return r.json().get('values', [])
+
+def g(row, k):
+    i = COL[k]; return str(row[i]).strip() if i < len(row) and row[i] is not None else ''
+
+def context(ep_ref=''):
+    """-> dict for the prompt, or None. ep_ref = episode number the comment was posted on; empty = latest generated episode."""
+    try: rs = rows()
+    except Exception as e: log('Sheet serial gagal dibaca:', e); return None
+    if not rs: return None
+    want = _num(ep_ref)
+    idx = None
+    if want:
+        idx = next((i for i, r in enumerate(rs) if _num(g(r, 'episode')) == want), None)
+        if idx is None: log(f'Episode {want} tidak ada di Sheet, pakai episode terbaru')
+    if idx is None:
+        done = [i for i, r in enumerate(rs) if g(r, 'status').lower() in ('generated', 'done', 'uploaded', 'published', 'posted') or g(r, 'link')]
+        idx = done[-1] if done else None
+    if idx is None: return None
+    r = rs[idx]
+    prev = [rs[i] for i in range(max(0, idx - 3), idx)]
+    nxt = rs[idx + 1] if idx + 1 < len(rs) else None
+    ctx = {
+        'episode': _num(g(r, 'episode')) or idx + 1, 'judul': g(r, 'judul'), 'tema': g(r, 'tema'), 'arc': g(r, 'arc'),
+        'awal': rupiah(g(r, 'awal')), 'akhir': rupiah(g(r, 'akhir')), 'teaser': g(r, 'teaser'),
+        'catatan': re.sub(r'\|\|\s*Model:.*$', '', g(r, 'catatan'))[:300], 'caption': g(r, 'caption')[:200],
+        'sebelumnya': [f"Ep {_num(g(p, 'episode'))}: {g(p, 'judul')} - {g(p, 'tema')}" for p in prev],
+        'berikutnya': (f"Ep {_num(g(nxt, 'episode'))}: {g(nxt, 'judul') or g(nxt, 'tema')}" if nxt else ''),
+    }
+    log(f"Episode yang dikomentari: Ep {ctx['episode']} - {ctx['judul'] or ctx['tema']}")
+    return ctx

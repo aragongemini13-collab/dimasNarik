@@ -57,6 +57,13 @@ const LOOKS = {
   petugas: [{palette: 'putih', glasses: true}, {palette: 'putih', hijab: '#2f5d9e'}, {palette: 'putih', mustache: true}],
   ojol: [{palette: 'ojol', hat: 'cap'}, {palette: 'ojol'}, {palette: 'ojol', glasses: true}],
   satpam: [{palette: 'navy', hat: 'cap', mustache: true}, {palette: 'navy', hat: 'cap'}],
+  sari: [{palette: 'pink', hijab: '#e88fb0'}],
+  pak_harjo: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, glasses: true}],
+  bu_ratmi: [{palette: 'gamis', hijab: '#7a4f73', gamis: true, glasses: true}],
+  bang_jarwo: [{palette: 'ojol', hat: 'cap', mustache: true}],
+  ibu_dimas: [{palette: 'gamisBlue', hijab: '#f2e6cc', gamis: true}],
+  mbak_rina: [{palette: 'red', hijab: '#2f5d62'}],
+  koko_hendra: [{palette: 'clerk', glasses: true}],
 };
 
 // ---------------------------------------------------------------- world
@@ -265,7 +272,7 @@ function buildAll() {
       D.bubbles.forEach((b) => {
         if (t < b.at || !b.a.visible && b.a !== D.dm) return;
         const hp = new THREE.Vector3(); b.a.getWorldPosition(hp); const s2 = b.a.scale.x || 1;
-        b.m.visible = true; b.m.position.set(hp.x + 0.35 * s2, hp.y + 2.55 * s2, hp.z + 0.1);
+        b.m.visible = true; const side = hp.x > camera.position.x + 0.3 ? -0.5 : hp.x < camera.position.x - 0.3 ? 0.5 : 0.15; b.m.position.set(hp.x + side * s2, hp.y + 2.55 * s2, hp.z + 0.1);
         const kk = Math.min(1, (t - b.at) / 0.22); b.m.scale.setScalar(Math.max(0.001, (0.4 + 0.6 * kk + Math.sin(Math.min(1, (t - b.at) / 0.35) * Math.PI) * 0.12) * s2));
         b.m.quaternion.copy(camera.quaternion);
       });

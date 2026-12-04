@@ -17,7 +17,7 @@ Di detik pertama video muncul stiker **"Membalas komentar @akun"** berisi koment
 
 ## Pasang (sekali saja)
 1. **Settings › Actions › General › Workflow permissions** pilih **Read and write permissions**.
-2. Secret `GEMINI_API_KEY` sudah ada di repo ini (dipakai juga oleh pipeline lama). Tidak perlu secret lain.
+2. Secret `GEMINI_API_KEY`, `SPREADSHEET_ID`, dan `GOOGLE_SERVICE_ACCOUNT_JSON` sudah ada di repo ini (dipakai juga oleh pipeline lama). Tidak perlu secret baru.
 3. Opsional: secret `KOMENTAR_DRIVE_FOLDER_ID` untuk menyalin hasil ke folder Google Drive tertentu. Ini memakai akses Drive yang sama dengan pipeline lama.
 
 ## Pilihan saat Run workflow
@@ -25,6 +25,7 @@ Di detik pertama video muncul stiker **"Membalas komentar @akun"** berisi koment
 |---|---|
 | akun | nama akun tanpa @ |
 | komentar | isi komentar |
+| episode | komentar ini ditulis di episode nomor berapa. Kosongkan untuk memakai episode terbaru. Cerita balasan otomatis nyambung dengan episode itu: judul, inti cerita, teaser, tabungan, dan tokohnya dibaca dari Google Sheet `Checklist_Episode` |
 | arahan | opsional, mis. `lokasinya di warung, endingnya Dimas ikut ngutang` |
 | suara | `otomatis` = TTS gratis (Microsoft Edge, suara Ardi), video langsung jadi. `rekam_sendiri` = muncul Issue berisi teks untuk ElevenLabs; upload MP3-nya ke `komentar/episodes/epNNN/` dan video dibuat otomatis |
 

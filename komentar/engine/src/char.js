@@ -62,7 +62,7 @@ export const PALETTES = {
   gamis: {jacket: '#c96f8f', jacket2: '#b35f7d', tie: '#c96f8f', hair: '#2b1d17'},
   gamisBlue: {jacket: '#5d7fb3', jacket2: '#4d6c9c', tie: '#5d7fb3', hair: '#2b1d17'},
   kaos: {jacket: '#d9a441', jacket2: '#3e5a7a', tie: '#d9a441', hair: '#3b2a22'},
-  dimas: {jacket: '#2f86d6', jacket2: '#256cb0', tie: '#f2c12e', hair: '#1a1412'},
+  dimas: {jacket: '#2f9e4f', jacket2: '#25803f', tie: '#f2c12e', hair: '#1a1412'},
   batik: {jacket: '#a0582a', jacket2: '#83461f', tie: '#e8c25a', hair: '#3b2a22'},
   hijau: {jacket: '#5f9e6e', jacket2: '#4e855b', tie: '#f2e6cc', hair: '#2b1d17'},
   putih: {jacket: '#f2f0e6', jacket2: '#d8d5c8', tie: '#2f5d9e', hair: '#2b1d17'},

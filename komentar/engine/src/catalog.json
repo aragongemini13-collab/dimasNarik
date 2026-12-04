@@ -73,7 +73,14 @@
   "ojol": "driver ojol berjaket hijau",
   "satpam": "satpam berseragam biru tua",
   "pelajar": "anak sekolah",
-  "modern": "pekerja kantoran"
+  "modern": "pekerja kantoran",
+  "sari": "Sari, gebetan Dimas (berhijab pink)",
+  "pak_harjo": "Pak Harjo, ayah Sari (peci, batik, kumis)",
+  "bu_ratmi": "Bu Ratmi, ibu kos (gamis, berkacamata)",
+  "bang_jarwo": "Bang Jarwo, sesama ojol (jaket hijau, topi, kumis)",
+  "ibu_dimas": "Ibu Dimas (gamis, hijab krem)",
+  "mbak_rina": "Mbak Rina, pemilik katering",
+  "koko_hendra": "Koko Hendra, pesaing usaha (kemeja, kacamata)"
  },
  "people_actions": [
   "diam",

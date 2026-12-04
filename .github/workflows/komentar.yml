@@ -5,6 +5,7 @@ on:
     inputs:
       akun: {description: 'Nama akun yang komen (tanpa @)', required: true}
       komentar: {description: 'Isi komentarnya', required: true}
+      episode: {description: 'Komentar ini dari episode nomor berapa? (kosong = episode terbaru)', required: false, default: ''}
       arahan: {description: '(Opsional) arahan cerita, mis. "lokasinya di warung, endingnya Dimas ikut ngutang"', required: false, default: ''}
       suara: {description: 'Suara narator', type: choice, options: [otomatis, rekam_sendiri], default: otomatis}
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
@@ -51,6 +52,9 @@ jobs:
           IN_KOMENTAR: ${{ inputs.komentar }}
           IN_ARAHAN: ${{ inputs.arahan }}
           IN_VOICE: ${{ inputs.suara }}
+          IN_EPISODE: ${{ inputs.episode }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SHEET_NAME: ${{ vars.SHEET_NAME }}
         run: python3 pipeline/naskah.py
       - name: Simpan naskah ke repo
         run: 'bash pipeline/commit.sh "komentar: naskah #${{ steps.n.outputs.ep }}"'
