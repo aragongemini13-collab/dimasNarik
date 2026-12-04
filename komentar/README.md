@@ -44,9 +44,7 @@ Event komedi: kaget, zoom, keringat, malu, jatuh, krik, boing, tepuk (badum-tss)
 
 ## Serial harian (juga 3D): alur interaktif dengan komentar
 1. Setiap episode ditutup narator dengan: *"Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"* Di layar muncul **BESOK NARIK KE MANA? / KOMEN DI BAWAH!**.
-2. Pilih satu komentar penonton, lalu input **akun** dan **isi komentarnya** di salah satu tempat ini:
-   - **Run workflow** (kolom `akun` dan `komentar`), atau
-   - **Sheet `Checklist_Episode`** pada baris episode berikutnya: **kolom R = akun**, **kolom S = komentar**. Kolom ini dipakai otomatis saat jadwal berjalan.
+2. Pilih satu komentar penonton, lalu buka **Actions › Auto Generate Episode Dimas Narik › Run workflow** dan isi kolom **akun** serta **komentar**. Run terjadwal yang berjalan tanpa komentar tetap membuat episode biasa. Kalau setelah itu kamu input komentar lewat Run workflow sebelum suara direkam, naskahnya otomatis ditulis ulang.
 3. Video dibuka dengan stiker "Membalas komentar @akun". Narator menyebut sarannya, Dimas pergi ke tempat itu, dan misi menabung menuju target berlanjut.
 4. Setiap video selalu disertai **thumbnail** dan **caption** (TikTok, Instagram, YouTube). Semuanya ada di Releases, folder Drive episode, dan kolom P di Sheet.
 

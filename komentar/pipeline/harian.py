@@ -47,8 +47,8 @@ EP = {'n': n, 'arc': g(row, 'arc'), 'judul': g(row, 'judul'), 'tema': g(row, 'te
       'awal_rp': rupiah(awal), 'akhir_rp': rupiah(akhir), 'selisih_rp': ('+' if akhir >= awal else '-') + rupiah(abs(akhir - awal)), 'target_rp': rupiah(target), 'pct': f'{max(0, akhir) / max(1, target) * 100:.1f}'}
 start = 9 if n >= 9 else 1; rel = max(0, n - start); pos = rel % 4 + 1; arcno = rel // 4 + 1
 phase = {1: f'AWAL MINI-ARC #{arcno} (Ep 1/4): buka konflik utama dan gantungkan ke episode berikutnya.', 4: f'PENUTUP MINI-ARC #{arcno} (Ep 4/4): tuntaskan benang merahnya lalu pancing mini-arc #{arcno + 1}.'}.get(pos, f'LANJUTAN MINI-ARC #{arcno} (Ep {pos}/4): teruskan benang merah, naikkan konflik/komedi.')
-akun_in = (os.environ.get('IN_AKUN') or g(row, 'komen_akun')).strip().lstrip('@')
-komen_in = re.sub(r'\s+', ' ', (os.environ.get('IN_KOMENTAR') or g(row, 'komen_isi')).strip())[:300]
+akun_in = (os.environ.get('IN_AKUN') or '').strip().lstrip('@')
+komen_in = re.sub(r'\s+', ' ', (os.environ.get('IN_KOMENTAR') or '').strip())[:300]
 COMMENT = {'akun': re.sub(r'[^\w.]', '', akun_in)[:30] or 'netizen', 'text': komen_in} if komen_in else None
 if COMMENT: log(f"Komentar dipilih: @{COMMENT['akun']}: {COMMENT['text']}")
 CTA = 'Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!'
