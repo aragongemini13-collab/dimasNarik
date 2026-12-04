@@ -64,7 +64,9 @@ def prepare(a):
     parts = [{'part': i, 'frames': f'{i * step}-{min(total, (i + 1) * step) - 1}'} for i in range(k) if i * step < total]
     json.dump({'ep': n, 'frames': total, 'parts': parts, 'voice': mode}, open(os.path.join(W, 'plan.json'), 'w'))
     set_status(n, status='dirender', voice_used=mode)
-    gh_output(ready='true', ep=str(n), dir=epname(n), matrix=json.dumps({'include': parts}))
+    # NOTE: no JSON braces in outputs: GitHub masks any output containing a line of a multi-line secret
+    # (the service-account JSON starts with '{'), which silently emptied the render matrix.
+    gh_output(ready='true', ep=str(n), dir=epname(n), parts=','.join(str(p['part']) for p in parts))
     log(f'Ep {n} siap dirender: {total} frame dalam {len(parts)} bagian')
     return n
 
@@ -77,6 +79,7 @@ def link_modules(W):
 def render(a):
     W = wdir(a.ep); os.makedirs(os.path.join(W, 'parts'), exist_ok=True); link_modules(W)
     out = os.path.join(W, 'parts', f'p{int(a.part):02d}.mp4')
+    if not a.frames: a.frames = next(p['frames'] for p in json.load(open(os.path.join(W, 'plan.json')))['parts'] if p['part'] == int(a.part))
     run(['npx', 'remotion', 'render', 'build', 'Story', out, f'--frames={a.frames}', '--gl=swangle', '--concurrency=1', '--image-format=jpeg', '--jpeg-quality=92', '--crf=18', '--muted', *chrome_args()], cwd=W)
 
 def finish(a):

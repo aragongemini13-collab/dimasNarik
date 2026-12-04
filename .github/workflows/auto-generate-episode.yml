@@ -78,7 +78,7 @@ jobs:
       ready: ${{ steps.p.outputs.ready }}
       ep: ${{ steps.p.outputs.ep }}
       dir: ${{ steps.p.outputs.dir }}
-      matrix: ${{ steps.p.outputs.matrix }}
+      parts: ${{ steps.p.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
@@ -107,16 +107,17 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+      matrix:
+        part: ${{ fromJSON(format('[{0}]', needs.prepare.outputs.parts)) }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
       - uses: ./.github/actions/setup-komentar
       - uses: actions/download-artifact@v4
         with: {name: 'work-harian-${{ needs.prepare.outputs.dir }}', path: 'komentar/work/${{ needs.prepare.outputs.dir }}'}
-      - name: "Render bagian ${{ matrix.part }} (frame ${{ matrix.frames }})"
+      - name: "Render bagian ${{ matrix.part }}"
         working-directory: komentar
-        run: python3 pipeline/video.py render --ep ${{ needs.prepare.outputs.ep }} --part ${{ matrix.part }} --frames ${{ matrix.frames }}
+        run: python3 pipeline/video.py render --ep ${{ needs.prepare.outputs.ep }} --part ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with:
           name: part-harian-${{ needs.prepare.outputs.dir }}-${{ matrix.part }}
