@@ -50,4 +50,14 @@ Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekara
 
 Mode manual: `script` (naskah saja), `render` (video dari suara di Drive), `full` (naskah + suara TTS otomatis, tanpa rekam).
 Naskah tersimpan di `komentar/episodes_harian/epNNN/`. Adegan khusus serial: **jalan_jakarta** (Dimas naik motor, bonceng penumpang, antar makanan, dorong motor; macet, KRL, Monas, JPO) dan **kos** (kamar kos, celengan tabungan, Bu Ratmi mengetuk pintu).
+Semua fitur template HTML lama ikut dipindahkan ke versi 3D:
+- **Tampilan layar:** badge, headline, bar tabungan ke target (bergerak saat hasil hari ini), kartu uang, kartu orderan (bisa dibatalkan), HP (chat dua arah dengan animasi mengetik, telepon dengan timer, video call), label tempat, dan "Bersambung... Follow ya!".
+- **Cuaca:** cerah, terik, mendung, gerimis, hujan, badai (petir), banjir, berangin (daun terbang), pelangi, berkabut.
+- **Latar:** pangkalan ojol, ruko, kios, gang sempit, lingkungan sepi atau semak, plus semua latar sebelumnya.
+- **Suasana:** kabel listrik, kucing, jemuran, uap warteg dan gerobak, pejalan kaki berpayung saat hujan.
+- **Tokoh:** penumpang (mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef), figuran (tukang parkir, ondel-ondel, pedagang, pengamen), dan tokoh sampingan baru (Mpok Atun, Ucup, Pak RT Darmo, Mang Ujang, Cici Mei).
+- **Dimas:** helm otomatis saat naik motor, baju ojol, kaos, kemeja, batik, celemek, jas hujan, dan pengantin.
+- **Suara:** shot berisi ucapan tokoh perempuan dibacakan dengan suara perempuan (TTS Gadis).
+- **Struktur:** 9 adegan, sekitar 60 detik.
+
 Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan dan tidak dipanggil lagi.

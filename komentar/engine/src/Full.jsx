@@ -15,6 +15,7 @@ import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass
 import timing from './timing.json';
 import {getWorld, cameraAt, dipAt, flashAt, dimAt, zoomAt, SHOTCFG} from './engine.js';
 import {CUTS, shotAt, EPISODE} from './time.js';
+import {SerialOverlays} from './overlays.jsx';
 
 const Vignette = {
   uniforms: {tDiffuse: {value: null}, amount: {value: 0.32}},
@@ -161,7 +162,7 @@ const EndCard = ({t}) => {
   return (
     <AbsoluteFill style={{backgroundColor: '#2f86d6', opacity: k, alignItems: 'center', justifyContent: 'center', gap: 24, display: 'flex', flexDirection: 'column'}}>
       <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 92, color: '#fff6dc', lineHeight: 1, WebkitTextStroke: '6px #1a1414', paintOrder: 'stroke fill', transform: `scale(${0.85 + 0.15 * k})`}}>DIMAS NARIK</div>
-      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>Punya keresahan? Tulis di komentar, nanti Dimas bales!</div>
+      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>{EPISODE.comment ? 'Punya keresahan? Tulis di komentar, nanti Dimas bales!' : `Bersambung ke Episode ${(Number(EPISODE.ep) || 0) + 1}!`}</div>
       <div style={{marginTop: 8, background: '#1a1414', color: '#fff6dc', borderRadius: 999, padding: '14px 32px', fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 32}}>Ikuti @dimasnarik</div>
     </AbsoluteFill>
   );
@@ -193,6 +194,7 @@ export const Full = () => {
       <AbsoluteFill style={{backgroundColor: '#f6ecd6', opacity: dip}} />
       <AbsoluteFill style={{backgroundColor: '#fffaf0', opacity: flashAt(frame / fps)}} />
       {!CLEAN && <Overlay t={frame / fps} />}
+      {!CLEAN && <SerialOverlays t={frame / fps} />}
       {!CLEAN && <CommentCard t={frame / fps} />}
       {!CLEAN && <Caption t={frame / fps} />}
       {!CLEAN && <EndCard t={frame / fps} />}

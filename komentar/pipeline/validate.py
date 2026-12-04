@@ -57,6 +57,14 @@ def clean_episode(ep, n):
         if s.get('tone') == 'sepia': c['tone'] = 'sepia'
         dm = s.get('dimas')
         c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None, 'baju': dm.get('baju') if dm.get('baju') in ('ojol', 'kaos', 'kemeja', 'batik') else 'ojol'} if isinstance(dm, dict) else None
+        for k2, n2 in (('badge', 24), ('headline', 30), ('place', 24)):
+            if s.get(k2): c[k2] = str(s[k2]).strip()[:n2]
+        if s.get('money') or s.get('moneyCard'): c['money'] = str(s.get('money') or s.get('moneyCard')).strip()[:16]
+        if s.get('suara') == 'perempuan': c['suara'] = 'perempuan'
+        o = s.get('order')
+        if isinstance(o, dict) and (o.get('jemput') or o.get('tujuan')): c['order'] = {k3: (bool(o.get(k3)) if k3 == 'batal' else str(o.get(k3) or '')[:40]) for k3 in ('jemput', 'tujuan', 'ongkos', 'catatan', 'batal')}
+        h = s.get('hp')
+        if isinstance(h, dict) and h.get('pesan'): c['hp'] = {'dari': str(h.get('dari') or 'Sari')[:16], 'mode': h.get('mode') if h.get('mode') in ('chat', 'phone', 'videocall') else 'chat', 'pesan': str(h['pesan'])[:70], 'balas': str(h.get('balas') or '')[:60], 'pesan2': str(h.get('pesan2') or '')[:60]}
         c['bubbles'] = [{'who': b.get('who') if b.get('who') in ('dimas', 'orang', 'semua') else 'dimas', 'text': str(b.get('text'))[:42], 'at': at_ok(b.get('at', 0))} for b in (s.get('bubbles') or []) if isinstance(b, dict) and b.get('text')][:2]
         if any(b['who'] != 'dimas' for b in c['bubbles']) and not (c.get('people') or {}).get('count') and not c['dimas']: c['bubbles'] = [b for b in c['bubbles'] if b['who'] == 'dimas']
         clean.append(c)

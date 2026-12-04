@@ -72,7 +72,7 @@
   "petugas": "petugas/pegawai berseragam putih",
   "ojol": "driver ojol berjaket hijau",
   "satpam": "satpam berseragam biru tua",
-  "pelajar": "anak sekolah",
+  "pelajar": "anak sekolah berseragam",
   "modern": "pekerja kantoran",
   "sari": "Sari, gebetan Dimas (berhijab pink)",
   "pak_harjo": "Pak Harjo, ayah Sari (peci, batik, kumis)",
@@ -80,7 +80,28 @@
   "bang_jarwo": "Bang Jarwo, sesama ojol (jaket hijau, topi, kumis)",
   "ibu_dimas": "Ibu Dimas (gamis, hijab krem)",
   "mbak_rina": "Mbak Rina, pemilik katering",
-  "koko_hendra": "Koko Hendra, pesaing usaha (kemeja, kacamata)"
+  "koko_hendra": "Koko Hendra, pesaing usaha (kemeja, kacamata)",
+  "mahasiswa": "mahasiswa",
+  "emak": "ibu-ibu emak",
+  "kantoran": "pegawai kantoran",
+  "mbak": "karyawati muda",
+  "nenek": "nenek",
+  "kakek": "kakek berpeci",
+  "turis": "turis berkacamata hitam",
+  "dokter": "dokter berjas putih",
+  "artis": "seleb berkacamata hitam",
+  "kurir": "kurir paket",
+  "chef": "koki bertopi putih",
+  "parkir": "tukang parkir berompi oranye",
+  "ondel_ondel": "ondel-ondel",
+  "pedagang": "pedagang bercelemek",
+  "pelanggan": "pembeli/pelanggan",
+  "pengamen": "pengamen jalanan",
+  "mpok_atun": "Mpok Atun, tetangga kos yang hobi gosip (tokoh sampingan baru)",
+  "ucup": "Ucup, anak kos sebelah, gamer, suka minjem barang (tokoh sampingan baru)",
+  "pak_rt": "Pak RT Darmo, bijak tapi suka ceramah panjang (tokoh sampingan baru)",
+  "mang_ujang": "Mang Ujang, tukang bakso langganan, sumber info (tokoh sampingan baru)",
+  "cici_mei": "Cici Mei, pemilik toko kelontong, perhitungan tapi baik (tokoh sampingan baru)"
  },
  "people_actions": [
   "diam",
@@ -226,7 +247,7 @@
  },
  "scenes": {
   "jalan_jakarta": {
-   "desc": "Jalan kota Jakarta untuk adegan narik ojol: jalan raya dengan mobil, angkot, bus, motor; trotoar dengan toko di depan kamera (params.toko); ikon Jakarta opsional (Monas jauh, KRL layang, JPO); bisa macet; lingkungan kota (gedung) atau kampung (rumah rendah).",
+   "desc": "Jalan kota Jakarta untuk adegan narik ojol: jalan raya dengan mobil, angkot, bus, motor; trotoar dengan toko di depan kamera (params.toko); ikon Jakarta opsional (Monas jauh, KRL layang, JPO); bisa macet; lingkungan kota (gedung) atau kampung (rumah rendah). Lingkungan sepi = pinggiran tanpa gedung (semak, pohon, bukit). Detail: kabel listrik, kucing, jemuran (kampung), uap warteg, pejalan kaki (berpayung saat hujan).",
    "params": {
     "time": [
      "siang",
@@ -236,12 +257,20 @@
     ],
     "weather": [
      "cerah",
+     "terik",
      "mendung",
-     "hujan"
+     "gerimis",
+     "hujan",
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
     ],
     "lingkungan": [
      "kota",
-     "kampung"
+     "kampung",
+     "sepi"
     ],
     "toko": [
      "minimarket",
@@ -254,7 +283,10 @@
      "apotek",
      "klinik",
      "sekolah",
-     "mal"
+     "mal",
+     "pangkalan",
+     "ruko",
+     "kios"
     ],
     "ikon": [
      "none",
@@ -274,7 +306,8 @@
     "toko",
     "orang",
     "luas",
-    "langit"
+    "langit",
+    "semak"
    ],
    "events": [
     "klakson",
@@ -310,6 +343,44 @@
     "celengan",
     "lampu_mati",
     "ketuk_pintu"
+   ],
+   "people": true
+  },
+  "gang": {
+   "desc": "Gang sempit kampung kota: rumah berdempetan, jemuran melintang, kabel listrik, kucing, motor parkir, warung kecil, pot tanaman, got. Untuk adegan ke rumah penumpang, tetangga gosip, jalan pintas, banjir gang.",
+   "params": {
+    "time": [
+     "siang",
+     "pagi",
+     "sore",
+     "malam"
+    ],
+    "weather": [
+     "cerah",
+     "terik",
+     "mendung",
+     "gerimis",
+     "hujan",
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
+    ],
+    "nama": "nama warung kecil <= 18 huruf"
+   },
+   "focus": [
+    "gang",
+    "orang",
+    "warung",
+    "jemuran",
+    "kucing",
+    "luas"
+   ],
+   "events": [
+    "motor_lewat",
+    "hujan",
+    "kucing_lari"
    ],
    "people": true
   },
@@ -351,8 +422,15 @@
     ],
     "weather": [
      "cerah",
+     "terik",
+     "mendung",
+     "gerimis",
      "hujan",
-     "mendung"
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
     ],
     "warna": [
      "biru",

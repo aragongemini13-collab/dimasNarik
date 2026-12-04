@@ -20,4 +20,5 @@ import * as kantor_pelayanan from './kantor_pelayanan.js';
 import * as warung from './warung.js';
 import * as jalan_jakarta from './jalan_jakarta.js';
 import * as kos from './kos.js';
-export const SCENES = {peta, gunung, desa_pesisir, laut, kota_lama, kota_modern, ruang, langit, pesawat_dalam, bandara, hutan, gurun, salju, sawah, pelabuhan, papan, garis_waktu, angka, kantor_pelayanan, warung, jalan_jakarta, kos};
+import * as gang from './gang.js';
+export const SCENES = {peta, gunung, desa_pesisir, laut, kota_lama, kota_modern, ruang, langit, pesawat_dalam, bandara, hutan, gurun, salju, sawah, pelabuhan, papan, garis_waktu, angka, kantor_pelayanan, warung, jalan_jakarta, kos, gang};

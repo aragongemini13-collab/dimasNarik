@@ -112,8 +112,8 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None):
     fb = ('PERBAIKI MASALAH BERIKUT DARI VERSI SEBELUMNYA:\n' + feedback + '\n') if feedback else ''
     example = {"title": "BAN BOCOR LAGI", "note": "ban bocor, tip dua puluh ribu",
                "shots": [
-                   {"key": "buka", "text": "Episode tiga belas. Habis disuruh balik besok, pagi ini Dimas narik lagi dengan semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
-                   {"key": "tabungan", "text": "Hari ini dapat tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Rezeki nggak ke mana... tapi ke mana ya?", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [{"text": "+ Rp 72.000", "sub": "hasil hari ini", "at": 3}], "mood": "hangat", "sfx": ["ding"]}],
+                   {"key": "buka", "badge": "Episode 13", "headline": "BAN BOCOR LAGI", "place": "Stasiun Manggarai", "order": None, "hp": None, "text": "Episode tiga belas. Habis disuruh balik besok, pagi ini Dimas narik lagi dengan semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
+                   {"key": "tabungan", "badge": "Tabungan Naik", "headline": "REZEKI NYANGKUT", "money": "+ Rp 72.000", "text": "Hari ini dapat tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Rezeki nggak ke mana... tapi ke mana ya?", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [], "mood": "hangat", "sfx": ["ding"]}],
                "captions": {"tiktok": "Ban bocor pas lagi rame orderan... besok Dimas ketemu siapa? #DimasNarik Episode 13", "instagram": "...", "youtube_title": "Ban Bocor Pas Rame Orderan #shorts", "youtube_description": "..."},
                "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"}}
     hist = '\n'.join('  ' + h for h in arc['history']) or '  (awal seri)'
@@ -133,20 +133,31 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None):
 - Nada utama: {tone}
 
 {fixed}{fb}
-== STRUKTUR ({cfg('shots_min', 9)}-{cfg('shots_max', 12)} shot, total 100-150 kata, 1-2 kalimat per shot) ==
-1. Hook: text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
-2-3. Situasi awal + pemicu masalah (orderan, tokoh lain, cuaca).
-4-5. Makin parah, lokasi berganti. Dimas melakukan sesuatu yang jujur.
-6-7. PUNCAK + 1 PLOT TWIST tak terduga (mis. penumpang galak ternyata kasih tip, orderan fiktif ternyata dari Sari, salah alamat bikin ngakak).
-Menjelang akhir: hasil hari ini (signs "+ Rp ..." atau "- Rp ...") dan text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya di scene kos dengan params.tabungan = saldo akhir berformat "Rp 1.200.000").
-Shot terakhir: CLIFFHANGER sesuai teaser besok + progres target, text diakhiri "Follow ya!".
-Wajib ada minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
+== STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot) ==
+1. Hook — badge "Episode {n}", headline = judul episode. text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
+2. Awal Cerita — tempat kejadian, pemasukan/order awal (boleh pakai kartu "order").
+3. Masalah Muncul — pemicu masalah terlihat (tokoh lain, notifikasi HP, cuaca).
+4. Makin Parah — lokasi berbeda dari shot 3.
+5. Usaha Dimas — Dimas melakukan sesuatu yang jujur.
+6. Puncak Cerita — momen paling lucu/apes + 1 PLOT TWIST tak terduga, headline paling heboh.
+7. Hasil Hari Ini — WAJIB field "money" berformat "+ Rp 72.000" atau "- Rp 10.000".
+8. Tabungan Naik/Turun — text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya scene kos, params.tabungan = saldo akhir "Rp 1.200.000"). Bar tabungan di layar otomatis bergerak.
+9. Bersambung — CLIFFHANGER sesuai teaser besok + progres target; text diakhiri "Follow ya!". Lokasi/tokoh sesuai isi teaser.
+Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
+
+== TAMPILAN LAYAR PER SHOT ==
+- badge (maks 3 kata, mis. "Masalah Muncul") dan headline (maks 4 kata, huruf besar, tanpa titik; jangan sama dengan shot sebelumnya; JANGAN tulis "DIMAS NARIK").
+- place (opsional, nama tempat singkat, mis. "Stasiun Manggarai" boleh nama tempat umum Jakarta).
+- order (maks 2 shot): {{"jemput": "...", "tujuan": "...", "ongkos": "Rp 12.000", "catatan": "maks 8 kata, boleh lucu", "batal": false}}. Tanpa merek aplikasi. Selain itu null.
+- hp (opsional, hanya jika relevan): chat {{"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi|...", "mode": "chat", "pesan": "maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "opsional"}}, telepon {{"mode": "phone", "pesan": "maks 10 kata"}}, video call {{"mode": "videocall", "pesan": "..."}}. Saat hp dipakai, Dimas action main_hp atau diam, tidak sedang naik motor.
+- suara: "perempuan" HANYA bila seluruh text shot itu adalah ucapan langsung tokoh perempuan (Sari/Ibu/Bu Ratmi/dll), selain itu jangan diisi (narator pria).
 
 == PUSTAKA ADEGAN 3D (pilih scene + params dari opsi) ==
 {catalog_text()}
 
-- dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor). dimas.baju: ojol|kaos|kemeja|batik (ojol saat narik, kaos di kos, kemeja urusan resmi, batik ketemu keluarga Sari). dimas.where = salah satu focus scene (opsional).
-- Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos.
+- dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor). dimas.baju: ojol|kaos|kemeja|batik|celemek|jashujan|pengantin (ojol saat narik, kaos santai di kos, kemeja urusan resmi, batik ketemu keluarga Sari, celemek saat jualan, jashujan saat hujan di motor, pengantin saat menikah). Helm otomatis dipakai saat naik motor. dimas.where = salah satu focus scene (opsional).
+- Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos, gang sempit pakai scene gang. Cuaca bervariasi: cerah, terik, mendung, gerimis, hujan, badai, banjir, berangin, pelangi, berkabut. Waktu berjalan maju.
+- Penumpang tidak boleh selalu sama: mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Figuran: parkir, ondel_ondel, pedagang, pengamen, satpam. Tokoh sampingan baru boleh dipakai berulang: mpok_atun, ucup, pak_rt, mang_ujang, cici_mei.
 - people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])}; count 0-5 (tokoh tetap count 1).
 - bubbles (maks 2 per shot, maks 6 kata): who = dimas|orang|semua; "orang" butuh people.count >= 1. Pakai untuk chat/telepon pendek juga (Dimas action main_hp + bubble isi pesan).
 - events komedi: {'; '.join(f'{k} = {v}' for k, v in cat['comedy_events'].items())}; plus guncang, kilat.

@@ -32,7 +32,7 @@ function cleanShot(raw, key) {
   s.people = {type: CATALOG.people_types[p.type] ? p.type : 'warga', count: Math.max(0, Math.min(10, Number(p.count) || 0)), action: CATALOG.people_actions.includes(p.action) ? p.action : 'diam', where: p.where || null};
   if (cat.people === false) s.people.count = 0;
   const d = s.dimas;
-  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null, baju: ['ojol', 'kaos', 'kemeja', 'batik'].includes(d.baju) ? d.baju : 'ojol'} : null;
+  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null, baju: ['ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin'].includes(d.baju) ? d.baju : 'ojol'} : null;
   s.bubbles = (Array.isArray(s.bubbles) ? s.bubbles : []).filter((b) => b && b.text).slice(0, 3).map((b) => ({who: ['dimas', 'orang', 'semua'].includes(b.who) ? b.who : 'orang', text: String(b.text).slice(0, 42), at: Number(b.at) || 0}));
   s.key = key;
   return s;
@@ -65,6 +65,30 @@ const LOOKS = {
   ibu_dimas: [{palette: 'gamisBlue', hijab: '#f2e6cc', gamis: true}],
   mbak_rina: [{palette: 'red', hijab: '#2f5d62'}],
   koko_hendra: [{palette: 'clerk', glasses: true}],
+  // penumpang & figuran Jakarta
+  mahasiswa: [{palette: 'kaos', hat: 'cap', skin: '#e8c39e'}, {palette: 'pink', hijab: '#2f5d62'}, {palette: 'teal', glasses: true, skin: '#c99a6e'}],
+  emak: [{palette: 'gamis', hijab: '#c4793d', gamis: true, skin: '#e8c39e'}, {palette: 'gamisBlue', hijab: '#7a4f73', gamis: true}],
+  kantoran: [{palette: 'clerk', glasses: true}, {palette: 'navy', skin: '#c99a6e'}, {palette: 'official', hijab: '#2f5d9e'}],
+  mbak: [{palette: 'red', hijab: '#e88fb0'}, {palette: 'pink', skin: '#e8c39e', hat: 'sanggul'}],
+  nenek: [{palette: 'gamis', hijab: '#f2e6cc', gamis: true, glasses: true, skin: '#e8c39e'}, {palette: 'batik', pattern: true, hat: 'sanggul', glasses: true}],
+  kakek: [{palette: 'koko', hat: 'peci', mustache: true, beard: true, glasses: true}],
+  pelajar: [{palette: 'red', outfit: 'seragam', skin: '#e8c39e'}, {palette: 'navy', outfit: 'seragam', hijab: '#ffffff'}],
+  turis: [{palette: 'mustard', hat: 'cap', sunglasses: true, skin: '#f8e6d6'}, {palette: 'teal', sunglasses: true, skin: '#f8e6d6'}],
+  dokter: [{palette: 'teal', outfit: 'jas_dokter', glasses: true}, {palette: 'navy', outfit: 'jas_dokter', hijab: '#2f8f8a'}],
+  artis: [{palette: 'pink', sunglasses: true, hat: 'sanggul'}, {palette: 'clerk', sunglasses: true, tie: true}],
+  kurir: [{palette: 'mustard', hat: 'cap', outfit: 'kurir', skin: '#c99a6e'}],
+  chef: [{palette: 'putih', hat: 'chef', mustache: true}],
+  parkir: [{palette: 'navy', outfit: 'rompi', hat: 'cap', skin: '#a8774e', mustache: true}],
+  ondel_ondel: [{palette: 'batik', pattern: true, hat: 'ondel', gamis: true}, {palette: 'gamis', hat: 'ondel', outfit: 'ondel_putih', gamis: true}],
+  pedagang: [{palette: 'kaos', outfit: 'celemek', hat: 'cap', skin: '#c99a6e'}, {palette: 'hijau', outfit: 'celemek', hijab: '#c4793d'}],
+  pelanggan: [{palette: 'teal'}, {palette: 'pink', hijab: '#7a4f73'}, {palette: 'mustard', glasses: true}],
+  pengamen: [{palette: 'kaos', hat: 'cap', beard: true, skin: '#a8774e'}],
+  // tokoh sampingan baru (boleh muncul berulang)
+  mpok_atun: [{palette: 'gamis', hijab: '#e0533d', gamis: true, skin: '#e8c39e'}],
+  ucup: [{palette: 'kaos', hat: 'cap', glasses: true, skin: '#c99a6e'}],
+  pak_rt: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, beard: true}],
+  mang_ujang: [{palette: 'kaos', outfit: 'celemek', hat: 'cap', mustache: true, skin: '#a8774e'}],
+  cici_mei: [{palette: 'red', glasses: true, hat: 'sanggul', skin: '#f8e6d6'}],
 };
 
 // ---------------------------------------------------------------- world
@@ -95,7 +119,7 @@ function buildAll() {
       first: (type) => { let best = null; for (const k of inst.shots) for (const e of SHOTCFG[k].events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (best === null || et < best) best = et; } return best; },
       cfg: (k) => SHOTCFG[k],
     };
-    try { inst.api = SCENES[inst.scene].build(ctx); } catch (err) { console.error('scene failed', inst.scene, err); inst.api = SCENES.angka.build({...ctx, params: {items: [{value: '', sub: ''}]}}); }
+    try { inst.api = SCENES[inst.scene].build(ctx); } catch (err) { console.error('SCENE FAILED', inst.scene, err && err.message, err && err.stack); if (typeof window !== 'undefined') (window.__sceneErrors = window.__sceneErrors || []).push(inst.scene + ': ' + (err && err.message)); inst.api = SCENES.angka.build({...ctx, params: {items: [{value: '', sub: ''}]}}); }
   }
 
   // people per shot
@@ -145,7 +169,8 @@ function buildAll() {
     if (s.dimas) {
       const spot = (api.spots && (api.spots[s.dimas.where] || api.spots[s.focus] || api.spots.default)) || null;
       if (spot && !spot.none) {
-        dm = character({palette: {ojol: 'dimas', kaos: 'kaos', kemeja: 'putih', batik: 'batik'}[s.dimas.baju] || 'dimas', pattern: s.dimas.baju === 'batik', tie: false, seed: 7});
+        const bj = s.dimas.baju, riding0 = ['motor', 'bonceng', 'antar_makanan'].includes(s.dimas.action);
+        dm = character({palette: {ojol: 'dimas', kaos: 'kaos', kemeja: 'putih', batik: 'batik', celemek: 'kaos', jashujan: 'dimas', pengantin: 'putih'}[bj] || 'dimas', pattern: bj === 'batik', outfit: {celemek: 'celemek', jashujan: 'jas_hujan', pengantin: 'pengantin'}[bj] || null, hat: bj === 'pengantin' ? 'blangkon' : (riding0 && bj !== 'jashujan' ? 'helm' : 'none'), tie: false, seed: 7});
         const dp0 = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)}; const dp = {x: dp0.x - ((s.people && s.people.count && !['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(s.dimas.action)) ? 0.55 * (spot.scale || 1) : 0), z: dp0.z};
         dm.scale.setScalar(spot.scale || 1); dm.position.set(dp.x, spot.y || 0, dp.z); dm.userData.base = dm.position.clone(); dm.userData.spot = spot;
         const phone = new THREE.Group(); phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.27, 0.03), new THREE.MeshBasicMaterial({color: '#2b2b2e'})));

@@ -4,14 +4,15 @@
 import * as THREE from 'three';
 import {toon, box, cyl, sign, paintTex, ground, lampPost, rng} from '../kit.js';
 import * as P from '../props.js';
-import {nightSky, clouds, weatherFx, skyLight} from './common.js';
+import {nightSky, clouds, skyLight} from './common.js';
+import {atmos, lightWeather, cat, jemuran, kabel, steam, walkers} from './atmos.js';
 
 const SHOPS = {minimarket: ['MINIMARKET 24 JAM', '#2f6db3', '#c43d32'], warteg: ['WARTEG BAHARI', '#4f8a4a', '#f2c12e'], pasar: ['PASAR', '#c4793d', '#fff4dc'], stasiun: ['STASIUN', '#c43d32', '#fff4dc'],
-  halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc']};
+  halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc'], pangkalan: ['PANGKALAN OJOL', '#2f9e4f', '#fff4dc'], ruko: ['RUKO SENTOSA', '#c4793d', '#fff4dc'], kios: ['KIOS PULSA', '#e0533d', '#fff4dc']};
 
 export function build(ctx) {
   const {ox, params, G, since, addChar} = ctx;
-  const night = params.time === 'malam'; const kampung = params.lingkungan === 'kampung';
+  const night = params.time === 'malam'; const kampung = params.lingkungan === 'kampung'; const sepi = params.lingkungan === 'sepi'; const W = params.weather || 'cerah';
   const add = (o, x, y, z, ry = 0) => { o.position.set(ox + x, y, z); o.rotation.y = ry; G.add(o); return o; };
   const r = rng(2301 + (params.toko || '').length);
   G.add(ground(200, 140, kampung ? '#8f8a7a' : '#9a9a96', {x: ox, z: -20, seed: 2302, repeat: 14}));
@@ -20,7 +21,8 @@ export function build(ctx) {
   add(box(140, 0.22, 3.2, '#c9bfae', {thick: 0.01, edges: false}), 0, 0.1, -1.6);
   add(box(140, 0.22, 3.0, '#c9bfae', {thick: 0.01, edges: false}), 0, 0.1, 9.5);
   // main shop at the focus + row of buildings behind
-  const key = SHOPS[params.toko] ? params.toko : 'minimarket';
+  const key = sepi ? 'semak' : (SHOPS[params.toko] ? params.toko : 'minimarket');
+  if (!sepi) {
   const [label, c1, c2] = SHOPS[key];
   add(box(9, 4.2, 5, '#f2f0e6', {thick: 0.02}), 0, 2.1, -5.8);
   add(box(9.2, 0.9, 0.3, c1, {thick: 0.015}), 0, 3.7, -3.2);
@@ -29,15 +31,20 @@ export function build(ctx) {
   for (let i = 0; i < 5; i++) add(box(1.1, 1.6, 0.4, ['#e0533d', '#f2c12e', '#4f86b8', '#6aa84f', '#c47ac0'][i], {thick: 0.006}), -3 + i * 1.5, 1.0, -3.7);
   if (key === 'halte' || key === 'stasiun') { add(box(6, 0.15, 2.2, '#2f6db3', {thick: 0.01}), 0, 2.7, -1.6); for (const x of [-2.8, 2.8]) add(box(0.12, 2.6, 0.12, '#555', {thick: 0.005}), x, 1.35, -1.0); add(P.bench(), 0, 0.2, -2.2); }
   if (key === 'warteg') { add(box(3.4, 1.0, 0.8, '#d9c27a'), 0, 0.6, -2.6); for (let i = 0; i < 6; i++) add(cyl(0.25, 0.22, 0.18, ['#c4793d', '#6aa84f', '#e0533d', '#f2c12e', '#8a5a3b', '#f2f0e6'][i], {seg: 12, thick: 0.004}), -1.3 + i * 0.52, 1.2, -2.6); }
+  if (key === 'pangkalan') { add(box(6, 0.15, 2.6, '#2f9e4f', {thick: 0.01}), 0, 2.6, -1.8); for (const x of [-2.6, 2.6]) add(box(0.12, 2.5, 0.12, '#555', {thick: 0.005}), x, 1.3, -1.0); for (let i = 0; i < 3; i++) { add(P.motor(['#2f9e4f', '#c43d32', '#2b2b2e'][i]), -2 + i * 2, 0.2, -2.0); addChar({palette: 'ojol', hat: i === 1 ? 'helm' : 'cap', mustache: i === 2, seed: 2360 + i}, ox - 1.6 + i * 2, 0.2, -2.6); } }
+  if (key === 'ruko') { add(box(9, 3.4, 5, '#e6d3b0', {thick: 0.02}), 0, 5.9, -5.8); for (let i = 0; i < 3; i++) add(box(2.2, 1.2, 0.06, night ? '#ffe9b0' : '#cfe3ef', {thick: 0.004}), -3 + i * 3, 5.8, -3.27); }
+  if (key === 'kios') { add(box(2.6, 1.1, 0.9, '#e0533d'), 2.4, 0.75, -2.4); add(box(2.8, 0.1, 1.2, '#c43d32', {thick: 0.005}), 2.4, 2.4, -2.4); for (const x of [1.2, 3.6]) add(box(0.08, 2.2, 0.08, '#555', {thick: 0.004}), x, 1.3, -1.9); }
   if (key === 'spbu') { add(box(8, 0.3, 4, '#c43d32', {thick: 0.01}), 0, 4.4, -1.4); for (const x of [-2, 2]) add(box(0.8, 1.7, 0.6, '#f2f0e6', {thick: 0.008}), x, 0.95, -1.4); }
+  }
+  if (sepi) { for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.6 + r() * 0.7, 10, 8), toon(['#4f8a4a', '#5f9e4f', '#3f7a3e'][i % 3])); b.position.set(ox - 20 + i * 1.6 + r(), 0.5, -2.2 - r() * 4); b.scale.y = 0.75; G.add(b); } for (let i = 0; i < 9; i++) add(P.tree(1.2 + r() * 0.6, 2370 + i), -24 + i * 6 + r() * 2, 0.05, -7 - r() * 6); const hill = new THREE.Mesh(new THREE.SphereGeometry(40, 20, 12), toon('#7aa86a')); hill.position.set(ox + 10, -26, -80); G.add(hill); }
   const cols = kampung ? ['#e6c45a', '#d98b6a', '#9fc0d4', '#c9b79a', '#8fbf8a'] : ['#9fb4c8', '#c9b79a', '#7e98b0', '#d9cdb8', '#a3b8a0'];
-  for (let i = 0; i < 9; i++) for (const side of [-1, 1]) {
+  if (!sepi) for (let i = 0; i < 9; i++) for (const side of [-1, 1]) {
     const x = side * (7.5 + i * 6.4), h = kampung ? 3 + (i % 2) * 1.2 : 6 + ((i * 7) % 5) * 3;
     add(box(6, h, 5, cols[(i + (side > 0 ? 2 : 0)) % 5], {thick: 0.02}), x, h / 2, -6.2);
     if (kampung) add(box(6.4, 0.2, 1.4, ['#c43d32', '#2f6db3', '#4f8a4a'][i % 3], {thick: 0.01}), x, 2.7, -3.4);
     else for (let fy = 1.6; fy < h - 0.8; fy += 1.6) add(box(5.2, 0.7, 0.06, night ? '#ffe9b0' : '#cfe3ef', {thick: 0.004, edges: false}), x, fy, -3.68);
   }
-  for (let i = -8; i <= 8; i++) { const h = kampung ? 3.5 : 7 + ((i * 5 + 20) % 4) * 3; add(box(5.8, h, 4, cols[(i + 9) % 5], {thick: 0.02}), i * 6.6, h / 2, 14); }
+  if (!sepi) for (let i = -8; i <= 8; i++) { const h = kampung ? 3.5 : 7 + ((i * 5 + 20) % 4) * 3; add(box(5.8, h, 4, cols[(i + 9) % 5], {thick: 0.02}), i * 6.6, h / 2, 14); }
   // Jakarta icon
   if (params.ikon === 'monas') { const m = new THREE.Group(); m.add(box(6, 2, 6, '#e8e2d0', {y: 1}), cyl(0.6, 1.4, 24, '#f2f0e6', {y: 14, seg: 12}), cyl(1.1, 0.6, 2, '#e6c45a', {y: 27, seg: 12})); m.add(new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 10), new THREE.MeshBasicMaterial({color: '#ffd24a', toneMapped: false}))); m.children[3].position.y = 29.2; add(m, -14, 0, -70); }
   let krl = null;
@@ -62,14 +69,21 @@ export function build(ctx) {
   add(light, 9, 0.2, 0.2);
   clouds(G, ox, 5, 2350, {y: 42, z: -130, spread: 70, size: 7});
   const ns = nightSky(G, ox, 2351); ns.set(night);
-  const rain = weatherFx(G, ox, 0, 'hujan', {w: 46, d: 30, h: 18}); if (rain) rain.set(params.weather === 'hujan');
-  const update = (t) => {
+  const AT = atmos(G, ox, W, {w: 46, d: 30, cz: 4, floodY: 0.28, floodW: 140, floodD: 14, since});
+  // street life: power lines, cat, clothesline (kampung), steam (warteg/pasar), pedestrians (umbrellas when raining)
+  if (!sepi) kabel(G, ox, -14, 14, -0.4, 6.4);
+  const kucing = cat(['#d98b3a', '#2b2b2e', '#f2f0e6'][Math.floor(r() * 3)]); add(kucing, -2.2, 0.2, -1.0, 0.4);
+  const jem = kampung ? jemuran(4, 2380) : null; if (jem) add(jem, -10, 0.2, -2.6);
+  const stm = (key === 'warteg' || key === 'pasar') ? steam(G, ox + 0.4, 1.4, -2.6) : null;
+  const walk = sepi ? null : walkers(G, ox, -1.0, 3, 2390, {rainy: AT.rainy});
+  const update = (t, key2, o) => {
     const kl = since('klakson', t); const jolt = kl !== null && t - kl < 0.6 ? Math.sin((t - kl) * 40) * 0.05 : 0;
     const red = since('lampu_merah', t) !== null || macet;
     lamps.forEach((l, i) => { l.visible = red ? i === 0 : i === 2; });
     for (const q of traffic) { let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.1, 0.45 + jolt, q.lane); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
-    const hj = since('hujan', t); if (rain) { rain.set(params.weather === 'hujan' || hj !== null); if (rain.obj.visible) rain.update(t); }
+    AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
+    kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
   };
   const focus = {
     luas: {p: [ox + 4, 4.5, 15.5], l: [ox, 2, -3]},
@@ -79,8 +93,9 @@ export function build(ctx) {
     trotoar: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},
     orang: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},
     langit: {p: [ox, 2, 10], l: [ox - 6, 12, -60]},
+    semak: {p: [ox + 0.8, 1.7, 2.6], l: [ox, 1.0, -2.4]},
   };
-  return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 6, pos: [ox, 3.2, 0], d: 14}} : skyLight(params.time, params.weather)),
+  return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 6, pos: [ox, 3.2, 0], d: 14}} : skyLight(params.time, lightWeather(W))),
     spots: {default: {x: ox + 0.2, z: -1.2, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.6}}, trotoar: {x: ox + 0.4, z: -1.4, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.7}}, orang: {x: ox + 0.4, z: -1.4, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.7}}, toko: {x: ox + 0.4, z: -1.6, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.8}},
-      jalan: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 5.8}}, motor: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.3, z: 5.9}}, luas: {x: ox + 0.4, z: -1.4, y: 0.2, w: 3, dimas: {x: ox - 0.5, z: 5.8}}, langit: {none: true}}};
+      jalan: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 5.8}}, motor: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.3, z: 5.9}}, luas: {x: ox + 0.4, z: -1.4, y: 0.2, w: 3, dimas: {x: ox - 0.5, z: 5.8}}, semak: {x: ox + 0.3, z: -1.2, y: 0.2, w: 2, dimas: {x: ox - 0.4, z: -1.0}}, langit: {none: true}}};
 }

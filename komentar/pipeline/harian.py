@@ -70,7 +70,7 @@ def old_script_texts():
     except Exception as e: log('script lama tidak terbaca:', e); return None
 
 def write_script(fixed=None):
-    os.environ.setdefault('AB_WORDS_MIN', '95'); os.environ.setdefault('AB_WORDS_MAX', '165')
+    os.environ.setdefault('AB_WORDS_MIN', '100'); os.environ.setdefault('AB_WORDS_MAX', '155'); os.environ.setdefault('AB_SHOTS_MIN', '9'); os.environ.setdefault('AB_SHOTS_MAX', '9')
     ep, problems, fb, raw = None, [], '', {}
     for attempt in range(3):
         txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed), json_mode=True, temperature=0.9)
@@ -87,6 +87,8 @@ def write_script(fixed=None):
     if ep is None: raise SystemExit('Gagal membuat naskah valid')
     if fixed and len(ep['shots']) != len(fixed): raise SystemExit('Jumlah shot tidak sama dengan rekaman lama')
     ep['note'] = str(raw.get('note') or '')[:80]; ep['sheet'] = {'row': row_num, 'episode': n}
+    ep['ep'] = n; ep['savings'] = {'awal': awal, 'akhir': akhir, 'target': target}; ep['outro'] = {'main': 'BERSAMBUNG...', 'cta': 'Follow ya!'}
+    ep['shots'][0].setdefault('badge', f'Episode {n}')
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')
