@@ -9,17 +9,20 @@ on:
   schedule:
     - cron: '30 8 * * *'
     - cron: '0 13 * * *'
+  push:   # MP3 rekaman diupload ke komentar/episodes_harian/epNNN/ -> video otomatis
+    branches: [main]
+    paths: ['komentar/episodes_harian/**/*.mp3', 'komentar/episodes_harian/**/*.MP3', 'komentar/episodes_harian/**/*.wav', 'komentar/episodes_harian/**/*.m4a']
   workflow_dispatch:
     inputs:
       episode_number:
         description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft jatuh tempo)'
         required: false
-      mode:
-        description: 'auto (cek suara di Drive), script (naskah saja), render (video dari suara di Drive), full (naskah + suara TTS otomatis)'
+      suara:
+        description: 'Suara narator: tts = otomatis langsung jadi video | upload_mp3 = naskah dulu, lalu upload MP3 rekamanmu'
         required: false
-        default: 'auto'
+        default: 'tts'
         type: choice
-        options: [auto, script, render, full]
+        options: [tts, upload_mp3]
       akun: {description: 'Akun yang komen (tanpa @)', required: false, default: ''}
       komentar: {description: 'Komentar yang dipilih (tempat narik berikutnya). Kosong = tanpa komentar', required: false, default: ''}
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
@@ -63,7 +66,8 @@ jobs:
         name: "Baca Sheet, tulis naskah 3D / cek suara di Drive"
         env:
           TARGET_EPISODE: ${{ inputs.episode_number }}
-          PIPELINE_MODE: ${{ inputs.mode || 'auto' }}
+          PIPELINE_MODE: auto
+          IN_SUARA: ${{ inputs.suara }}
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
         run: python3 pipeline/harian.py

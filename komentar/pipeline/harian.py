@@ -12,8 +12,17 @@ from serial import g, _num, rupiah, COL
 from prompts import compose_harian
 from validate import clean_episode, words
 
-MODE = (os.environ.get('PIPELINE_MODE') or 'auto').strip().lower()
+SUARA = (os.environ.get('IN_SUARA') or '').strip().lower()
+MODE = {'tts': 'full', 'upload_mp3': 'auto'}.get(SUARA) or (os.environ.get('PIPELINE_MODE') or 'auto').strip().lower()
 WANT = (os.environ.get('TARGET_EPISODE') or '').strip()
+if os.environ.get('GITHUB_EVENT_NAME') == 'push' and not WANT:   # MP3 uploaded to komentar/episodes_harian/epNNN/
+    from common import EPDIR
+    ix0 = load_index()['episodes']
+    for k in sorted(ix0, key=int):
+        dd = ep_path(int(k))
+        if ix0[k].get('status') == 'menunggu_suara' and os.path.isdir(dd) and any(re.search(r'\.(mp3|wav|m4a)$', f, re.I) and not f.lower().startswith(('tts', 'voiceover')) for f in os.listdir(dd)):
+            WANT = k; MODE = 'render'; break
+    if not WANT: print('[dimas-narik] push tanpa MP3 episode yang menunggu suara'); sys.exit(0)
 AUDIO_DIR = (os.environ.get('DRIVE_AUDIO_FOLDER_ID') or os.environ.get('DRIVE_FOLDER_ID') or '').strip()
 AUDIO_RE = re.compile(r'\.(wav|mp3|m4a|ogg|flac|aac)$', re.I)
 
@@ -55,6 +64,10 @@ CTA = 'Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sa
 ARC = {'phase': phase, 'history': [f"Ep {_num(g(r, 'episode'))}: [{g(r, 'judul')}] {g(r, 'tema')} | teaser: {g(r, 'teaser') or '-'} | saldo akhir: {rupiah(g(r, 'akhir'))}" for r in rows[max(0, idx - 4):idx]]}
 
 def find_voice():
+    d = ep_path(n)
+    if os.path.isdir(d):   # MP3 uploaded straight into the repo folder
+        loc = sorted([f for f in os.listdir(d) if AUDIO_RE.search(f) and not f.lower().startswith(('voiceover', 'tts'))], key=lambda f: os.path.getmtime(os.path.join(d, f)), reverse=True)
+        if loc: return {'local': os.path.join(d, loc[0]), 'name': loc[0]}
     if not (drive.enabled() and AUDIO_DIR): return None
     try: files = drive.list_files(AUDIO_DIR)
     except Exception as e: log('Folder suara Drive tidak terbaca:', e); return None
@@ -163,16 +176,33 @@ if MODE == 'script' or (MODE == 'auto' and not voice):
     if MODE == 'auto':
         sw(f'J{row_num}:J{row_num}', ['Ready']); sw(f'Q{row_num}:Q{row_num}', [f'Menunggu upload suara ep{n}.mp3 di Google Drive (versi 3D)'])
     set_status(n, status='menunggu_suara', voice_mode='drive', note=ep.get('note', ''), **{**info, 'title': ep['title']})
-    stop(f'Naskah Episode {n} selesai. Rekam teks dubbing_ep{n}.txt lalu upload ep{n}.mp3 ke folder suara Drive.', ep=str(n), made='true')
+    from common import gh, gh_available, repo_url
+    if gh_available():
+        folder = f'komentar/episodes_harian/ep{n:03d}'
+        body = f"""## Naskah Episode {n} siap: {ep['title']}
+{('Membalas komentar @' + COMMENT['akun'] + ': ' + COMMENT['text']) if COMMENT else ''}
+
+**Upload MP3 rekamanmu** ke salah satu tempat ini (video dibuat otomatis):
+- GitHub: {repo_url()}/upload/main/{folder} lalu klik *Commit changes*
+- atau folder suara Google Drive dengan nama `ep{n}.mp3`
+
+### Teks untuk direkam (salin semua)
+```
+{chr(10).join(x['text'] for x in ep['shots'])}
+```"""
+        url = gh('issue', 'create', '--title', f"Episode {n}: {ep['title']} (tunggu suara)", '--body', body)
+        if url: set_status(n, issue=url); log('Issue:', url)
+    stop(f'Naskah Episode {n} selesai. Upload ep{n}.mp3 ke {"komentar/episodes_harian/ep%03d/" % n} atau folder suara Drive.', ep=str(n), made='true')
 
 if MODE in ('auto', 'render'):
-    if not voice: stop(f'Suara ep{n} belum ada di folder suara Drive.', ep=str(n), made='false')
+    if not voice: stop(f'Suara ep{n} belum ada (repo komentar/episodes_harian/ep{n:03d}/ atau folder suara Drive).', ep=str(n), made='false')
     if not have:
         fixed = old_script_texts()
         log('Suara sudah ada tapi naskah 3D belum; ' + ('memakai kalimat dari script lama.' if fixed else 'naskah baru dibuat (pastikan rekaman sesuai!).'))
         ep = write_script(fixed)
     else: ep = json.load(open(ep_path(n, 'episode.json')))
-    set_status(n, status='siap_video', voice_mode='drive', voice_file_id=voice['id'], voice_file_name=voice['name'], note=ep.get('note', ''), **{**info, 'title': ep['title']})
+    if voice.get('local'): set_status(n, status='siap_video', voice_mode='local', voice_file_id=None, note=ep.get('note', ''), **{**info, 'title': ep['title']})
+    else: set_status(n, status='siap_video', voice_mode='drive', voice_file_id=voice['id'], voice_file_name=voice['name'], note=ep.get('note', ''), **{**info, 'title': ep['title']})
 else:   # full: TTS
     ep = json.load(open(ep_path(n, 'episode.json'))) if have else write_script()
     set_status(n, status='siap_video', voice_mode='tts', note=ep.get('note', ''), **{**info, 'title': ep['title']})

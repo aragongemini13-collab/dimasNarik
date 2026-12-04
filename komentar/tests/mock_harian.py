@@ -1,7 +1,7 @@
 """Offline test of pipeline/harian.py: fake Sheet rows, fake Gemini, no Drive."""
 import json, os, sys, runpy
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.environ['SERIES'] = 'harian'; os.environ['PIPELINE_MODE'] = sys.argv[1] if len(sys.argv) > 1 else 'auto'; os.environ['TARGET_EPISODE'] = '13'
+os.environ['SERIES'] = 'harian'; os.environ.setdefault('PIPELINE_MODE', sys.argv[1] if len(sys.argv) > 1 else 'auto'); os.environ.setdefault('TARGET_EPISODE', '13')
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 import gemini, serial, drive
 serial.rows = lambda: [['Ep 12', '12', 'Musim 1', '2026-12-03', 'Antre di kelurahan diserobot', 'ANTREAN DISEROBOT', '1200000', '1150000', 'Besok Dimas balik lagi ke kelurahan', 'Generated'],

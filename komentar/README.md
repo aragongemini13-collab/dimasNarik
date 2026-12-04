@@ -54,7 +54,11 @@ Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekara
 2. Kalau suara belum ada: Gemini menulis naskah 3D, `dubbing_epN.txt` diunggah ke folder suara Drive, dan status Sheet menjadi **Ready** (menunggu suara).
 3. Rekam teksnya, lalu upload sebagai `epN.mp3` ke folder suara Drive. Run berikutnya merender video 3D, mengunggahnya ke Drive dan Releases (`harian-NNN`), lalu mengubah status Sheet menjadi **Generated**.
 
-Mode manual: `script` (naskah saja), `render` (video dari suara di Drive), `full` (naskah + suara TTS otomatis, tanpa rekam).
+**Pilihan suara di Run workflow:**
+- `tts`: suara otomatis, video langsung jadi.
+- `upload_mp3`: naskah dibuat dulu, lalu muncul **Issue** berisi teks yang harus direkam dan link upload. Upload MP3-nya ke `komentar/episodes_harian/epNNN/` di GitHub (klik *Commit changes*) **atau** ke folder suara Google Drive dengan nama `epN.mp3`. Video dibuat otomatis, lalu Issue ditutup.
+
+Run terjadwal (tanpa input) berjalan seperti `upload_mp3`.
 Naskah tersimpan di `komentar/episodes_harian/epNNN/`. Adegan khusus serial: **jalan_jakarta** (Dimas naik motor, bonceng penumpang, antar makanan, dorong motor; macet, KRL, Monas, JPO) dan **kos** (kamar kos, celengan tabungan, Bu Ratmi mengetuk pintu).
 Semua fitur template HTML lama ikut dipindahkan ke versi 3D:
 - **Tampilan layar:** badge, headline, bar tabungan ke target (bergerak saat hasil hari ini), kartu uang, kartu orderan (bisa dibatalkan), HP (chat dua arah dengan animasi mengetik, telepon dengan timer, video call), label tempat, dan "Bersambung... Follow ya!".
