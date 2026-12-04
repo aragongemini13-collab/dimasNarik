@@ -1,14 +1,16 @@
 {
  "episodes": {
   "10": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "local",
    "note": "ban bocor ganti ban min tiga puluh lima ribu",
    "title": "BAN BOCOR",
    "sheet_row": 11,
-   "updated": "2026-12-04 21:11:14",
+   "updated": "2026-12-04 21:31:43",
    "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/3",
-   "voice_file_id": null
+   "voice_file_id": null,
+   "video": "Dimas_Narik_Ep010_BAN_BOCOR.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-010"
   }
  }
 }
