@@ -1,0 +1,28 @@
+name: setup-dimas-komentar
+description: Node, Python, ffmpeg, fonts, npm + pip dependencies (pinned for long-term stability)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: komentar/engine/package-lock.json
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+    - name: System packages + fonts
+      shell: bash
+      run: |
+        # tiap langkah diberi batas waktu: mirror apt / SourceForge (mscorefonts) kadang macet
+        for i in 1 2 3; do sudo timeout 300 apt-get update -qq && break; sleep 10; done
+        echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+        for i in 1 2 3; do sudo timeout 600 apt-get install -y -qq ffmpeg fonts-dejavu fonts-noto-color-emoji > /dev/null && break; sleep 10; done
+        sudo timeout 180 apt-get install -y -qq ttf-mscorefonts-installer > /dev/null 2>&1 || { echo "mscorefonts dilewati, pakai font cadangan"; sudo dpkg --configure -a > /dev/null 2>&1 || true; }
+        mkdir -p ~/.fonts && cp komentar/fonts/*.ttf ~/.fonts/ && fc-cache -f > /dev/null
+    - name: npm + pip
+      shell: bash
+      run: |
+        (cd komentar/engine && for i in 1 2 3; do timeout 600 npm ci --no-audit --no-fund && break; sleep 10; done)
+        pip install -q -r komentar/requirements.txt

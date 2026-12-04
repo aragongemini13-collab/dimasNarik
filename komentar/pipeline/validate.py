@@ -1,0 +1,85 @@
+"""Clean Gemini's episode JSON so the renderer never breaks (mirror of engine.js cleanShot, plus text rules)."""
+import re
+from common import CATALOG, cfg, slug
+
+NUM_WORDS = re.compile(r'\d')
+def words(t): return [w for w in re.split(r'\s+', t.strip()) if w]
+
+def clean_episode(ep, n):
+    problems = []
+    out = {'ep': int(n), 'title': str(ep.get('title') or f'Episode {n}')[:80], 'topic': str(ep.get('topic') or '')[:160]}
+    shots = ep.get('shots') or []
+    if not isinstance(shots, list) or not shots: raise ValueError('shots kosong')
+    keys = set(); clean = []
+    for i, s in enumerate(shots[: cfg('shots_max', 12)]):
+        if not isinstance(s, dict): continue
+        text = re.sub(r'\s+', ' ', str(s.get('text') or '')).strip()
+        if not text: continue
+        if NUM_WORDS.search(text): problems.append(f'shot {i + 1}: ada angka berupa digit (harus ditulis sebagai kata): {text[:60]}')
+        k = slug(str(s.get('key') or f's{i + 1}')).replace('-', '_')[:14] or f's{i + 1}'
+        while k in keys: k += 'x'
+        keys.add(k)
+        sc = s.get('scene') if s.get('scene') in CATALOG['scenes'] else 'ruang'
+        cat = CATALOG['scenes'][sc]
+        params = dict(s.get('params') or {})
+        for pk, opts in cat['params'].items():
+            if isinstance(opts, list) and params.get(pk) not in opts: params[pk] = opts[0]
+        params = {pk: params[pk] for pk in params if pk in cat['params'] or pk == 'name'}
+        nw = len(words(text))
+        def at_ok(v):
+            try: return max(0, min(nw, float(v)))
+            except Exception: return 0
+        c = {'key': k, 'text': text, 'scene': sc, 'params': params,
+             'focus': s.get('focus') if s.get('focus') in cat['focus'] else cat['focus'][0],
+             'motion': s.get('motion') if s.get('motion') in CATALOG['motions'] else 'push',
+             'label': str(s.get('label') or '')[:44], 'mood': s.get('mood') if s.get('mood') in CATALOG['moods'] else 'tenang',
+             'sfx': [x for x in (s.get('sfx') or []) if x in CATALOG['sfx']][:4]}
+        if s.get('focus2') in cat['focus']: c['focus2'] = s['focus2']; c['travel_at'] = at_ok(s.get('travel_at', nw / 2))
+        if c['motion'] == 'travel' and 'focus2' not in c: c['motion'] = 'push'
+        allowed = set(cat.get('events', [])) | set(CATALOG['global_events'])
+        c['events'] = [{'type': e['type'], 'at': at_ok(e.get('at', 0))} for e in (s.get('events') or []) if isinstance(e, dict) and e.get('type') in allowed][:8]
+        c['signs'] = [{'text': str(g.get('text'))[:18], 'sub': str(g.get('sub') or '')[:34], 'at': at_ok(g.get('at', 0))} for g in (s.get('signs') or []) if isinstance(g, dict) and g.get('text')][:2]
+        p = s.get('people') or {}
+        if cat.get('people') and isinstance(p, dict) and p.get('count'):
+            c['people'] = {'type': p.get('type') if p.get('type') in CATALOG['people_types'] else 'warga', 'count': max(0, min(5, int(p.get('count') or 0))), 'action': p.get('action') if p.get('action') in CATALOG['people_actions'] else 'diam', 'where': p.get('where') if p.get('where') in cat['focus'] else None}
+        if sc == 'peta' and isinstance(s.get('map'), dict):
+            m = s['map']; mm = {}
+            def ll(v):
+                try: return [float(v[0]), float(v[1])]
+                except Exception: return None
+            mm['pins'] = [{'name': str(x.get('name') or '')[:18], 'lon': float(x['lon']), 'lat': float(x['lat']), 'at': at_ok(x.get('at', 0))} for x in (m.get('pins') or [])[:6] if isinstance(x, dict) and _num(x.get('lon')) and _num(x.get('lat'))]
+            mm['routes'] = [{'from': ll(x.get('from')), 'to': ll(x.get('to')), 'at': at_ok(x.get('at', 0)), 'until': at_ok(x.get('until', nw)), 'icon': x.get('icon') if x.get('icon') in ('pesawat', 'kapal') else 'kapal', **({'color': x['color']} if isinstance(x.get('color'), str) and re.match(r'^#[0-9a-fA-F]{6}$', x['color']) else {})} for x in (m.get('routes') or [])[:3] if isinstance(x, dict) and ll(x.get('from')) and ll(x.get('to'))]
+            mm['rings'] = [{'lon': float(x['lon']), 'lat': float(x['lat']), 'at': at_ok(x.get('at', 0))} for x in (m.get('rings') or [])[:3] if isinstance(x, dict) and _num(x.get('lon')) and _num(x.get('lat'))]
+            mm['plumes'] = [{'lon': float(x['lon']), 'lat': float(x['lat']), 'at': at_ok(x.get('at', 0)), 'dir': float(x.get('dir', 250)) if _num(x.get('dir', 250)) else 250} for x in (m.get('plumes') or [])[:3] if isinstance(x, dict) and _num(x.get('lon')) and _num(x.get('lat'))]
+            mm['areas'] = [{'lon': float(x['lon']), 'lat': float(x['lat']), 'radius': float(x.get('radius', 3)) if _num(x.get('radius', 3)) else 3, 'at': at_ok(x.get('at', 0))} for x in (m.get('areas') or [])[:4] if isinstance(x, dict) and _num(x.get('lon')) and _num(x.get('lat'))]
+            if m.get('date'): mm['date'] = str(m['date'])[:12]
+            c['map'] = mm
+        if s.get('tone') == 'sepia': c['tone'] = 'sepia'
+        dm = s.get('dimas')
+        c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None} if isinstance(dm, dict) else None
+        c['bubbles'] = [{'who': b.get('who') if b.get('who') in ('dimas', 'orang', 'semua') else 'dimas', 'text': str(b.get('text'))[:42], 'at': at_ok(b.get('at', 0))} for b in (s.get('bubbles') or []) if isinstance(b, dict) and b.get('text')][:2]
+        if any(b['who'] != 'dimas' for b in c['bubbles']) and not (c.get('people') or {}).get('count') and not c['dimas']: c['bubbles'] = [b for b in c['bubbles'] if b['who'] == 'dimas']
+        clean.append(c)
+    if len(clean) < cfg('shots_min', 9): problems.append(f'jumlah shot {len(clean)} < {cfg("shots_min", 9)}')
+    total = sum(len(words(c['text'])) for c in clean)
+    if total < cfg('words_min', 130) or total > cfg('words_max', 165) + 10: problems.append(f'jumlah kata {total} (target {cfg("words_min", 130)}-{cfg("words_max", 165)})')
+    out['shots'] = clean
+    if clean and not any(e['type'] in ('tepuk', 'krik') for e in clean[-1]['events']):
+        clean[-1]['events'].append({'type': 'tepuk', 'at': len(words(clean[-1]['text']))})
+    if sum(1 for c in clean if c.get('dimas')) < len(clean) / 2: problems.append('Dimas harus tampil di sebagian besar shot (isi field dimas)')
+    cm = ep.get('comment') or {}
+    out['comment'] = {'akun': str(cm.get('akun') or '')[:30], 'text': str(cm.get('text') or '')[:300]}
+    cap = ep.get('captions') or {}
+    out['captions'] = {k: str(cap.get(k) or '') for k in ('tiktok', 'instagram', 'youtube_title', 'youtube_description')}
+    th = ep.get('thumbnail') or {}
+    tk = th.get('shot') if th.get('shot') in [c['key'] for c in clean] else clean[0]['key']
+    lines = str(th.get('title') or out['title']).upper().split('|')[:3]
+    out['thumbnail'] = {'shot': tk, 'title': '|'.join(l.strip()[:16] for l in lines if l.strip()), 'hl': int(th.get('hl') or len(lines)) if str(th.get('hl') or '').isdigit() else len(lines), 'sub': str(th.get('sub') or '')[:28]}
+    out['sources'] = [s for s in (ep.get('sources') or []) if isinstance(s, (str, dict))][:20]
+    out['facts'] = [f for f in (ep.get('facts') or []) if isinstance(f, (str, dict))][:30]
+    out['omitted'] = [str(x) for x in (ep.get('omitted') or [])][:10]
+    return out, problems
+
+def _num(v):
+    try: float(v); return True
+    except Exception: return False

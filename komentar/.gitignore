@@ -1,0 +1,7 @@
+engine/node_modules/
+engine/stills/
+engine/build/
+work/
+out/
+__pycache__/
+*.pyc
