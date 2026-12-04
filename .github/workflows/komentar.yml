@@ -53,7 +53,7 @@ jobs:
           IN_VOICE: ${{ inputs.suara }}
         run: python3 pipeline/naskah.py
       - name: Simpan naskah ke repo
-        run: bash pipeline/commit.sh "komentar: naskah #${{ steps.n.outputs.ep }}"
+        run: 'bash pipeline/commit.sh "komentar: naskah #${{ steps.n.outputs.ep }}"'
 
   prepare:
     needs: naskah
@@ -87,7 +87,7 @@ jobs:
           retention-days: 3
       - if: steps.p.outputs.ready == 'true'
         working-directory: komentar
-        run: bash pipeline/commit.sh "komentar: mulai render #${{ steps.p.outputs.ep }}"
+        run: 'bash pipeline/commit.sh "komentar: mulai render #${{ steps.p.outputs.ep }}"'
 
   render:
     needs: prepare
@@ -134,4 +134,4 @@ jobs:
           path: komentar/out/
           retention-days: 14
       - working-directory: komentar
-        run: bash pipeline/commit.sh "komentar: video #${{ needs.prepare.outputs.ep }} selesai"
+        run: 'bash pipeline/commit.sh "komentar: video #${{ needs.prepare.outputs.ep }} selesai"'
