@@ -102,7 +102,7 @@ Satu narator membacakan semua teks: orang ketiga ("Dimas ..."), kalimat pendek, 
 RASA JAKARTA (wajib, sebagai bumbu kejadian): macet jam berangkat/pulang, KRL penuh, halte, angkot ngetem, ganjil-genap, banjir saat hujan, panas & polusi, warteg, gang sempit, ondel-ondel, tanggal tua vs gajian, pak ogah, JPO, ojol ngetem di depan mal/stasiun.
 ATURAN: jangan sebut merek aplikasi/bank/toko sungguhan ("aplikasi", "bank", "minimarket"); tidak ada ngebut berbahaya yang dibuat keren; semua nominal cocok dengan perubahan saldo; SEMUA angka di field text ditulis dengan huruf (tanpa digit); balon kata & papan boleh digit."""
 
-def compose_harian(ep, arc, feedback='', fixed_texts=None):
+def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None):
     cat = CATALOG
     n = ep['n']
     tone = 'KOMEDI (puncak lucu, momen haru kecil menjelang akhir)' if n % 2 else 'HARU (puncak menyentuh, tetap ada satu momen lucu di tengah)'
@@ -117,6 +117,16 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None):
                "captions": {"tiktok": "Ban bocor pas lagi rame orderan... besok Dimas ketemu siapa? #DimasNarik Episode 13", "instagram": "...", "youtube_title": "Ban Bocor Pas Rame Orderan #shorts", "youtube_description": "..."},
                "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"}}
     hist = '\n'.join('  ' + h for h in arc['history']) or '  (awal seri)'
+    if comment:
+        cm = f'''== KOMENTAR PENONTON YANG DIPILIH (WAJIB jadi penggerak cerita) ==
+Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, nanti Dimas ke sana!". Penonton @{comment['akun']} menjawab:
+"{comment['text']}"
+- Komentar ini tampil di layar pada shot 1. Shot 1: setelah "Episode {n}." narator menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan sarannya, lalu Dimas berangkat ke sana. Contoh: "Kata Rina, coba narik di Stasiun Manggarai. Oke, Dimas meluncur!"
+- Sebagian besar cerita terjadi di tempat/situasi yang disarankan komentar itu (pilih scene + params yang paling cocok, isi field place dengan nama tempatnya), tetap dalam misi utama: mengumpulkan tabungan menuju target.
+- Ide komentar diwujudkan apa adanya kalau aman; kalau berbahaya/kasar/SARA/politik, ambil tempat atau ide umumnya saja dan haluskan. Jangan mengejek akun penonton.
+'''
+    else:
+        cm = '== KOMENTAR PENONTON == Tidak ada komentar yang dipilih untuk episode ini; Dimas memilih tempat narik sendiri sesuai inti cerita.\n'
     return f"""{HARIAN_STYLE}
 
 == DATA EPISODE (dari Sheet) ==
@@ -132,6 +142,7 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None):
 {hist}
 - Nada utama: {tone}
 
+{cm}
 {fixed}{fb}
 == STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
 1. Hook — headline = judul episode. text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
@@ -142,7 +153,7 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None):
 6. Puncak Cerita — momen paling lucu/apes + 1 PLOT TWIST tak terduga, headline paling heboh.
 7. Hasil Hari Ini — WAJIB field "money" berformat "+ Rp 72.000" atau "- Rp 10.000".
 8. Tabungan Naik/Turun — text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya scene kos, params.tabungan = saldo akhir "Rp 1.200.000"). Bar tabungan di layar otomatis bergerak.
-9. Bersambung — CLIFFHANGER sesuai teaser besok + progres target; text diakhiri "Follow ya!". Lokasi/tokoh sesuai isi teaser.
+9. Bersambung — progres target + pancingan kecil, lalu text DIAKHIRI ajakan komentar persis: "Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"
 Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
 
 == TAMPILAN LAYAR PER SHOT ==
@@ -166,7 +177,7 @@ Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru
 - "at" = indeks kata (mulai 0) di text shot itu.
 - note = ringkasan internal maks 8 kata (untuk Sheet, sebut nominal).
 
-CAPTION: tiktok = 1-2 kalimat + pertanyaan bikin penasaran + "#DimasNarik Episode {n}" (≤150 huruf); instagram; youtube_title (≤70 huruf + #shorts); youtube_description. THUMBNAIL: title 2-3 baris pendek dipisah "|", hl, sub = "Episode {n}".
+CAPTION: tiktok = 1-2 kalimat (kalau ada komentar: diawali "Request @akun:") + ajakan "Komen tempat orderan berikutnya!" + "#DimasNarik Episode {n}" (≤150 huruf); instagram; youtube_title (≤70 huruf + #shorts); youtube_description. THUMBNAIL: title 2-3 baris pendek dipisah "|", hl, sub = "Episode {n}" (atau "Request @akun" kalau ada komentar).
 Balas HANYA JSON valid seperti contoh (isi lengkap):
 {json.dumps(example, ensure_ascii=False, indent=1)}
 """

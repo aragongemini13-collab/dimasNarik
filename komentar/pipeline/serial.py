@@ -3,7 +3,7 @@ so a comment reply continues the episode that was commented on."""
 import json, os, re, requests
 from common import log
 
-COL = dict(episode=0, hari=1, arc=2, tanggal=3, tema=4, judul=5, awal=6, akhir=7, teaser=8, status=9, link=14, caption=15, catatan=16)
+COL = dict(episode=0, hari=1, arc=2, tanggal=3, tema=4, judul=5, awal=6, akhir=7, teaser=8, status=9, link=14, caption=15, catatan=16, komen_akun=17, komen_isi=18)
 
 def _token(write=False):
     raw = os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '').strip()
@@ -24,7 +24,7 @@ def rows():
     tok = _token()
     if not sid or not tok: log('Sheet serial tidak dibaca (SPREADSHEET_ID / GOOGLE_SERVICE_ACCOUNT_JSON kosong)'); return []
     sheet = os.environ.get('SHEET_NAME') or 'Checklist_Episode'
-    r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet)}!A2:Q1000', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
+    r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet)}!A2:S1000', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
     r.raise_for_status(); return r.json().get('values', [])
 
 def g(row, k):

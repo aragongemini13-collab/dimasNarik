@@ -136,15 +136,17 @@ const AV = ['#e0533d', '#2f86d6', '#2f9e4f', '#d9a441', '#7a4f73', '#2f8f8a'];
 const CommentCard = ({t}) => {
   if (!CM || !CM.text) return null;
   const big = t < (CUTS[1] ?? 4);
-  const pop = Math.min(1, t / 0.35);
-  const shrink = big ? 0 : Math.min(1, (t - CUTS[1]) / 0.4);
+  const SERIAL = !!EPISODE.savings;
+  if (SERIAL && t > (CUTS[1] ?? 4) + 0.3) return null;
+  const pop = Math.min(1, t / 0.35) * (SERIAL ? Math.min(1, Math.max(0, ((CUTS[1] ?? 4) + 0.3 - t) / 0.3)) : 1);
+  const shrink = big || SERIAL ? 0 : Math.min(1, (t - CUTS[1]) / 0.4);
   const sc = (0.75 + 0.25 * pop) * (1 - 0.4 * shrink);
   const akun = String(CM.akun || 'netizen').replace(/^@/, '').slice(0, 24);
   const col = AV[[...akun].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
   const text = String(CM.text).slice(0, 150);
   const fs = text.length > 90 ? 28 : text.length > 50 ? 33 : 38;
   return (
-    <div style={{position: 'absolute', top: `${6 - 2.5 * shrink}%`, left: `${8 - 5 * shrink}%`, width: '84%', transformOrigin: 'top left', transform: `scale(${sc})`, opacity: pop}}>
+    <div style={{position: 'absolute', top: `${(SERIAL ? 11 : 6) - 2.5 * shrink}%`, left: `${8 - 5 * shrink}%`, width: '84%', transformOrigin: 'top left', transform: `scale(${sc})`, opacity: pop}}>
       <div style={{background: '#ffffff', borderRadius: 26, padding: '18px 24px 22px', boxShadow: '0 6px 0 rgba(0,0,0,0.25)', border: '4px solid #1a1414'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 10}}>
           <div style={{width: 54, height: 54, borderRadius: 27, background: col, color: '#fff', fontFamily: '"Arial Black", Arial', fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '3px solid #1a1414'}}>{akun[0]?.toUpperCase() || 'N'}</div>

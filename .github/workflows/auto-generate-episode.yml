@@ -1,5 +1,7 @@
 name: Auto Generate Episode Dimas Narik
 # Serial harian versi ANIMASI 3D (mesin yang sama dengan "Balas Komentar").
+# Alur interaktif: tiap episode ditutup 'Besok Dimas cari orderan di mana? Komen!'. Komentar terpilih (akun + isi)
+# diinput di sini atau di Sheet kolom R (akun) & S (komentar) -> tampil di awal video & jadi tujuan Dimas.
 # Cek otomatis 2x sehari (15.30 & 20.00 WIB), baca Sheet Checklist_Episode:
 #  - suara epN belum ada di folder suara Drive -> tulis naskah 3D + dubbing_epN.txt ke Drive, Sheet = Ready (menunggu suara)
 #  - suara epN.mp3 sudah diupload -> render video 3D paralel -> Drive + Releases, Sheet = Generated
@@ -18,6 +20,8 @@ on:
         default: 'auto'
         type: choice
         options: [auto, script, render, full]
+      akun: {description: 'Akun yang komen (tanpa @) — kosong = ambil dari Sheet kolom R', required: false, default: ''}
+      komentar: {description: 'Komentar yang dipilih (tempat narik berikutnya) — kosong = ambil dari Sheet kolom S', required: false, default: ''}
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
 permissions:
   contents: write
@@ -60,6 +64,8 @@ jobs:
         env:
           TARGET_EPISODE: ${{ inputs.episode_number }}
           PIPELINE_MODE: ${{ inputs.mode || 'auto' }}
+          IN_AKUN: ${{ inputs.akun }}
+          IN_KOMENTAR: ${{ inputs.komentar }}
         run: python3 pipeline/harian.py
       - name: Simpan naskah ke repo
         run: 'bash pipeline/commit.sh "harian: episode ${{ steps.h.outputs.ep }} (naskah/status)"'

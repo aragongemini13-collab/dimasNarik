@@ -18,6 +18,7 @@ const shotNow = (t) => SH.find((s) => t >= s.start && t < s.end) || (t >= SH[SH.
 // ---- badge + headline (top-left, like the old template)
 const Headline = ({t, s, c}) => {
   if (!c.headline && !c.badge) return null;
+  if (EPISODE.comment && EPISODE.comment.text && s === SH[0]) return null;
   const k = pop(t, s.start + 0.05, 0.35); const out = clamp((s.end - t) / 0.2);
   return (
     <div style={{position: 'absolute', top: EPISODE.savings ? '8.5%' : '6%', left: '6%', right: '6%', opacity: Math.min(k, out), transform: `translateY(${(1 - k) * -30}px)`}}>

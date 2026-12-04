@@ -47,6 +47,11 @@ EP = {'n': n, 'arc': g(row, 'arc'), 'judul': g(row, 'judul'), 'tema': g(row, 'te
       'awal_rp': rupiah(awal), 'akhir_rp': rupiah(akhir), 'selisih_rp': ('+' if akhir >= awal else '-') + rupiah(abs(akhir - awal)), 'target_rp': rupiah(target), 'pct': f'{max(0, akhir) / max(1, target) * 100:.1f}'}
 start = 9 if n >= 9 else 1; rel = max(0, n - start); pos = rel % 4 + 1; arcno = rel // 4 + 1
 phase = {1: f'AWAL MINI-ARC #{arcno} (Ep 1/4): buka konflik utama dan gantungkan ke episode berikutnya.', 4: f'PENUTUP MINI-ARC #{arcno} (Ep 4/4): tuntaskan benang merahnya lalu pancing mini-arc #{arcno + 1}.'}.get(pos, f'LANJUTAN MINI-ARC #{arcno} (Ep {pos}/4): teruskan benang merah, naikkan konflik/komedi.')
+akun_in = (os.environ.get('IN_AKUN') or g(row, 'komen_akun')).strip().lstrip('@')
+komen_in = re.sub(r'\s+', ' ', (os.environ.get('IN_KOMENTAR') or g(row, 'komen_isi')).strip())[:300]
+COMMENT = {'akun': re.sub(r'[^\w.]', '', akun_in)[:30] or 'netizen', 'text': komen_in} if komen_in else None
+if COMMENT: log(f"Komentar dipilih: @{COMMENT['akun']}: {COMMENT['text']}")
+CTA = 'Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!'
 ARC = {'phase': phase, 'history': [f"Ep {_num(g(r, 'episode'))}: [{g(r, 'judul')}] {g(r, 'tema')} | teaser: {g(r, 'teaser') or '-'} | saldo akhir: {rupiah(g(r, 'akhir'))}" for r in rows[max(0, idx - 4):idx]]}
 
 def find_voice():
@@ -95,7 +100,7 @@ def write_script(fixed=None):
     os.environ.setdefault('AB_WORDS_MIN', '100'); os.environ.setdefault('AB_WORDS_MAX', '155'); os.environ.setdefault('AB_SHOTS_MIN', '9'); os.environ.setdefault('AB_SHOTS_MAX', '9')
     ep, problems, fb, raw = None, [], '', {}
     for attempt in range(3):
-        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed), json_mode=True, temperature=0.9)
+        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed, COMMENT), json_mode=True, temperature=0.9)
         try: raw = gemini.parse_json(txt); ep, problems = clean_episode(raw, n)
         except Exception as e: fb = f'JSON/struktur salah: {e}'; log(fb); continue
         if fixed:
@@ -109,13 +114,18 @@ def write_script(fixed=None):
     if ep is None: raise SystemExit('Gagal membuat naskah valid')
     if fixed and len(ep['shots']) != len(fixed): raise SystemExit('Jumlah shot tidak sama dengan rekaman lama')
     ep['note'] = str(raw.get('note') or '')[:80]; ep['sheet'] = {'row': row_num, 'episode': n}
-    ep['ep'] = n; ep['savings'] = {'awal': awal, 'akhir': akhir, 'target': target}; ep['outro'] = {'main': 'BERSAMBUNG...', 'cta': 'Follow ya!'}
+    ep['ep'] = n; ep['savings'] = {'awal': awal, 'akhir': akhir, 'target': target}
     STAGES = r'(awal cerita|masalah muncul|makin parah|usaha dimas|puncak cerita|hasil hari ini|tabungan (naik|turun)|bersambung|next:?)'
     for sh in ep['shots']:
         sh.pop('badge', None)
         if re.fullmatch(STAGES, str(sh.get('headline', '')).strip(), re.I): sh.pop('headline')
     if fixed: ep['shots'][0]['badge'] = f'Episode {n}'
-    else: fix_episode_wording(ep)
+    else:
+        fix_episode_wording(ep)
+        last = ep['shots'][-1]
+        if 'komen' not in last['text'].lower(): last['text'] = last['text'].rstrip() + ' ' + CTA
+    if COMMENT: ep['comment'] = COMMENT
+    ep['outro'] = {'main': 'BESOK NARIK KE MANA?', 'cta': 'KOMEN DI BAWAH!'}
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')
@@ -141,6 +151,8 @@ def upload_dubbing():
 
 have = os.path.exists(ep_path(n, 'episode.json'))
 voice = find_voice() if MODE in ('auto', 'render') else None
+if have and COMMENT and json.load(open(ep_path(n, 'episode.json'))).get('comment') != COMMENT and (MODE in ('script', 'full') or (MODE == 'auto' and not voice)):
+    log('Komentar baru diinput, naskah episode ini ditulis ulang.'); have = False
 info = {'title': g(row, 'judul') or g(row, 'tema'), 'sheet_row': row_num}
 
 if MODE == 'script' or (MODE == 'auto' and not voice):

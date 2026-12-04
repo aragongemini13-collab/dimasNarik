@@ -42,7 +42,15 @@ Gemini tidak menulis kode. Ia memilih adegan dari `engine/src/catalog.json`:
 Aksi Dimas: diam, bicara, kaget, kesal, senang, malu, menunjuk, tepok_jidat, panik, lari, jatuh, nunggu, main_hp.
 Event komedi: kaget, zoom, keringat, malu, jatuh, krik, boing, tepuk (badum-tss), ketawa, kesal.
 
-## Serial harian (juga 3D)
+## Serial harian (juga 3D): alur interaktif dengan komentar
+1. Setiap episode ditutup narator dengan: *"Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"* Di layar muncul **BESOK NARIK KE MANA? / KOMEN DI BAWAH!**.
+2. Pilih satu komentar penonton, lalu input **akun** dan **isi komentarnya** di salah satu tempat ini:
+   - **Run workflow** (kolom `akun` dan `komentar`), atau
+   - **Sheet `Checklist_Episode`** pada baris episode berikutnya: **kolom R = akun**, **kolom S = komentar**. Kolom ini dipakai otomatis saat jadwal berjalan.
+3. Video dibuka dengan stiker "Membalas komentar @akun". Narator menyebut sarannya, Dimas pergi ke tempat itu, dan misi menabung menuju target berlanjut.
+4. Setiap video selalu disertai **thumbnail** dan **caption** (TikTok, Instagram, YouTube). Semuanya ada di Releases, folder Drive episode, dan kolom P di Sheet.
+
+
 Workflow **Auto Generate Episode Dimas Narik** (jadwal 15.30 & 20.00 WIB) sekarang memakai mesin 3D yang sama:
 1. Membaca Sheet `Checklist_Episode` seperti dulu (Ready / Draft jatuh tempo, saldo, teaser, arc).
 2. Kalau suara belum ada: Gemini menulis naskah 3D, `dubbing_epN.txt` diunggah ke folder suara Drive, dan status Sheet menjadi **Ready** (menunggu suara).
