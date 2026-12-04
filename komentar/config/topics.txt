@@ -1,0 +1,134 @@
+# Daftar topik Arsip Bumi (satu per baris). Pipeline mengambil dari atas yang belum dipakai.
+# Tambah/hapus bebas. Baris diawali # diabaikan. Kalau habis, Gemini mengusulkan topik baru sendiri.
+# Topik yang sudah ada di episodes/index.json (judul/topik) otomatis dilewati, termasuk topik dengan nama tempat sama
+# dan tahun sama / tanpa tahun. Sudah tayang: Krakatau 1883, Tambora 1815, Smong Simeulue, BA9 Galunggung 1982, Danau Nyos 1986 (Ep.05), Kelud 1919 (Ep.06)
+Letusan Gunung Kelud 1919 dan terowongan pembuang air danau kawah
+Tsunami Flores 1992 dan Pulau Babi
+Gempa dan tsunami Palu 2018: likuefaksi Petobo
+Letusan Merapi 2010 dan Mbah Maridjan (tanpa menyalahkan siapa pun)
+Danau Toba: letusan supervulkan 74.000 tahun lalu
+Banjir besar Batavia 1918
+Gempa Padang 2009
+Tsunami Aceh 2004: kapal PLTD Apung terdampar di tengah kota
+Letusan Gunung Agung 1963
+Gempa Yogyakarta 2006
+Hujan abu Kelud 2014 sampai Jawa Barat
+Pulau yang tenggelam di Kepulauan Seribu
+Kebakaran hutan 1997 dan kabut asap Asia Tenggara
+Gunung Anak Krakatau lahir dari laut 1927
+Tsunami Banten 2018 tanpa gempa
+Wabah pes di Malang 1911
+Meteor Tunguska 1908
+Letusan Vesuvius dan Pompeii tahun 79
+Gempa Lisbon 1755 yang mengubah filsafat Eropa
+Gempa San Francisco 1906
+Gempa dan tsunami Tohoku 2011
+Banjir molase Boston 1919
+Kabut mematikan London 1952
+Bencana Danau Nyos 1986
+Letusan Mount St. Helens 1980
+Letusan Pinatubo 1991 mendinginkan bumi
+Tenggelamnya Titanic 1912
+Ledakan Halifax 1917
+Badai matahari Carrington 1859
+Badai debu Dust Bowl Amerika 1930-an
+Gempa Valdivia 1960, terkuat yang pernah tercatat
+Tsunami Lituya Bay 1958, gelombang 524 meter
+Banjir Sungai Kuning 1931
+Gempa Tangshan 1976
+Letusan Laki di Islandia 1783
+Musim dingin vulkanik tahun 536
+Letusan Eyjafjallajokull 2010 menghentikan penerbangan Eropa
+Topan Bhola 1970
+Badai Katrina 2005
+Gelombang panas Eropa 2003
+Meteor Chelyabinsk 2013
+Hujan es raksasa dan rekor batu es terbesar
+Kota Pompeii modern: Herculaneum dan gulungan papirus yang terbakar
+Atlantis dari Santorini: letusan Thera
+Kota Port Royal yang tenggelam akibat gempa 1692
+Kapal Vasa yang tenggelam di pelayaran perdana 1628
+Kapal Batavia karam 1629
+Kapal Endurance terjebak es Antarktika
+Mary Rose, kapal perang yang tenggelam di depan rajanya
+Gerhana matahari 1983 dan larangan menonton di Indonesia
+Komet Halley 1910 dan kepanikan "gas beracun"
+Aurora yang terlihat sampai tropis 1859
+Danau yang meledak: Danau Monoun 1984
+Banjir Jakarta 2007
+Lumpur dan longsor: bencana Leyte 2006
+Longsor Vargas Venezuela 1999
+Banjir besar Florence 1966 dan "malaikat lumpur"
+Kebakaran besar London 1666
+Kebakaran besar Chicago 1871
+Kebakaran hutan Australia 2019-2020
+Gempa Kanto 1923
+Gempa Haiti 2010
+Gempa Nepal 2015 dan Everest
+Tsunami Samudra Pasifik 1946 dan lahirnya sistem peringatan
+Gelombang tsunami Chile 1960 sampai Jepang
+Badai salju 1888 di New York
+Tahun tanpa musim panas 1816 (sudut lain: kelaparan Eropa)
+Kepulauan Banda dan pala yang ditukar dengan Manhattan
+Penemuan Homo floresiensis di Liang Bua
+Candi Borobudur yang tertimbun abu dan ditemukan kembali
+Prasasti Batu Tulis dan Pajajaran
+Kapal Van der Wijck tenggelam 1936
+Kereta api dan bencana Bintaro 1987 (hormat, tanpa detail korban)
+Krakatau dan langit merah di lukisan The Scream
+Gempa Bali 1917
+Tsunami Sumba 1977
+Gunung Tangkuban Parahu dan legenda vs geologi
+Kawah Ijen dan api biru
+Gunung Sinabung bangun 2010 setelah 400 tahun
+Gunung Lokon dan Soputan
+Banda Neira dan gempa-tsunami 1629
+Ambon 1674 dan Rumphius yang mencatat tsunami
+Gua Harimau dan manusia purba Sumatra
+Wabah flu 1918 di Hindia Belanda
+Penemuan kina di Jawa dan malaria dunia
+Pohon karet dan pencurian biji dari Brasil
+Kebun Raya Bogor dan pohon kelapa sawit pertama
+Gerhana total 1901 di Sumatra yang diteliti ilmuwan dunia
+Observatorium Bosscha dan langit selatan
+Hujan meteor Leonid 1833
+Badai matahari Quebec 1989 memadamkan listrik
+Bencana Chernobyl 1986 (fokus sains, non-grafis)
+Insiden Fukushima 2011 (fokus sains)
+Ekspedisi Franklin yang hilang di Arktik
+Kota Kitezh dan danau Svetloyar (legenda vs fakta)
+Pulau Surtsey lahir dari letusan 1963
+Pulau Hunga Tonga 2022 dan dentuman yang terdengar sampai Alaska
+Gempa Alaska 1964
+Hujan darah di Kerala 2001
+Fenomena salju merah di Antarktika
+Danau Natron yang membatu hewan (fakta vs mitos)
+Gunung berapi bawah es Islandia dan banjir jokulhlaup
+Pulau Sentinel Utara dan tsunami 2004
+Suku Moken membaca laut sebelum tsunami 2004
+Gajah yang lari sebelum tsunami: fakta atau mitos
+Burung dan hewan yang "meramal" gempa: apa kata sains
+Hari ketika Bumi bergetar seperti lonceng: gempa 2004
+Gunung Everest bertambah tinggi atau turun setelah gempa
+Panjang hari berubah karena gempa Jepang 2011
+Kabut asap 2015 Indonesia
+Banjir bandang Wasior 2010
+Tsunami Mentawai 2010
+Gempa Lombok 2018 dan Gunung Rinjani
+Pulau Run dan Perjanjian Breda
+Gempa Liwa 1994
+Danau Kelimutu tiga warna
+Lumpur Bledug Kuwu yang terus meletup
+Gunung Papandayan longsor 1772
+Letusan Galunggung 1822
+Gunung Merapi 1930
+Letusan Kelud 1586
+Banjir Bengawan Solo 1966
+Topan Seroja 2021 di NTT
+Siklon yang melanda Flores 1973
+Hujan es di Indonesia: kapan dan kenapa
+Salju abadi Puncak Jaya yang mencair
+Gletser Papua yang akan hilang
+Gempa Sumatra 2005 dan Nias yang terangkat
+Pulau yang naik dari laut setelah gempa Nias
+Terumbu karang yang terangkat ke darat di Simeulue

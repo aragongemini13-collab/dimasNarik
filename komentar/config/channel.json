@@ -1,0 +1,19 @@
+{
+  "channel": "Dimas Narik",
+  "handle": "@dimasnarik",
+  "language": "id",
+  "voice_mode": "tts",
+  "tts_provider": "edge",
+  "edge_voice": "id-ID-ArdiNeural",
+  "edge_rate": "+8%",
+  "gemini_tts_voice": "Puck",
+  "elevenlabs_voice_id": "",
+  "elevenlabs_model": "eleven_multilingual_v2",
+  "words_min": 110,
+  "words_max": 160,
+  "shots_min": 8,
+  "shots_max": 12,
+  "wpm": 160,
+  "render_chunks": 8,
+  "first_episode": 1
+}
