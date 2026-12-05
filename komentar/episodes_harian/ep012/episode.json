@@ -1,0 +1,476 @@
+{
+ "ep": 12,
+ "title": "ORDERAN JAUH",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode dua belas. Dapat orderan ke pinggir kota, Dimas tancap gas penuh semangat.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN JAUH",
+   "place": "Jakarta Timur",
+   "order": {
+    "jemput": "Kampung Melayu",
+    "tujuan": "Ujung Pinggiran",
+    "ongkos": "Rp 55.000",
+    "catatan": "Pelan-pelan ya mas, bawa kakek",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Siap antar sampai tujuan, Kek!",
+     "at": 11.0
+    }
+   ],
+   "badge": "Episode 12 · Part 1"
+  },
+  {
+   "key": "bonceng_kakek",
+   "text": "Kakek penumpangnya bercerita ingin menengok cucunya yang sakit di pelosok perbatasan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "sepi",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "motor",
+    "angin"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PELAN TAPI PASTI",
+   "place": "Jalan Raya Pinggiran",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Semoga cucu lekas sembuh...",
+     "at": 7.0
+    }
+   ],
+   "people": {
+    "type": "opang",
+    "count": 0
+   }
+  },
+  {
+   "key": "jalan_rusak",
+   "text": "Aspal mulus berganti jalanan berbatu... motor Dimas berguncang heboh bikin pinggang rontok!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "berangin",
+    "lingkungan": "sepi",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 7.0
+    },
+    {
+     "type": "boing",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "JALANAN BERGOYANG",
+   "place": "Batas Kota",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, getarannya luar biasa!",
+     "at": 8.0
+    }
+   ],
+   "people": {
+    "type": "opang",
+    "count": 0
+   }
+  },
+  {
+   "key": "sampai_haru",
+   "text": "Sampai dengan selamat, kakek tersenyum haru dan mendoakan rezeki Dimas mengalir berkah.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Gang Kamboja"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 6.0
+    },
+    {
+     "type": "ketawa",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 0,
+    "action": "nangis",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DOA SANG KAKEK",
+   "place": "Rumah Pinggiran",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih banyak anak baik...",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "pulang_kosong",
+   "text": "Tapi pulangnya... aplikasi sunyi senyap dan Dimas terpaksa melaju sendirian tanpa penumpang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "sepi",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "angin",
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PULANG TANPA MUATAN",
+   "place": "Pangkalan Perbatasan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Nol orderan arah balik...",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "dihadang",
+   "text": "Waduh! Di persimpangan sepi, motor Dimas mendadak dihentikan pria bertubuh kekar berkumis tebal.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "sepi",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson",
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 0
+    },
+    {
+     "type": "zoom",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "opang",
+    "count": 0,
+    "action": "menunjuk",
+    "where": null
+   },
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "BANG ROMLI",
+    "peran": "ketua opang perbatasan"
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DIHADANG DI SIMPANG",
+   "place": "Simpang Perbatasan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Berhenti! Siapa izinkan lewat sini?",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "uang_masuk",
+   "text": "Untung ongkos lima puluh lima ribu rupiah dari sang kakek sudah aman di kantong jaket.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "sepi",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 10.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "opang",
+    "count": 0,
+    "action": "menatap",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "HASIL KERINGAT",
+   "place": "Simpang Perbatasan",
+   "money": "+ Rp 55.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Cuma antar warga, Bang...",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas kini jadi dua ratus sepuluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 210.000",
+    "board": "PANTANG MENYERAH"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "hitung_uang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN TERKUMPUL",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "gantung",
+   "text": "Target lima juta masih jauh, dan Bang Romli mulai melangkah mendekati kunci motor Dimas! Part dua besok: Bisakah Dimas lolos dari perbatasan?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "sepi",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "rise",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "gemuruh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 13.0
+    },
+    {
+     "type": "tepuk",
+     "at": 14
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "opang",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TERPANCING URUSAN",
+   "place": "Simpang Perbatasan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Sini kunci motormu!",
+     "at": 9.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Orderan jauh bikin haru tapi pulangnya malah dihadang... Komen tempat narik berikutnya! #DimasNarik Episode 12",
+  "instagram": "Niat baik antar kakek ke pelosok, pulangnya malah kena hadang penguasa perbatasan. Tetap sabar Dimas! #DimasNarik #AnimasiIndonesia #KisahOjol",
+  "youtube_title": "Orderan Jauh Berujung Bahaya! #shorts",
+  "youtube_description": "Dimas mengambil orderan jauh demi mengantar kakek yang ingin menjenguk cucu sakit. Sayangnya, perjalanan pulang tanpa muatan justru membawa Dimas berhadapan dengan penguasa ojek pangkalan perbatasan!"
+ },
+ "thumbnail": {
+  "shot": "dihadang",
+  "title": "ORDERAN|JAUH|BAHAYA",
+  "hl": 3,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Hadangan Opang Perbatasan",
+  "lawan": "Bang Romli (opang perbatasan)",
+  "selesai": false,
+  "cliff": "Bisakah Dimas lolos dari perbatasan?",
+  "part": 1
+ },
+ "note": "antar kakek pinggiran, dihadang opang, plus 55rb",
+ "sheet": {
+  "row": 13,
+  "episode": 12
+ },
+ "savings": {
+  "awal": 155000,
+  "akhir": 210000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
