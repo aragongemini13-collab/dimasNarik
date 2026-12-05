@@ -41,7 +41,8 @@ def clean_episode(ep, n):
         c['events'] = [{'type': e['type'], 'at': at_ok(e.get('at', 0))} for e in (s.get('events') or []) if isinstance(e, dict) and e.get('type') in allowed][:8]
         c['signs'] = [{'text': str(g.get('text'))[:18], 'sub': str(g.get('sub') or '')[:34], 'at': at_ok(g.get('at', 0))} for g in (s.get('signs') or []) if isinstance(g, dict) and g.get('text')][:2]
         p = s.get('people') or {}
-        if cat.get('people') and isinstance(p, dict) and p.get('count'):
+        rider = isinstance(s.get('dimas'), dict) and s['dimas'].get('action') == 'bonceng'   # passenger on the bike: count 0 but the type matters
+        if cat.get('people') and isinstance(p, dict) and (p.get('count') or (rider and p.get('type'))):
             c['people'] = {'type': p.get('type') if p.get('type') in CATALOG['people_types'] else 'warga', 'count': max(0, min(5, int(p.get('count') or 0))), 'action': p.get('action') if p.get('action') in CATALOG['people_actions'] else 'diam', 'where': p.get('where') if p.get('where') in cat['focus'] else None}
         if sc == 'peta' and isinstance(s.get('map'), dict):
             m = s['map']; mm = {}
@@ -97,7 +98,10 @@ def clean_episode(ep, n):
     ]
     PASSENGER = [(re.compile(r'\b(belanja|kresek|pasar)', re.I), 'emak_belanja'), (re.compile(r'\b(gendut|badannya (besar|gede)|berat banget|ambles)', re.I), 'bapak_gendut'),
                  (re.compile(r'\bselfie', re.I), 'abg_selfie'), (re.compile(r'\b(bule|turis asing|backpacker)', re.I), 'bule'), (re.compile(r'\b(telat kuliah|telat kelas|mahasiswa telat|kuliah pagi)', re.I), 'mahasiswa_telat'),
-                 (re.compile(r'\b(anak sekolah|seragam sekolah|telat sekolah)', re.I), 'anak_sekolah'), (re.compile(r'\b(mbak kantoran|karyawati|meeting)', re.I), 'mbak_kantoran')]
+                 (re.compile(r'\b(anak sekolah|seragam sekolah|telat sekolah)', re.I), 'anak_sekolah'), (re.compile(r'\b(mbak kantoran|karyawati|meeting)', re.I), 'mbak_kantoran'),
+                 (re.compile(r'\b(kakek|aki-aki|mbah kakung|opa)\b', re.I), 'kakek'), (re.compile(r'\b(nenek|mbah putri|oma)\b', re.I), 'nenek'), (re.compile(r'\b(ibu-ibu|emak-emak|emak)\b', re.I), 'emak'),
+                 (re.compile(r'\b(mahasiswa|mahasiswi)\b', re.I), 'mahasiswa'), (re.compile(r'\b(pelajar|siswa)\b', re.I), 'pelajar'), (re.compile(r'\b(turis|wisatawan)\b', re.I), 'turis'), (re.compile(r'\b(dokter|perawat)\b', re.I), 'dokter')]
+    NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo')
     RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
     last_pt = None
     for c in clean:
@@ -116,7 +120,7 @@ def clean_episode(ep, n):
                 d0['action'] = act
                 if act == 'angkut_barang': d0['muatan'] = next((k for k in MUATAN if k in m.group(0).lower()), 'kardus')
                 break
-        if d0 and d0.get('action') == 'bonceng' and p0.get('type') in (None, 'warga'):
+        if d0 and d0.get('action') == 'bonceng' and p0.get('type') in (None, 'warga', *NOT_PASSENGER):
             for rx, pt in PASSENGER:
                 if rx.search(txt): p0 = {**p0, 'type': pt, 'count': 0}; c['people'] = p0; break
         if p0.get('type'): last_pt = p0['type']
@@ -131,12 +135,30 @@ def clean_episode(ep, n):
     # trip continuity: once a passenger is on the bike, Dimas keeps riding until they arrive.
     # Without this, a line like "Gawat, tujuannya kelewatan!" got drawn as Dimas standing at a bus stop.
     RIDING = ('bonceng', 'motor', 'antar_makanan', 'angkut_barang')
-    ARRIVE = re.compile(r'\b(sampai tujuan|sampai di|sampai depan|akhirnya sampai|tiba|turun|nurunin|menurunkan|berhenti|parkir|mampir|mogok|didorong)', re.I)
+    ARRIVE = re.compile(r'\b(sampai (dengan selamat|tujuan|di|ke|depan|rumah|lokasi)|akhirnya sampai|tiba|turun|nurunin|menurunkan|berhenti|parkir|mampir|mogok|didorong|pulang|sendirian|tanpa penumpang)', re.I)
+    STOPPED = re.compile(r'\b(dihentikan|dihadang|menghadang|dicegat|mencegat|distop|disetop|diberhentikan|ditahan|menepi|minggir|rem mendadak|ngerem mendadak)', re.I)
     EMO = {'panik': [('kaget', 0), ('keringat', 1)], 'kaget': [('kaget', 0)], 'tepok_jidat': [('kesal', 0), ('keringat', 2)], 'kesal': [('kesal', 0)], 'nunggu': [('keringat', 0)], 'malu': [('malu', 0)], 'senang': [('ketawa', 0)]}
     trip = None   # {'scene','params','focus','people'} of the ride in progress
+    seen = []
     for c in clean:
         d0 = c.get('dimas'); txt = c['text']
         if not d0: continue
+        prev_c = seen[-1] if seen else None; prev_d = prev_c['dimas'] if prev_c else None; seen.append(c)
+        if c['scene'] == 'jalan_jakarta' and STOPPED.search(txt) and d0.get('action') in ('diam', 'bicara', 'kaget', 'panik', 'kesal', 'motor', 'bonceng', 'nunggu'):
+            for typ, at in EMO.get(d0.get('action'), [('kaget', 0)]):
+                if not any(e['type'] == typ for e in c['events']): c['events'].append({'type': typ, 'at': at})
+            d0['action'] = 'berhenti'; trip = None
+            if c.get('focus') not in ('motor', 'jalan'): c['focus'] = 'motor'
+            if not (c.get('people') or {}).get('count'):   # whoever stops him has to be standing there
+                blocker = [x['people']['type'] for x in clean if (x.get('people') or {}).get('count') and x['people'].get('type') in NOT_PASSENGER]
+                c['people'] = {'type': max(set(blocker), key=blocker.count) if blocker else 'warga', 'count': 1, 'action': 'kesal', 'where': None}
+            continue
+        # a passenger cannot reappear after Dimas rode off alone / was stopped, unless a new pickup is told
+        if d0.get('action') == 'bonceng' and trip is None and prev_d and prev_d.get('action') == 'berhenti' and not re.search(r'jemput|penumpang (baru|kedua|lain)|naik ke motor|orderan (baru|kedua)', txt, re.I):
+            d0['action'] = prev_d['action']
+            c['people'] = dict(prev_c['people']) if prev_d['action'] == 'berhenti' and prev_c.get('people') else None
+            continue
+        if d0.get('action') == 'motor': trip = None; continue
         if d0.get('action') == 'bonceng':
             trip = {'scene': c['scene'], 'params': c['params'], 'focus': c.get('focus'), 'people': dict(c.get('people') or {})}
             if ARRIVE.search(txt): trip = None
@@ -144,6 +166,7 @@ def clean_episode(ep, n):
         if trip is None or c['scene'] == 'kos': trip = None if c['scene'] == 'kos' else trip; continue
         if ARRIVE.search(txt): trip = None; continue
         if d0.get('action') in RIDING: continue
+        if (c.get('people') or {}).get('count') and (c.get('people') or {}).get('type') != trip['people'].get('type'): trip = None; continue
         # still on the road with the passenger: ride, and show the feeling on Dimas's face instead
         for typ, at in EMO.get(d0.get('action'), []):
             if not any(e['type'] == typ for e in c['events']): c['events'].append({'type': typ, 'at': min(at, max(0, len(words(txt)) - 1))})
@@ -155,14 +178,14 @@ def clean_episode(ep, n):
         p0 = c.get('people') or {}
         keep = p0.get('action') if p0.get('action') not in (None, 'diam') else trip['people'].get('action', 'diam')
         if WAKE.search(txt) and not re.search(r'mau bangunin|coba bangunin|susah dibangunin|nggak bangun|ga bangun', txt, re.I): keep = 'diam'
-        c['people'] = {'type': p0.get('type') or trip['people'].get('type') or 'kantoran', 'count': 0, 'action': keep, 'where': None}
+        c['people'] = {'type': trip['people'].get('type') or p0.get('type') or 'kantoran', 'count': 0, 'action': keep, 'where': None}
         trip['people'] = dict(c['people'])
     # one passenger look per episode: bonceng shots without a type reuse the type used elsewhere
-    types = [c['people']['type'] for c in clean if (c.get('people') or {}).get('type')]
+    types = [c['people']['type'] for c in clean if (c.get('dimas') or {}).get('action') == 'bonceng' and (c.get('people') or {}).get('type') not in (None, 'warga', *NOT_PASSENGER)]
     if types:
         main = max(set(types), key=types.count)
         for c in clean:
-            if (c.get('dimas') or {}).get('action') == 'bonceng' and not (c.get('people') or {}).get('type'): c['people'] = {**(c.get('people') or {}), 'type': main, 'count': 0}
+            if (c.get('dimas') or {}).get('action') == 'bonceng' and (c.get('people') or {}).get('type') in (None, 'warga', *NOT_PASSENGER): c['people'] = {**(c.get('people') or {}), 'type': main, 'count': 0}
     out['shots'] = clean
     if clean and not any(e['type'] in ('tepuk', 'krik') for e in clean[-1]['events']):
         clean[-1]['events'].append({'type': 'tepuk', 'at': len(words(clean[-1]['text']))})

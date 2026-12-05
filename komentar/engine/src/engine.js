@@ -149,7 +149,7 @@ function buildAll() {
       const sc = (lk.scale || 1) * (spot.scale || 1);
       const c = character({tie: false, ...lk, scale: sc, seed: 500 + KEYS.indexOf(k) * 20 + i});
       const n = s.people.count, row = i % 2;
-      const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? (n === 1 ? 0.65 : 1.2) * (spot.scale || 1) + ((spot.dimas ? spot.dimas.x : spot.x) - spot.x) : 0);
+      const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? (MOTOR_ACTS.includes(s.dimas.action) ? (n === 1 ? 1.75 : 2.1) : (n === 1 ? 0.65 : 1.2)) * (spot.scale || 1) + ((spot.dimas ? spot.dimas.x : spot.x) - spot.x) : 0);
       const z = spot.z + row * 0.6 * (spot.scale || 1) + (r() - 0.5) * 0.2;
       O.dress(c, (s.people.action === 'main_hp' || s.people.action === 'selfie') && !lk.hp && !lk.selfie ? {...lk, hp: true} : lk);
       c.position.set(x, spot.y || 0, z); c.userData.base = c.position.clone(); c.userData.i = i;
@@ -341,14 +341,15 @@ function buildAll() {
         if (U.motor) {
           const sc2 = c.scale.x, M = U.motor, riding = RIDE_ACTS.includes(act) && act !== 'dorong_motor';
           const R = rideAt(k, t), dir = R.dir, parked = PARK_ACTS.includes(act);
-          const bx = B.x + (act === 'tambal_ban' ? 0.85 : act === 'isi_bensin' ? -0.45 : act === 'tidur_motor' ? 0.6 : 0.2) * dir[0] + R.dx, bz = B.z + 0.2 * dir[2] + R.dz + (parked && act !== 'ngetem' && act !== 'tidur_motor' ? -0.35 * sc2 : 0) + (act === 'tambal_ban' ? 0.55 * sc2 * dir[2] : 0);   // rider stays centred; camera tracks R.dx
+          const stopU = act === 'berhenti' ? Math.min(1, Math.max(0, (t - a) / 0.9)) : 1, slide = act === 'berhenti' ? -1.8 * c.scale.x * (1 - stopU) * (1 - stopU) : 0;   // rolls in and brakes to a stop
+          const bx = B.x + (act === 'tambal_ban' ? 0.85 : act === 'isi_bensin' ? -0.45 : act === 'tidur_motor' ? 0.6 : act === 'berhenti' ? -0.5 : 0.2) * dir[0] + R.dx + slide * dir[0], bz = B.z + 0.2 * dir[2] + R.dz + (parked && act !== 'ngetem' && act !== 'tidur_motor' ? -0.35 * sc2 : 0) + (act === 'tambal_ban' ? 0.55 * sc2 * dir[2] : 0) + slide * dir[2];   // rider stays centred; camera tracks R.dx
           // which way is "forward" on screen, so hands/lean point the right way
           const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
           const sgn = Math.sign(dir[0] * camRight.x + dir[2] * camRight.z) || 1;
           const bump = riding ? (Math.sin(t * 13.1) * 0.008 + Math.sin(t * 29.3 + 1) * 0.005) * Math.min(1, R.v / 2) : 0;
           const sag = (act === 'angkut_barang' || (U.passenger && U.passenger.userData.extras && U.passenger.userData.extras.berat)) ? 0.05 * sc2 : 0;
-          M.visible = true; M.position.set(bx, B.y + bump - sag, bz); if (M.userData.cargo) { M.userData.cargo.rotation.x = Math.sin(t * 3.1) * 0.06; M.userData.cargo.rotation.z = Math.sin(t * 2.3 + 1) * 0.05; } M.rotation.set(Math.sin(t * 0.9) * 0.02 * Math.min(1, R.v), Math.atan2(-dir[2], dir[0]), 0);
-          M.userData.wheels.forEach((w) => { w.rotation.z = -R.dist / 0.32; });
+          M.visible = true; M.position.set(bx, B.y + bump - sag, bz); if (M.userData.cargo) { M.userData.cargo.rotation.x = Math.sin(t * 3.1) * 0.06; M.userData.cargo.rotation.z = Math.sin(t * 2.3 + 1) * 0.05; } M.rotation.set(Math.sin(t * 0.9) * 0.02 * Math.min(1, R.v), Math.atan2(-dir[2], dir[0]), act === 'berhenti' ? -0.06 * Math.sin(Math.PI * stopU) : 0);
+          M.userData.wheels.forEach((w) => { w.rotation.z = -(R.dist + slide) / 0.32; });
           M.userData.front.rotation.y = Math.sin(t * 0.7) * 0.06;
           M.userData.puffs.forEach((pf, pi) => { const u = (t * 1.4 + pi / 7) % 1; pf.visible = riding && R.v > 0.3; pf.position.set(-0.95 - u * 0.9, 0.34 + u * 0.25, -0.22); pf.scale.setScalar(0.6 + u * 2.2); pf.material.opacity = 0.35 * (1 - u); });
           const fx = dir[0], fz = dir[2];   // world forward
@@ -359,6 +360,11 @@ function buildAll() {
             U.body.rotation.z = lean; U.head.rotation.z = -sgn * 0.06 + Math.sin(t * 1.1) * 0.03;
             U.armR.rotation.z = sgn * 1.2 + Math.sin(t * 2.3) * 0.03; U.armL.rotation.z = sgn * 1.32 + Math.sin(t * 2.1 + 1) * 0.03;
             if (act === 'angkut_barang' || sag) { U.body.rotation.z += Math.sin(t * 2.3) * 0.06; U.sweat.visible = true; c.position.x += Math.sin(t * 2.3) * 0.02; }
+          } else if (act === 'berhenti') {   // stopped in the road: thrown forward by the brake, then sits up, feet down
+            U.pose = {sit: true}; const jolt = Math.sin(Math.PI * stopU);
+            c.position.set(bx - 0.22 * sc2 * fx, B.y + (0.98 - 0.72) * sc2 + 0.02 * sc2, bz - 0.22 * sc2 * fz + 0.02);
+            U.body.rotation.z = -sgn * (0.05 + 0.3 * jolt); U.head.rotation.z = -sgn * 0.2 * jolt + (stopU >= 1 ? Math.sin(t * 1.3) * 0.04 : 0);
+            U.armR.rotation.z = sgn * (1.2 - 0.25 * jolt); U.armL.rotation.z = sgn * (1.32 - 0.25 * jolt);
           } else if (act === 'ngetem') {   // parked at the kerb, sitting on the seat scrolling the app for orders
             U.pose = {sit: true};
             c.position.set(bx - 0.22 * sc2 * fx, B.y + (0.98 - 0.72) * sc2 + 0.04 * sc2, bz - 0.22 * sc2 * fz + 0.02);
@@ -450,7 +456,7 @@ export function zoomAt(t) { let z = 0; for (const e of getWorld().ZOOM) if (t >=
 export function dimAt(t) { let f = 0; for (const e of getWorld().DIM) if (t >= e.t && t < e.end) f = Math.max(f, 0.42 * Math.min(1, (t - e.t) / 0.6)); return f; }
 // deterministic ride along the spot's run direction: speeds up, brakes on 'kaget'/'jatuh', then rolls on
 const RIDE_ACTS = ['motor', 'bonceng', 'antar_makanan', 'dorong_motor', 'angkut_barang'];
-const PARK_ACTS = ['ngetem', 'tidur_motor', 'isi_bensin', 'tambal_ban'];
+const PARK_ACTS = ['ngetem', 'tidur_motor', 'isi_bensin', 'tambal_ban', 'berhenti'];
 const MOTOR_ACTS = [...RIDE_ACTS, ...PARK_ACTS];
 export function rideAt(k, t) {
   const sc = SHOTCFG[k]; const act = sc && sc.dimas && sc.dimas.action;

@@ -950,6 +950,7 @@
  "dimas_actions": [
   "angkut_barang",
   "antar_makanan",
+  "berhenti",
   "bicara",
   "bonceng",
   "diam",
