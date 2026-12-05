@@ -35,6 +35,15 @@
    "voice_file_id": null,
    "video": "Dimas_Narik_Ep012_ORDERAN_JAUH.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-012"
+  },
+  "13": {
+   "status": "menunggu_suara",
+   "voice_mode": "drive",
+   "note": "bensin naik, sisa untung tiga puluh delapan ribu",
+   "title": "BENSIN NAIK",
+   "sheet_row": 14,
+   "updated": "2026-12-05 09:25:11",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/13"
   }
  }
 }

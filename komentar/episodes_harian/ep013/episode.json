@@ -1,0 +1,440 @@
+{
+ "ep": 13,
+ "title": "BENSIN NAIK",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode tiga belas. Kemarin dicegat Bang Romli si opang perbatasan yang sangar, Dimas sudah pasrah angkat tangan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "sepi",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "motor",
+    "angin"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "opang",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "tone": "sepia",
+   "kenalan": {
+    "nama": "BANG ROMLI",
+    "peran": "opang perbatasan"
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BENSIN NAIK",
+   "place": "Perbatasan Kota",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Ampun bang!",
+     "at": 14.0
+    }
+   ],
+   "badge": "Episode 13 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Eh, ternyata Bang Romli cuma panik nanya info SPBU terdekat karena harga bensin resmi naik hari ini!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "sepi",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "opang",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "EH MINTA INFO",
+   "place": "Perbatasan Kota",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Bensin naik gila-gilaan!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Sampai di SPBU, antrean motor meliuk panjang sampai ke jalan raya bagai naga kelaparan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "toko",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 3,
+    "action": "kesal",
+    "where": null
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ANTREAN SPBU MENGULAR",
+   "place": "SPBU Daan Mogot",
+   "bubbles": []
+  },
+  {
+   "key": "parah",
+   "text": "Sekali isi tangki penuh, jatah uang makan siang langsung amblas terpangkas habis.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "petugas_spbu",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "isi_bensin",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DOMPET MAKIN MENIPIS",
+   "order": {
+    "jemput": "Jl. Panjang",
+    "tujuan": "Kebon Jeruk",
+    "ongkos": "Rp 14.000",
+    "catatan": "Jangan lelet ya mas",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Tekor bos!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Biar nggak tekor, Dimas narik orderan sambil membatasi kecepatan demi menghemat tetes terakhir.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TARIK GAS IRIT",
+   "bubbles": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0
+   }
+  },
+  {
+   "key": "puncak",
+   "text": "Apesnya dituntut jalan pelan, penumpangnya malah terharu dan ngasih roti bakar hangat buat ganjal perut.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 0
+    },
+    {
+     "type": "ketawa",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "nangis",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIPS PENYELAMAT PERUT",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih ya bang, hati-hati!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Dipangkas pengeluaran bensin yang melonjak, Dimas cuma mengantongi bersih tiga puluh delapan ribu rupiah.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "UNTUNG TERCUKUR BENSIN",
+   "place": "Warteg Barokah",
+   "money": "+ Rp 38.000",
+   "bubbles": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "nangis",
+    "where": null
+   }
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas kini jadi dua ratus empat puluh delapan ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 248.000",
+    "board": "MODAL NEKAT"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "CELENGAN BERTAMBAH DIKIT",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Baru terkumpul lima persen dari target lima juta rupiah, mendadak ada kabar server bakal tumbang besok! Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 248.000",
+    "board": "MODAL NEKAT"
+   },
+   "focus": "kamar",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 11.0
+    },
+    {
+     "type": "tepuk",
+     "at": 16
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "BESOK JAM SIBUK",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Bensin resmi naik, hitungan arloji langsung buyar! Untung customer baik hati ngasih ganjel perut. #DimasNarik Episode 13",
+  "instagram": "Harga bensin naik bikin dompet teriak! Berapa pengeluaran bensin kalian sehari? Simak perjuangan Dimas hari ini!",
+  "youtube_title": "Bensin Naik Bikin Boncos! #shorts",
+  "youtube_description": "Episode 13 Dimas Narik: Harga bensin mendadak naik drastis, hitungan operasional driver ojol langsung morat-marit. Saksikan perjuangan Dimas bertahan di jalanan Jakarta!"
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "BENSIN|NAIK|TEKOR",
+  "hl": 1,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Hadangan Opang Perbatasan",
+  "lawan": "Bang Romli (opang perbatasan)",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "bensin naik, sisa untung tiga puluh delapan ribu",
+ "sheet": {
+  "row": 14,
+  "episode": 13
+ },
+ "savings": {
+  "awal": 210000,
+  "akhir": 248000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
