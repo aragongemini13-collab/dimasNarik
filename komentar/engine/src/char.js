@@ -74,8 +74,14 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
   // legs (thin tapered sticks) + feet
-  body.add(stick(-0.09, 0.72, -0.1, 0.05, 0.03, 0.022), stick(0.09, 0.72, 0.1, 0.05, 0.03, 0.022));
-  body.add(flat(circlePts(-0.13, 0.04, 0.09, 0.045), INK, 0.0, 0.004, seed + 1), flat(circlePts(0.13, 0.04, 0.09, 0.045), INK, 0.0, 0.004, seed + 2));
+  // each leg pivots at the hip so we can walk, run, sit on a motorbike
+  const legs = [-1, 1].map((sd) => {
+    const lg = new THREE.Group(); lg.position.set(0.09 * sd, 0.72, 0);
+    lg.add(stick(0, 0, 0.01 * sd, -0.67, 0.03, 0.022));
+    lg.add(flat(circlePts(0.04 * sd, -0.68, 0.09, 0.045), INK, 0.0, 0.004, seed + (sd > 0 ? 2 : 1)));
+    body.add(lg); return lg;
+  });
+  const [legL, legR] = legs;
   if (gamis) {
     const dress = [[-0.2, 1.24], [0.2, 1.24], [0.3, 0.6], [0.34, 0.1], [-0.34, 0.1], [-0.3, 0.6]];
     body.add(flat(dress, P.jacket2, 0.006, 0.022, seed + 19));
@@ -228,10 +234,19 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   const phase = rng(seed)() * 6;
   root.userData.update = (t, camPos, baseYaw = 0) => {
     body.position.y = Math.abs(Math.sin(t * 2.2 + phase)) * 0.015;
+    const pose = root.userData.pose || null;   // null | {walk: speed} | {sit: true}
+    if (pose && pose.walk) {   // walk/run cycle: legs swing out of phase, body bobs, arms counter-swing
+      const w = t * (6 + pose.walk * 4) + phase, amp = Math.min(0.55, 0.25 + pose.walk * 0.12);
+      legL.rotation.z = Math.sin(w) * amp; legR.rotation.z = Math.sin(w + Math.PI) * amp; legL.scale.y = legR.scale.y = 1;
+      body.position.y = Math.abs(Math.cos(w)) * (0.03 + pose.walk * 0.02);
+    } else if (pose && pose.sit) {   // astride a motorbike seat: thighs spread, shins down to the footboard
+      legL.rotation.z = -0.42; legR.rotation.z = 0.42; legL.scale.y = legR.scale.y = 0.62;
+    } else { legL.rotation.z = legR.rotation.z = 0; legL.scale.y = legR.scale.y = 1; }
     head.rotation.z = Math.sin(t * 1.3 + phase) * 0.05;
     head.position.y = 1.56 + Math.sin(t * 1.9 + phase) * 0.008;
     armL.rotation.z = Math.sin(t * 1.6 + phase) * 0.08;
     armR.rotation.z = -Math.sin(t * 1.4 + phase + 1) * 0.08;
+    if (pose && pose.walk) { const w = t * (6 + pose.walk * 4) + phase; armL.rotation.z = Math.sin(w + Math.PI) * 0.45; armR.rotation.z = Math.sin(w) * 0.45; }
     // talking: mouth flaps with a syllable-like rhythm, small head nods and a hand gesture
     const talk = root.userData.talk || 0;
     const syl = Math.max(0, Math.sin(t * 17 + phase)) * (0.55 + 0.45 * Math.sin(t * 5.3 + phase));
@@ -247,6 +262,6 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     yaw = Math.max(-0.7, Math.min(0.7, yaw));
     body.rotation.y = yaw + baseYaw - root.rotation.y;
   };
-  root.userData.armR = armR; root.userData.armL = armL; root.userData.head = head; root.userData.body = body; root.userData.setFace = setFace; root.userData.sweat = sweat; root.userData.mark = mark;
+  root.userData.armR = armR; root.userData.armL = armL; root.userData.legL = legL; root.userData.legR = legR; root.userData.head = head; root.userData.body = body; root.userData.setFace = setFace; root.userData.sweat = sweat; root.userData.mark = mark;
   return root;
 }

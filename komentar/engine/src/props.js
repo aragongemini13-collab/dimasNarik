@@ -153,3 +153,31 @@ export function angkot(c = '#2f9e8f') {
 
 
 export function lamp(c = '#f2c12e') { const g = new THREE.Group(); g.add(cyl(0.1, 0.12, 0.05, '#555', {y: 0.03, seg: 10}), cyl(0.02, 0.02, 0.4, '#555', {y: 0.22, seg: 6})); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.2, 12, 1, true), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide, toneMapped: false})); sh.position.y = 0.45; g.add(sh); return g; }
+
+// matic scooter (front = +x), real proportions next to a ~1.9 m character: length ~1.85 m, seat ~0.8 m.
+// userData: wheels (spin), front (steer), lamp, tail, rack (for a delivery box), exhaust (world pos helper)
+export function scooter(c = '#2f9e4f', {box: withBox = false} = {}) {
+  const g = new THREE.Group(); const ink2 = '#1f1f24';
+  const wheel = () => { const w = new THREE.Group(); const tyre = cyl(0.32, 0.32, 0.14, ink2, {seg: 22, thick: 0.01}); tyre.rotation.x = Math.PI / 2; w.add(tyre);
+    const rim = cyl(0.19, 0.19, 0.15, '#b8bcc4', {seg: 18, thick: 0.004}); rim.rotation.x = Math.PI / 2; w.add(rim);
+    for (let i = 0; i < 5; i++) { const sp = box(0.36, 0.035, 0.16, '#6f747c', {thick: 0}); sp.rotation.z = i * Math.PI / 5; w.add(sp); } return w; };
+  const wf = wheel(), wr = wheel(); wf.position.set(0.66, 0.32, 0); wr.position.set(-0.62, 0.32, 0);
+  const front = new THREE.Group(); front.position.set(0.62, 0, 0); wf.position.x = 0.04; front.add(wf);
+  front.add(box(0.07, 0.55, 0.06, '#8a8f98', {x: -0.04, y: 0.62, thick: 0.004}));                  // fork
+  front.add(box(0.42, 0.62, 0.36, c, {x: -0.12, y: 0.86}));                                        // front apron
+  front.add(box(0.1, 0.3, 0.34, c, {x: -0.06, y: 1.28}));                                          // steering column
+  front.add(box(0.08, 0.06, 0.78, ink2, {x: -0.06, y: 1.44, thick: 0.004}));                       // handlebar
+  for (const z of [-0.39, 0.39]) front.add(box(0.1, 0.07, 0.12, '#3a3a40', {x: -0.06, y: 1.44, z, thick: 0.003}));   // grips
+  for (const z of [-0.3, 0.3]) { front.add(box(0.02, 0.22, 0.02, '#8a8f98', {x: -0.04, y: 1.58, z, thick: 0})); front.add(box(0.03, 0.08, 0.12, '#2b2b2e', {x: -0.04, y: 1.7, z, thick: 0.003})); }  // mirrors
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({color: '#fff6c8', toneMapped: false})); lamp.position.set(0.1, 1.2, 0); lamp.scale.set(0.6, 1, 1.4); front.add(lamp);
+  g.add(front, wr);
+  g.add(box(0.7, 0.12, 0.42, '#3a3a40', {x: 0.12, y: 0.42, thick: 0.006}));                        // footboard
+  g.add(box(0.95, 0.42, 0.46, c, {x: -0.42, y: 0.66}));                                            // rear body
+  g.add(box(0.85, 0.12, 0.42, '#2b2b2e', {x: -0.38, y: 0.93, thick: 0.006}));                      // seat
+  g.add(box(0.5, 0.06, 0.34, '#555b63', {x: -0.75, y: 1.0, thick: 0.004}));                        // rear rack / grab rail
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.26), new THREE.MeshBasicMaterial({color: '#ff3b2f', toneMapped: false})); tail.position.set(-0.91, 0.78, 0); g.add(tail);
+  const ex = cyl(0.05, 0.05, 0.42, '#7a7f88', {seg: 10, thick: 0.004}); ex.rotation.z = Math.PI / 2 - 0.15; ex.position.set(-0.72, 0.36, -0.22); g.add(ex);
+  if (withBox) { g.add(box(0.5, 0.48, 0.48, '#2f9e4f', {x: -0.78, y: 1.28})); g.add(box(0.52, 0.06, 0.5, '#f2c12e', {x: -0.78, y: 1.53, thick: 0.004})); }
+  g.userData = {wheels: [wf, wr], front, lamp, tail, exhaust: new THREE.Vector3(-0.95, 0.34, -0.22)};
+  return g;
+}
