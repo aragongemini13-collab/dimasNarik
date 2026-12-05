@@ -156,28 +156,64 @@ export function lamp(c = '#f2c12e') { const g = new THREE.Group(); g.add(cyl(0.1
 
 // matic scooter (front = +x), real proportions next to a ~1.9 m character: length ~1.85 m, seat ~0.8 m.
 // userData: wheels (spin), front (steer), lamp, tail, rack (for a delivery box), exhaust (world pos helper)
-export function scooter(c = '#2f9e4f', {box: withBox = false} = {}) {
-  const g = new THREE.Group(); const ink2 = '#1f1f24';
-  const wheel = () => { const w = new THREE.Group(); const tyre = cyl(0.32, 0.32, 0.14, ink2, {seg: 22, thick: 0.01}); tyre.rotation.x = Math.PI / 2; w.add(tyre);
-    const rim = cyl(0.19, 0.19, 0.15, '#b8bcc4', {seg: 18, thick: 0.004}); rim.rotation.x = Math.PI / 2; w.add(rim);
-    for (let i = 0; i < 5; i++) { const sp = box(0.36, 0.035, 0.16, '#6f747c', {thick: 0}); sp.rotation.z = i * Math.PI / 5; w.add(sp); } return w; };
-  const wf = wheel(), wr = wheel(); wf.position.set(0.66, 0.32, 0); wr.position.set(-0.62, 0.32, 0);
-  const front = new THREE.Group(); front.position.set(0.62, 0, 0); wf.position.x = 0.04; front.add(wf);
-  front.add(box(0.07, 0.55, 0.06, '#8a8f98', {x: -0.04, y: 0.62, thick: 0.004}));                  // fork
-  front.add(box(0.42, 0.62, 0.36, c, {x: -0.12, y: 0.86}));                                        // front apron
-  front.add(box(0.1, 0.3, 0.34, c, {x: -0.06, y: 1.28}));                                          // steering column
-  front.add(box(0.08, 0.06, 0.78, ink2, {x: -0.06, y: 1.44, thick: 0.004}));                       // handlebar
-  for (const z of [-0.39, 0.39]) front.add(box(0.1, 0.07, 0.12, '#3a3a40', {x: -0.06, y: 1.44, z, thick: 0.003}));   // grips
-  for (const z of [-0.3, 0.3]) { front.add(box(0.02, 0.22, 0.02, '#8a8f98', {x: -0.04, y: 1.58, z, thick: 0})); front.add(box(0.03, 0.08, 0.12, '#2b2b2e', {x: -0.04, y: 1.7, z, thick: 0.003})); }  // mirrors
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({color: '#fff6c8', toneMapped: false})); lamp.position.set(0.1, 1.2, 0); lamp.scale.set(0.6, 1, 1.4); front.add(lamp);
+// Indonesian automatic scooter ("matic") in side profile: front = +x, ground = y 0, seat top ~ y 0.99.
+// Curved body panels are extruded from smooth closed outlines; toon-shaded with ink like the rest of the world.
+// userData: wheels [front, rear], front (steering group, pivot at the head tube), lamp, tail, exhaust (world-ish offset for puffs).
+function panel(pts, depth, color, {z = 0, bevel = 0.025, smooth = true, ink: inkT = 0.012} = {}) {
+  let outline = pts.map(([x, y]) => new THREE.Vector2(x, y));
+  if (smooth) outline = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'centripetal').getPoints(72).map((v) => new THREE.Vector2(v.x, v.y));
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(outline), {depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 18});
+  geo.translate(0, 0, z - depth / 2);
+  const m = new THREE.Mesh(geo, toon(color)); m.castShadow = true; if (inkT) ink(m, inkT, false); return m;
+}
+const glow = (c) => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
+export function scooter(c = '#2f9e4f', {box: withBox = false, plate = 'B 1234 DMS'} = {}) {
+  const g = new THREE.Group(); const dark = '#1f1f24', trim = '#2b2b30', chrome = '#b8bcc4';
+  const shade = new THREE.Color(c).multiplyScalar(0.72).getStyle();
+  const wheel = (front) => {
+    const w = new THREE.Group();
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.07, 10, 28), toon(dark)); ink(tyre, 0.01, false); w.add(tyre);
+    const rim = cyl(0.19, 0.19, 0.1, '#9aa0a8', {seg: 24, thick: 0.004}); rim.rotation.x = Math.PI / 2; w.add(rim);
+    const face = cyl(0.17, 0.17, 0.11, '#30343a', {seg: 24, thick: 0, edges: false}); face.rotation.x = Math.PI / 2; w.add(face);
+    for (let i = 0; i < 5; i++) { const sp = box(0.17, 0.04, 0.12, chrome, {thick: 0, edges: false}); sp.position.set(Math.cos(i * 1.2566) * 0.085, Math.sin(i * 1.2566) * 0.085, 0); sp.rotation.z = i * 1.2566; w.add(sp); }   // 5-spoke cast wheel
+    const hub = cyl(0.05, 0.05, 0.13, chrome, {seg: 12, thick: 0.003}); hub.rotation.x = Math.PI / 2; w.add(hub);
+    if (front) { const disc = cyl(0.12, 0.12, 0.012, '#c9ccd2', {seg: 20, thick: 0.002}); disc.rotation.x = Math.PI / 2; disc.position.z = 0.07; w.add(disc); }
+    return w;
+  };
+  const wf = wheel(true), wr = wheel(false); wr.position.set(-0.62, 0.32, 0);
+  // ---- steering group (head tube pivot at x 0.62): fork, front fender, leg shield + nose, handlebar cover, lamp, mirrors
+  const front = new THREE.Group(); front.position.set(0.62, 0, 0); wf.position.set(0.04, 0.32, 0); front.add(wf);
+  for (const z of [-0.075, 0.075]) { const f = cyl(0.028, 0.028, 0.62, '#8a8f98', {seg: 8, thick: 0.003}); f.rotation.z = 0.32; f.position.set(-0.04, 0.6, z); front.add(f); }
+  front.add(panel([[-0.22, 0.6], [-0.05, 0.69], [0.16, 0.66], [0.3, 0.54], [0.28, 0.5], [0.12, 0.6], [-0.06, 0.62], [-0.2, 0.56]], 0.16, c, {bevel: 0.015}));   // front fender
+  front.add(panel([[-0.36, 0.44], [-0.24, 0.7], [-0.12, 1.0], [-0.04, 1.15], [0.06, 1.17], [0.1, 1.07], [0.02, 0.82], [-0.1, 0.58], [-0.2, 0.44]], 0.44, c));      // leg shield / nose
+  front.add(panel([[-0.42, 0.44], [-0.3, 0.7], [-0.18, 0.98], [-0.1, 1.12], [-0.06, 1.1], [-0.16, 0.84], [-0.28, 0.56], [-0.32, 0.44]], 0.4, trim, {bevel: 0.01}));   // inner (black) leg shield
+  const neck = cyl(0.06, 0.07, 0.16, trim, {seg: 10, thick: 0.004}); neck.rotation.z = 0.32; neck.position.set(-0.04, 1.22, 0); front.add(neck);
+  front.add(panel([[-0.06, 1.16], [0.1, 1.16], [0.12, 1.05], [0.02, 0.9], [-0.06, 0.95]], 0.2, shade, {z: 0, bevel: 0.01}));                                     // nose centre panel (V)
+  const lowLamp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), glow('#ffb84d')); lowLamp.position.set(0.1, 0.98, 0.17); front.add(lowLamp); const l2 = lowLamp.clone(); l2.position.z = -0.17; front.add(l2);   // turn signals
+  front.add(panel([[-0.16, 1.3], [-0.06, 1.42], [0.12, 1.44], [0.22, 1.36], [0.2, 1.28], [0.02, 1.26]], 0.46, c));
+  front.add(panel([[-0.12, 1.3], [0.2, 1.3], [0.18, 1.26], [0.0, 1.24]], 0.47, trim, {smooth: false, bevel: 0.004, ink: 0}));   // batok lower trim                                               // handlebar cover (batok)
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), glow('#fff6c8')); lamp.scale.set(0.5, 0.75, 1.6); lamp.position.set(0.21, 1.33, 0); front.add(lamp);
+  front.add(box(0.1, 0.06, 0.18, '#1a1d22', {x: -0.05, y: 1.45, thick: 0.003}));                                                                                   // speedometer
+  const bar = cyl(0.022, 0.022, 0.82, '#3a3e45', {seg: 8, thick: 0.003}); bar.rotation.x = Math.PI / 2; bar.position.set(-0.08, 1.42, 0); front.add(bar);
+  for (const z of [-0.37, 0.37]) { const gr = cyl(0.034, 0.034, 0.13, trim, {seg: 8, thick: 0.003}); gr.rotation.x = Math.PI / 2; gr.position.set(-0.08, 1.42, z); front.add(gr); }   // grips
+  for (const z of [-0.27, 0.27]) { const st = cyl(0.012, 0.012, 0.3, '#8a8f98', {seg: 6, thick: 0}); st.rotation.z = 0.25; st.position.set(-0.1, 1.58, z); front.add(st);
+    const m = cyl(0.07, 0.07, 0.025, '#2b2b2e', {seg: 16, thick: 0.004}); m.rotation.z = Math.PI / 2; m.position.set(-0.13, 1.74, z); front.add(m); }      // round mirrors
   g.add(front, wr);
-  g.add(box(0.7, 0.12, 0.42, '#3a3a40', {x: 0.12, y: 0.42, thick: 0.006}));                        // footboard
-  g.add(box(0.95, 0.42, 0.46, c, {x: -0.42, y: 0.66}));                                            // rear body
-  g.add(box(0.85, 0.12, 0.42, '#2b2b2e', {x: -0.38, y: 0.93, thick: 0.006}));                      // seat
-  g.add(box(0.5, 0.06, 0.34, '#555b63', {x: -0.75, y: 1.0, thick: 0.004}));                        // rear rack / grab rail
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.26), new THREE.MeshBasicMaterial({color: '#ff3b2f', toneMapped: false})); tail.position.set(-0.91, 0.78, 0); g.add(tail);
-  const ex = cyl(0.05, 0.05, 0.42, '#7a7f88', {seg: 10, thick: 0.004}); ex.rotation.z = Math.PI / 2 - 0.15; ex.position.set(-0.72, 0.36, -0.22); g.add(ex);
-  if (withBox) { g.add(box(0.5, 0.48, 0.48, '#2f9e4f', {x: -0.78, y: 1.28})); g.add(box(0.52, 0.06, 0.5, '#f2c12e', {x: -0.78, y: 1.53, thick: 0.004})); }
-  g.userData = {wheels: [wf, wr], front, lamp, tail, exhaust: new THREE.Vector3(-0.95, 0.34, -0.22)};
+  // ---- body: floor, rear body over the engine, side stripe, seat, grab rail, tail, plate
+  g.add(panel([[-0.12, 0.38], [0.36, 0.38], [0.4, 0.46], [0.36, 0.5], [-0.12, 0.5]], 0.44, trim, {smooth: false, bevel: 0.01}));                                // footboard
+  g.add(panel([[-0.14, 0.42], [-0.12, 0.6], [-0.2, 0.84], [-0.3, 0.93], [-0.7, 0.94], [-0.98, 0.96], [-1.06, 0.88], [-0.96, 0.74], [-0.86, 0.66], [-0.62, 0.68], [-0.38, 0.6], [-0.28, 0.44]], 0.5, c));   // rear body
+  g.add(panel([[-0.16, 0.44], [-0.15, 0.58], [-0.62, 0.7], [-0.92, 0.7], [-0.88, 0.62], [-0.6, 0.6], [-0.3, 0.48]], 0.53, trim, {bevel: 0.006}));                  // lower black panel
+  g.add(panel([[-0.3, 0.8], [-0.95, 0.86], [-0.94, 0.82], [-0.32, 0.76]], 0.53, '#fbf7ee', {smooth: false, bevel: 0.004, ink: 0}));                               // side stripe decal
+  g.add(panel([[-0.18, 0.92], [-0.24, 0.99], [-0.5, 1.0], [-0.82, 1.03], [-0.98, 1.0], [-0.96, 0.94], [-0.5, 0.92]], 0.4, '#232327', {bevel: 0.02}));             // seat (top ~0.99-1.03)
+  const rail = panel([[-0.86, 1.0], [-1.02, 1.04], [-1.08, 0.98], [-1.04, 0.95], [-0.88, 0.97]], 0.42, '#555b63', {bevel: 0.008}); g.add(rail);                // grab rail
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.3), glow('#ff3b2f')); tail.position.set(-1.07, 0.88, 0); g.add(tail);
+  g.add(panel([[-0.96, 0.72], [-1.0, 0.56], [-0.9, 0.44], [-0.84, 0.48], [-0.9, 0.62]], 0.18, dark, {bevel: 0.006}));                                            // rear mudguard
+  const pl = sign(plate, 0.34, 0.12, {bg: '#141418', fg: '#f6f2e6', w: 340, h: 120, font: 'bold 66px Arial', border: false}); pl.rotation.y = -Math.PI / 2; pl.position.set(-1.01, 0.6, 0); g.add(pl);
+  // ---- drivetrain: CVT casing / swing arm (left), exhaust with heat shield (right)
+  g.add(panel([[-0.66, 0.24], [-0.56, 0.38], [-0.2, 0.48], [-0.1, 0.4], [-0.14, 0.3], [-0.5, 0.22]], 0.08, '#6f747c', {z: -0.2, bevel: 0.01}));
+  const ex = cyl(0.055, 0.045, 0.5, '#7a7f88', {seg: 12, thick: 0.004}); ex.rotation.z = Math.PI / 2 - 0.12; ex.position.set(-0.68, 0.36, 0.2); g.add(ex);
+  g.add(panel([[-0.86, 0.36], [-0.82, 0.44], [-0.52, 0.44], [-0.5, 0.38]], 0.03, '#2b2b30', {z: 0.27, bevel: 0.004}));
+  if (withBox) { g.add(box(0.5, 0.48, 0.48, '#2f9e4f', {x: -0.86, y: 1.3})); g.add(box(0.52, 0.06, 0.5, '#f2c12e', {x: -0.86, y: 1.55, thick: 0.004})); }
+  g.userData = {wheels: [wf, wr], front, lamp, tail, exhaust: new THREE.Vector3(-0.96, 0.34, 0.2)};
   return g;
 }
