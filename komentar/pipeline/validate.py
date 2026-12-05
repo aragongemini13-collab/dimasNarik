@@ -99,18 +99,24 @@ def clean_episode(ep, n):
     PASSENGER = [(re.compile(r'\b(belanja|kresek|pasar)', re.I), 'emak_belanja'), (re.compile(r'\b(gendut|badannya (besar|gede)|berat banget|ambles)', re.I), 'bapak_gendut'),
                  (re.compile(r'\bselfie', re.I), 'abg_selfie'), (re.compile(r'\b(bule|turis asing|backpacker)', re.I), 'bule'), (re.compile(r'\b(telat kuliah|telat kelas|mahasiswa telat|kuliah pagi)', re.I), 'mahasiswa_telat'),
                  (re.compile(r'\b(anak sekolah|seragam sekolah|telat sekolah)', re.I), 'anak_sekolah'), (re.compile(r'\b(mbak kantoran|karyawati|meeting)', re.I), 'mbak_kantoran'),
-                 (re.compile(r'\b(kakek|aki-aki|mbah kakung|opa)\b', re.I), 'kakek'), (re.compile(r'\b(nenek|mbah putri|oma)\b', re.I), 'nenek'), (re.compile(r'\b(ibu-ibu|emak-emak|emak)\b', re.I), 'emak'),
+                 (re.compile(r'\b(kakek|aki-aki|mbah kakung|opa)\b', re.I), 'kakek'), (re.compile(r'\b(nenek|mbah putri|oma)\b', re.I), 'nenek'), (re.compile(r'\b(ibu-ibu|emak-emak|emak)\b', re.I), 'emak'), (re.compile(r'\b(bapak-bapak|bapak|om|pak)\b', re.I), 'bapak_bapak'), (re.compile(r'\b(anak muda|cowok|cewek|abg)\b', re.I), 'anak_muda'), (re.compile(r'\b(mbak|mba)\b', re.I), 'mbak'),
                  (re.compile(r'\b(mahasiswa|mahasiswi)\b', re.I), 'mahasiswa'), (re.compile(r'\b(pelajar|siswa)\b', re.I), 'pelajar'), (re.compile(r'\b(turis|wisatawan)\b', re.I), 'turis'), (re.compile(r'\b(dokter|perawat)\b', re.I), 'dokter'),
                  (re.compile(r'\b(vlogger|ngevlog|ngonten|konten kreator|tongsis)', re.I), 'vlogger'), (re.compile(r'\b(pengantin|akad|calon istri)', re.I), 'pengantin'), (re.compile(r'\b(ustadz|ustad|pengajian)\b', re.I), 'ustadz'),
                  (re.compile(r'\b(pelari|maraton|fun run|lomba lari)', re.I), 'pelari'), (re.compile(r'\b(gendong bayi|bawa bayi|bayinya)', re.I), 'ibu_bayi'), (re.compile(r'\b(pedagang sayur|keranjang sayur)', re.I), 'pedagang_sayur'), (re.compile(r'\b(cosplay|cosplayer|wig)', re.I), 'cosplayer')]
     NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo', 'raka')
+    FOOD = re.compile(r'\b(pesanan|orderan makanan|order makanan|antar makanan|ngantar makanan|nganter makanan|makanan|minuman|geprek|martabak|nasi (goreng|padang|bungkus)|bakso|kopi|boba|seblak|sate|pizza|burger|go-?food|grab-?food|shopee-?food|paket|kiriman)(nya)?\b', re.I)
+    PAX = re.compile(r'\b(penumpang|membonceng|bonceng|dibonceng|jok belakang|naik ke motor)', re.I)
     RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
     last_pt = None
     for c in clean:
         txt = c['text']; p0 = c.get('people') or {}; d0 = c.get('dimas')
         riding = bool(d0) and d0.get('action') in ('bonceng', 'motor', 'antar_makanan')
         if d0 and RIDE.search(txt) and c['scene'] == 'jalan_jakarta' and c.get('focus') in ('motor', 'jalan') and d0.get('action') in ('diam', 'bicara', 'senang', 'kesal'):
-            d0['action'] = 'bonceng' if re.search(r'penumpang|mas|mbak|bapak|ibu', txt, re.I) else 'motor'; riding = True
+            d0['action'] = 'antar_makanan' if FOOD.search(txt) and not PAX.search(txt) else ('bonceng' if PAX.search(txt) else 'motor'); riding = True
+        # food / parcel delivery is ridden with the delivery box and NO passenger, even if Gemini picked bonceng or motor
+        if d0 and d0.get('action') in ('bonceng', 'motor') and FOOD.search(txt) and not PAX.search(txt):
+            d0['action'] = 'antar_makanan'; riding = True
+            if (c.get('people') or {}).get('count') == 0: c['people'] = None
         if d0 and d0.get('action') in GENERIC + ('motor',):
             for rx, act in ACT_RULES:
                 m = rx.search(txt)
@@ -160,7 +166,7 @@ def clean_episode(ep, n):
             d0['action'] = prev_d['action']
             c['people'] = dict(prev_c['people']) if prev_d['action'] == 'berhenti' and prev_c.get('people') else None
             continue
-        if d0.get('action') == 'motor': trip = None; continue
+        if d0.get('action') in ('motor', 'antar_makanan', 'angkut_barang'): trip = None; continue
         if d0.get('action') == 'bonceng':
             trip = {'scene': c['scene'], 'params': c['params'], 'focus': c.get('focus'), 'people': dict(c.get('people') or {})}
             if ARRIVE.search(txt): trip = None
