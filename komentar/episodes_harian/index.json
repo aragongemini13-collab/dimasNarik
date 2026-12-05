@@ -25,13 +25,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-011"
   },
   "12": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "local",
    "note": "antar kakek pinggiran, dihadang opang, plus 55rb",
    "title": "ORDERAN JAUH",
    "sheet_row": 13,
-   "updated": "2026-12-05 08:56:56",
-   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/11"
+   "updated": "2026-12-05 09:02:56",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/11",
+   "voice_file_id": null
   }
  }
 }

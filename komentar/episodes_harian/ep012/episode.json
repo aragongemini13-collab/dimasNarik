@@ -45,8 +45,7 @@
      "text": "Siap antar sampai tujuan, Kek!",
      "at": 11.0
     }
-   ],
-   "badge": "Episode 12 · Part 1"
+   ]
   },
   {
    "key": "bonceng_kakek",
@@ -168,12 +167,6 @@
     }
    ],
    "signs": [],
-   "people": {
-    "type": "kakek",
-    "count": 0,
-    "action": "nangis",
-    "where": null
-   },
    "dimas": {
     "action": "bonceng",
     "where": null,
@@ -188,7 +181,11 @@
      "text": "Makasih banyak anak baik...",
      "at": 5.0
     }
-   ]
+   ],
+   "people": {
+    "type": "opang",
+    "count": 0
+   }
   },
   {
    "key": "pulang_kosong",
@@ -264,12 +261,6 @@
     }
    ],
    "signs": [],
-   "people": {
-    "type": "opang",
-    "count": 0,
-    "action": "menunjuk",
-    "where": null
-   },
    "tone": "tegang",
    "kenalan": {
     "nama": "BANG ROMLI",
@@ -289,7 +280,11 @@
      "text": "Berhenti! Siapa izinkan lewat sini?",
      "at": 8.0
     }
-   ]
+   ],
+   "people": {
+    "type": "opang",
+    "count": 0
+   }
   },
   {
    "key": "uang_masuk",
@@ -321,12 +316,6 @@
     }
    ],
    "signs": [],
-   "people": {
-    "type": "opang",
-    "count": 0,
-    "action": "menatap",
-    "where": null
-   },
    "tone": "tegang",
    "dimas": {
     "action": "bonceng",
@@ -343,7 +332,11 @@
      "text": "Cuma antar warga, Bang...",
      "at": 2.0
     }
-   ]
+   ],
+   "people": {
+    "type": "opang",
+    "count": 0
+   }
   },
   {
    "key": "tabungan",
@@ -405,7 +398,7 @@
     },
     {
      "type": "tepuk",
-     "at": 14
+     "at": 14.0
     }
    ],
    "signs": [],
