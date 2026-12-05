@@ -209,7 +209,7 @@ function buildAll() {
         if (act === 'nyari_alamat' || act === 'garuk_kepala' || act === 'mikir') { const q = O.question(); q.visible = false; inst.group.add(q); U0.q = q; }
         { const fx = O.fxIcons(); inst.group.add(fx.G); U0.fx = fx; }
         if (MOTOR_ACTS.includes(act)) {
-          const mt = P.scooter('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
+          const mt = P.scooter('#c43d32', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
           if (act === 'angkut_barang') { const cg = O.cargo(s.dimas.muatan); cg.position.set(-0.62, 0.98, 0); mt.add(cg); mt.userData.cargo = cg; }
           if (act === 'tambal_ban') { const wr = mt.userData.wheels[1]; wr.scale.y = 0.82; wr.position.y = 0.27; const tp = O.tirePump(); tp.position.set(-0.95, 0, 0.45); mt.add(tp); }
           if (act === 'isi_bensin') { const fp = O.fuelPump(); fp.position.set(1.35, 0, -0.35); mt.add(fp); const hs = O.hose(1.2); hs.position.set(1.15, 0.98, -0.2); mt.add(hs); U0.held.push(H(O.money(2), 'armR', 0.06)); }
