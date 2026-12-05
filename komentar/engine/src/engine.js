@@ -381,6 +381,8 @@ function buildAll() {
           if (U.passenger) {
             const Pp = U.passenger, PU = Pp.userData; Pp.visible = true; PU.pose = {sit: true}; PU.body.rotation.z = 0; PU.update(t, camera.position, 0);
             Pp.position.set(bx - 0.66 * sc2 * fx, B.y + bump + (1.0 - 0.72) * sc2 + 0.05 * sc2, bz - 0.66 * sc2 * fz - 0.04);
+            const headOn = 1 - Math.min(1, Math.abs(dir[0] * camRight.x + dir[2] * camRight.z) / 0.6);   // filmed from the front/back: let the passenger peek out beside Dimas
+            if (headOn > 0) { Pp.position.x += camRight.x * 0.3 * sc2 * headOn; Pp.position.z += camRight.z * 0.3 * sc2 * headOn; Pp.position.y += 0.12 * sc2 * headOn; }
             const pa = sc.people && sc.people.action;
             const ex = PU.extras || {};
             PU.armR.rotation.z = sgn * 1.05; PU.armL.rotation.z = sgn * 1.2;    // holding on to Dimas

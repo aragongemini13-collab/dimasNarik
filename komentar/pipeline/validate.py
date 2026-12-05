@@ -123,6 +123,35 @@ def clean_episode(ep, n):
             elif not p0.get('count'): c['people'] = {'type': p0.get('type') or last_pt or 'kantoran', 'count': 1, 'action': 'tidur', 'where': p0.get('where')}
             else: p0['action'] = 'tidur'; c['people'] = p0
         elif dimas_sleeps and d0 and not riding: d0['action'] = 'tidur'
+    # trip continuity: once a passenger is on the bike, Dimas keeps riding until they arrive.
+    # Without this, a line like "Gawat, tujuannya kelewatan!" got drawn as Dimas standing at a bus stop.
+    RIDING = ('bonceng', 'motor', 'antar_makanan', 'angkut_barang')
+    ARRIVE = re.compile(r'\b(sampai tujuan|sampai di|sampai depan|akhirnya sampai|tiba|turun|nurunin|menurunkan|berhenti|parkir|mampir|mogok|didorong)', re.I)
+    EMO = {'panik': [('kaget', 0), ('keringat', 1)], 'kaget': [('kaget', 0)], 'tepok_jidat': [('kesal', 0), ('keringat', 2)], 'kesal': [('kesal', 0)], 'nunggu': [('keringat', 0)], 'malu': [('malu', 0)], 'senang': [('ketawa', 0)]}
+    trip = None   # {'scene','params','focus','people'} of the ride in progress
+    for c in clean:
+        d0 = c.get('dimas'); txt = c['text']
+        if not d0: continue
+        if d0.get('action') == 'bonceng':
+            trip = {'scene': c['scene'], 'params': c['params'], 'focus': c.get('focus'), 'people': dict(c.get('people') or {})}
+            if ARRIVE.search(txt): trip = None
+            continue
+        if trip is None or c['scene'] == 'kos': trip = None if c['scene'] == 'kos' else trip; continue
+        if ARRIVE.search(txt): trip = None; continue
+        if d0.get('action') in RIDING: continue
+        # still on the road with the passenger: ride, and show the feeling on Dimas's face instead
+        for typ, at in EMO.get(d0.get('action'), []):
+            if not any(e['type'] == typ for e in c['events']): c['events'].append({'type': typ, 'at': min(at, max(0, len(words(txt)) - 1))})
+        d0['action'] = 'bonceng'
+        if c['scene'] not in ('jalan_jakarta', 'gang'):
+            c['scene'], c['params'] = trip['scene'], dict(trip['params'])
+        if c['scene'] == 'jalan_jakarta' and c.get('focus') not in ('motor', 'jalan'): c['focus'] = 'motor'
+        if c['scene'] == 'gang': c['focus'] = 'gang'
+        p0 = c.get('people') or {}
+        keep = p0.get('action') if p0.get('action') not in (None, 'diam') else trip['people'].get('action', 'diam')
+        if WAKE.search(txt) and not re.search(r'mau bangunin|coba bangunin|susah dibangunin|nggak bangun|ga bangun', txt, re.I): keep = 'diam'
+        c['people'] = {'type': p0.get('type') or trip['people'].get('type') or 'kantoran', 'count': 0, 'action': keep, 'where': None}
+        trip['people'] = dict(c['people'])
     # one passenger look per episode: bonceng shots without a type reuse the type used elsewhere
     types = [c['people']['type'] for c in clean if (c.get('people') or {}).get('type')]
     if types:
