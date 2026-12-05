@@ -178,7 +178,7 @@ Pertanyaan yang menggantung kemarin: {k.get('cliff') or '-'}
 """
 
 
-def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik=None):
+def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik=None, extra=''):
     cat = CATALOG
     n = ep['n']
     tone = 'KOMEDI (puncak lucu, momen haru kecil menjelang akhir)' if n % 2 else 'HARU (puncak menyentuh, tetap ada satu momen lucu di tengah)'
@@ -229,6 +229,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 
 {cm}
 {kf}
+{extra}
 {fixed}{fb}
 == STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
 1. Hook — headline = judul episode. text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.

@@ -10,6 +10,7 @@ from common import cfg, log, ep_path, set_status, load_index, safe_name, gh_outp
 import gemini, drive, serial
 from serial import g, _num, rupiah, COL
 from prompts import compose_harian
+import rencana
 from validate import clean_episode, words
 
 SUARA = (os.environ.get('IN_SUARA') or '').strip().lower()
@@ -78,6 +79,16 @@ KONF = konflik_state()
 if KONF['mode'] != 'off':
     log(f"Konflik bersambung: {KONF['mode']} part {KONF['part']}" + (f" ({KONF.get('judul')})" if KONF.get('judul') else ''))
     phase = 'Ikuti bagian KONFLIK BERSAMBUNG di bawah.'
+# long-run variety: memory of everything already told, today's calendar, occasional special format,
+# savings milestones, slow-burn subplots and what viewers liked (all derived, no extra state)
+MEM = rencana.story_memory(n)
+MOM = rencana.moments()
+FMT = rencana.pick_format(n, KONF['mode'], os.environ.get('IN_FORMAT', ''), bool(COMMENT))
+MS = rencana.milestone(awal, akhir, target)
+SP = rencana.subplot(n, MEM)
+EXTRA = ''.join([rencana.memory_block(MEM, n), rencana.moment_block(MOM), rencana.milestone_block(MS, rupiah(target)), rencana.subplot_block(SP),
+                 (f'== {rencana.FORMATS[FMT]} ==\n' if FMT else ''), rencana.favourites(rows, serial.COL, _num, n)])
+log('Variasi:', f"format={FMT or 'biasa'}", 'momen=' + ','.join(m for m, _ in MOM), f'tonggak={MS}', f"subplot={SP and SP['nama']}")
 ARC = {'phase': phase, 'history': [f"Ep {_num(g(r, 'episode'))}: [{g(r, 'judul')}] {g(r, 'tema')} | teaser: {g(r, 'teaser') or '-'} | saldo akhir: {rupiah(g(r, 'akhir'))}" for r in rows[max(0, idx - 4):idx]]}
 
 def find_voice():
@@ -130,7 +141,7 @@ def write_script(fixed=None):
     os.environ.setdefault('AB_WORDS_MIN', '100'); os.environ.setdefault('AB_WORDS_MAX', '155'); os.environ.setdefault('AB_SHOTS_MIN', '9'); os.environ.setdefault('AB_SHOTS_MAX', '9')
     ep, problems, fb, raw = None, [], '', {}
     for attempt in range(3):
-        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed, COMMENT, KONF), json_mode=True, temperature=0.9)
+        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed, COMMENT, KONF, EXTRA), json_mode=True, temperature=0.9)
         try: raw = gemini.parse_json(txt); ep, problems = clean_episode(raw, n)
         except Exception as e: fb = f'JSON/struktur salah: {e}'; log(fb); continue
         if fixed:
@@ -170,6 +181,10 @@ def write_script(fixed=None):
     if hang:
         for ck in ('tiktok', 'instagram'): ep['captions'][ck] = re.sub(r'Komen tempat orderan berikutnya!?', 'Tebak di komentar, besok part ' + str(k['part'] + 1) + '!', ep['captions'][ck])
     if COMMENT: ep['comment'] = COMMENT
+    if FMT: ep['format'] = FMT
+    if SP: ep['subplot'] = {'nama': SP['nama'], 'tahap': SP['tahap']}
+    deco = next((rencana.DECOR[m] for m, _ in MOM if m in rencana.DECOR), None)
+    if deco: ep['momen'] = deco
     ep['outro'] = {'main': f"PART {k['part'] + 1} BESOK:", 'cta': 'TEBAK DI KOMENTAR!'} if hang else {'main': 'BESOK NARIK KE MANA?', 'cta': 'KOMEN DI BAWAH!'}
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)

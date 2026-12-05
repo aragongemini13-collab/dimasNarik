@@ -30,6 +30,11 @@ on:
         type: choice
         options: [otomatis, baru, tidak]
         default: otomatis
+      format:
+        description: 'Format episode: otomatis (sesekali format spesial), biasa, montase, pov, mundur, kuis, komentar'
+        type: choice
+        options: [otomatis, biasa, montase, pov, mundur, kuis, komentar]
+        default: otomatis
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
 permissions:
   contents: write
@@ -71,6 +76,7 @@ jobs:
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
           IN_BERSAMBUNG: ${{ inputs.bersambung }}
+          IN_FORMAT: ${{ inputs.format }}
         run: python3 pipeline/harian.py
       - name: Simpan naskah ke repo
         run: 'bash pipeline/commit.sh "harian: episode ${{ steps.h.outputs.ep }} (naskah/status)"'
