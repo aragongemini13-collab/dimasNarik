@@ -95,3 +95,15 @@ export function fxIcons() {
   const cash = [0, 1, 2, 3, 4, 5].map((i) => { const c = sign('Rp', 0.26, 0.13, {bg: i % 2 ? '#8fbf8a' : '#c9a3c9', fg: '#1a1414', w: 160, h: 80, font: 'bold 56px Arial'}); c.traverse((o) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 20; } }); c.visible = false; G.add(c); return c; });
   return {G, hearts, bulb, cash};
 }
+
+// ---- law & order props
+export function whistle() { const s = g(); s.add(cyl(0.035, 0.035, 0.1, '#c9ccd2', {seg: 10, thick: 0.003})); s.children[0].rotation.z = Math.PI / 2; s.position.y = -0.02; return s; }
+export function notepad() { const s = g(); s.add(box(0.18, 0.24, 0.02, '#f6f2e6', {y: -0.06, thick: 0.004}), box(0.18, 0.04, 0.025, '#c43d32', {y: 0.05, thick: 0.002, edges: false})); return s; }
+export function heldHelmet(c = '#2f9e4f') { const s = g(); const h = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), toon(c)); ink(h, 0.01, false); h.position.y = -0.12; s.add(h); s.add(box(0.36, 0.03, 0.3, '#1f1f24', {y: -0.13, thick: 0.002, edges: false})); return s; }
+// patrol motorbike: white scooter with a red/blue light bar (flashes on the 'sirene' event)
+export function lightBar() {
+  const s = g(); s.add(box(0.5, 0.06, 0.12, '#2b2b2e', {thick: 0.003}));
+  const red = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.09, 0.13), new THREE.MeshBasicMaterial({color: '#ff2b2b', toneMapped: false})); red.position.set(-0.13, 0.06, 0);
+  const blue = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.09, 0.13), new THREE.MeshBasicMaterial({color: '#2b6bff', toneMapped: false})); blue.position.set(0.13, 0.06, 0);
+  s.add(red, blue); s.userData = {red, blue}; return s;
+}

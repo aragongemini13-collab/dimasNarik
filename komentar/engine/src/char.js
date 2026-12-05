@@ -67,9 +67,15 @@ export const PALETTES = {
   hijau: {jacket: '#5f9e6e', jacket2: '#4e855b', tie: '#f2e6cc', hair: '#2b1d17'},
   putih: {jacket: '#f2f0e6', jacket2: '#d8d5c8', tie: '#2f5d9e', hair: '#2b1d17'},
   ojol: {jacket: '#2f9e4f', jacket2: '#25803f', tie: '#2f9e4f', hair: '#1f1a18'},
+  polisi: {jacket: '#7a5a3a', jacket2: '#4f3a28', tie: '#7a5a3a', hair: '#1f1a18'},
+  dishub: {jacket: '#5aa0d0', jacket2: '#2e3f6b', tie: '#5aa0d0', hair: '#1f1a18'},
+  satpolpp: {jacket: '#8a8456', jacket2: '#6b6640', tie: '#8a8456', hair: '#1f1a18'},
+  hansip: {jacket: '#4f6b3a', jacket2: '#3e5530', tie: '#4f6b3a', hair: '#1f1a18'},
+  damkar: {jacket: '#1f2f4f', jacket2: '#18243c', tie: '#1f2f4f', hair: '#1f1a18'},
+  copet: {jacket: '#3a3a40', jacket2: '#2a2a2e', tie: '#3a3a40', hair: '#1a1412'},
 };
 
-export function character({palette = 'engineer', hat = 'none', glasses = false, seed = 1, scale = 1, tie = true, hijab = null, gamis = false, mustache = false, pattern = false, skin = '#f4ecdc', outfit = null, sunglasses = false, beard = false} = {}) {
+export function character({palette = 'engineer', hat = 'none', glasses = false, seed = 1, scale = 1, tie = true, hijab = null, gamis = false, mustache = false, pattern = false, skin = '#f4ecdc', outfit = null, sunglasses = false, beard = false, masker = false} = {}) {
   const P = PALETTES[palette];
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
@@ -131,7 +137,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     head.add(flat(fringe.reverse(), P.hair, 0.01, 0.012, seed + 11));
   }
   // faces: normal (calm half-lidded eyes + tiny smile), kaget, kesal, senang, malu (normal + blush)
-  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group(), bingung: new THREE.Group(), marah: new THREE.Group(), ngakak: new THREE.Group(), melongo: new THREE.Group()};
+  const F = {licik: new THREE.Group(), normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group(), bingung: new THREE.Group(), marah: new THREE.Group(), ngakak: new THREE.Group(), melongo: new THREE.Group()};
   const line = (g, pts, w = 0.008) => { for (let i = 0; i < pts.length - 1; i++) { const q = stick(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w); q.position.z = 0.025; g.add(q); } };
   for (const ex of [-0.11, 0.11]) {
     for (const g of [F.normal, F.kesal]) {
@@ -150,6 +156,9 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   line(F.kesal, [[-0.06, -0.13], [0.06, -0.13]], 0.009);
   F.kaget.add(flat(circlePts(0, -0.15, 0.04, 0.055, 16), '#7a2f35', 0.03, 0.01, seed + 52));
   F.senang.add(flat([[-0.09, -0.08], [0.09, -0.08], ...circlePts(0, -0.08, 0.09, 0.09, 12, Math.PI * 2, Math.PI)], '#7a2f35', 0.03, 0.01, seed + 53));
+  // licik: half-lidded eyes looking sideways, one-sided smirk (villains, penipu)
+  for (const ex of [-0.11, 0.11]) { F.licik.add(flat(circlePts(ex + 0.02, -0.01, 0.055, 0.03, 12, Math.PI, Math.PI * 2), INK, 0.02, 0.0, seed + 94)); line(F.licik, [[ex - 0.07, 0.06], [ex + 0.07, 0.03]], 0.012); }
+  line(F.licik, [[-0.07, -0.13], [0.02, -0.14], [0.09, -0.1]], 0.01);
   // bingung: one calm eye, one wide eye under a raised brow, wavy mouth
   F.bingung.add(flat(circlePts(-0.11, -0.01, 0.055, 0.05, 14, Math.PI, Math.PI * 2), INK, 0.02, 0.0, seed + 60));
   F.bingung.add(flat(circlePts(0.11, 0.0, 0.06, 0.065, 16), '#ffffff', 0.02, 0.012, seed + 61), flat(circlePts(0.11, -0.005, 0.026, 0.028, 10), INK, 0.026, 0.0, seed + 62));
@@ -185,7 +194,21 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     }
     const br = stick(-0.035, 0.0, 0.035, 0.0, 0.01, 0.01); br.position.z = 0.03; head.add(br);
   }
-  if (hat === 'cap') {
+  if (hat === 'helm_putih') {   // police white helmet, dark visor, POLISI band
+    head.add(flat(circlePts(0, 0.06, 0.38, 0.34, 24, -0.05, Math.PI + 0.05), '#f6f4ee', 0.035, 0.022, seed + 96));
+    head.add(flat([[-0.36, 0.06], [0.36, 0.06], [0.33, -0.02], [-0.33, -0.02]], '#1f1f24', 0.038, 0.01, seed + 97));
+    head.add(flat([[-0.3, 0.2], [0.3, 0.2], [0.3, 0.13], [-0.3, 0.13]], '#2e3f6b', 0.039, 0.0, seed + 98));
+  } else if (hat === 'topi_polisi') {   // peaked service cap with gold badge
+    head.add(flat([[-0.32, 0.18], [-0.28, 0.4], [0.3, 0.42], [0.32, 0.18]], '#4f3a28', 0.035, 0.016, seed + 99), flat([[-0.36, 0.18], [0.36, 0.18], [0.3, 0.1], [-0.3, 0.1]], '#1f1f24', 0.037, 0.008, seed + 100));
+    head.add(flat(circlePts(0, 0.29, 0.05), '#d9a441', 0.038, 0.0, seed + 101));
+  } else if (hat === 'baret') {   // beret (satpol PP / hansip)
+    head.add(flat(circlePts(-0.04, 0.3, 0.34, 0.14, 18), '#2b2b30', 0.035, 0.016, seed + 102), flat(circlePts(-0.2, 0.3, 0.04), '#d9a441', 0.037, 0.0, seed + 103));
+  } else if (hat === 'helm_damkar') {   // firefighter helmet with brim
+    head.add(flat(circlePts(0, 0.1, 0.36, 0.34, 24, 0, Math.PI), '#f2c12e', 0.035, 0.02, seed + 104), flat([[-0.44, 0.12], [0.44, 0.12], [0.4, 0.06], [-0.4, 0.06]], '#f2c12e', 0.037, 0.01, seed + 105));
+    head.add(flat([[-0.04, 0.42], [0.04, 0.42], [0.04, 0.14], [-0.04, 0.14]], '#c43d32', 0.038, 0.0, seed + 106));
+  } else if (hat === 'kupluk') {   // dark beanie
+    head.add(flat(circlePts(0, 0.14, 0.36, 0.3, 22, 0, Math.PI), '#2b2b30', 0.035, 0.02, seed + 107), flat([[-0.36, 0.16], [0.36, 0.16], [0.36, 0.08], [-0.36, 0.08]], '#3a3a40', 0.037, 0.008, seed + 108));
+  } else if (hat === 'cap') {
     head.add(flat(circlePts(0, 0.17, 0.3, 0.13, 20, 0, Math.PI), P.jacket2, 0.035, 0.02, seed + 13));
     head.add(flat([[-0.05, 0.18], [0.42, 0.16], [0.42, 0.12], [-0.05, 0.13]], P.jacket2, 0.036, 0.02, seed + 14));
   } else if (hat === 'bowler') {
@@ -227,6 +250,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     for (const ex of [-0.11, 0.11]) head.add(flat(circlePts(ex, -0.01, 0.09, 0.065, 16), '#141418', 0.042, 0.006, seed + 59));
     const br2 = stick(-0.03, 0.01, 0.03, 0.01, 0.012, 0.012); br2.position.z = 0.042; head.add(br2);
   }
+  if (masker) head.add(flat([[-0.24, -0.02], [0.24, -0.02], [0.2, -0.24], [-0.2, -0.24]], masker === true ? '#2b2b30' : masker, 0.045, 0.012, seed + 95));
   if (beard) head.add(flat([...circlePts(0, -0.06, 0.3, 0.27, 16, Math.PI * 1.05, Math.PI * 1.95)], P.hair, 0.022, 0.006, seed + 61));
   // outfit overlays
   if (outfit === 'jas_dokter') {
@@ -238,6 +262,22 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[-0.32, 1.32], [0.32, 1.32], [0.38, 0.5], [-0.38, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)))), new THREE.MeshBasicMaterial({color: '#f2d23a', transparent: true, opacity: 0.78}));
     m.position.z = 0.04; body.add(m);
     head.add(flat(circlePts(0, 0.04, 0.4, 0.38, 24, -0.2, Math.PI + 0.2), '#f2d23a', -0.015, 0.02, seed + 67));
+  } else if (outfit === 'polisi_lantas' || outfit === 'rompi_stabilo') {   // traffic police / Dishub: fluorescent vest with silver stripes
+    const vc = '#c6f04a';
+    body.add(flat([[-0.25, 1.2], [-0.06, 1.2], [-0.06, 0.72], [-0.27, 0.72]], vc, 0.032, 0.014, seed + 109), flat([[0.06, 1.2], [0.25, 1.2], [0.27, 0.72], [0.06, 0.72]], vc, 0.032, 0.014, seed + 110));
+    for (const y of [0.95, 0.82]) body.add(flat([[-0.27, y], [0.27, y], [0.27, y - 0.035], [-0.27, y - 0.035]], '#e6e9ee', 0.034, 0.0, seed + 111));
+    if (outfit === 'polisi_lantas') body.add(flat(circlePts(-0.15, 1.08, 0.035), '#d9a441', 0.035, 0.0, seed + 112));
+  } else if (outfit === 'satpolpp' || outfit === 'hansip') {   // badge, shoulder patch, black belt
+    body.add(flat(circlePts(-0.14, 1.06, 0.04), outfit === 'hansip' ? '#f2c12e' : '#d9a441', 0.034, 0.0, seed + 113), flat([[-0.28, 0.76], [0.28, 0.76], [0.28, 0.7], [-0.28, 0.7]], '#1f1f24', 0.034, 0.0, seed + 114));
+    body.add(flat([[0.12, 1.12], [0.22, 1.12], [0.22, 1.02], [0.12, 1.02]], outfit === 'hansip' ? '#c43d32' : '#2e3f6b', 0.034, 0.0, seed + 115));
+  } else if (outfit === 'damkar') {   // firefighter suit with reflective bands
+    for (const y of [1.0, 0.8]) body.add(flat([[-0.28, y], [0.28, y], [0.28, y - 0.05], [-0.28, y - 0.05]], '#f2c12e', 0.034, 0.0, seed + 116 + y * 10));
+  } else if (outfit === 'hoodie') {   // dark hoodie with front pocket and drawstrings
+    body.add(flat([[-0.16, 0.92], [0.16, 0.92], [0.2, 0.76], [-0.2, 0.76]], '#2a2a2e', 0.034, 0.008, seed + 119));
+    line(body, [[-0.05, 1.22], [-0.05, 1.08]], 0.008); line(body, [[0.05, 1.22], [0.05, 1.08]], 0.008);
+  } else if (outfit === 'jaket_kulit') {   // open black leather jacket over a white tee
+    body.add(flat([[-0.08, 1.24], [0.08, 1.24], [0.08, 0.72], [-0.08, 0.72]], '#f2f0e6', 0.033, 0.006, seed + 120));
+    body.add(flat([[-0.26, 1.24], [-0.08, 1.24], [-0.1, 0.72], [-0.29, 0.72]], '#1c1c20', 0.034, 0.012, seed + 121), flat([[0.08, 1.24], [0.26, 1.24], [0.29, 0.72], [0.1, 0.72]], '#1c1c20', 0.034, 0.012, seed + 122));
   } else if (outfit === 'rompi') {   // tukang parkir orange vest with reflective stripes
     body.add(flat([[-0.25, 1.2], [-0.06, 1.2], [-0.06, 0.72], [-0.27, 0.72]], '#f08a2e', 0.032, 0.014, seed + 68), flat([[0.06, 1.2], [0.25, 1.2], [0.27, 0.72], [0.06, 0.72]], '#f08a2e', 0.032, 0.014, seed + 69));
     for (const y of [0.95, 0.82]) body.add(flat([[-0.27, y], [0.27, y], [0.27, y - 0.035], [-0.27, y - 0.035]], '#f6f3d0', 0.034, 0.0, seed + 70));

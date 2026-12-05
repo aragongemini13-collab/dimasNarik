@@ -165,6 +165,11 @@ def sparkle(at, gain=0.05): [place(sfx, bell(note(m), 0.6), at + i * 0.06, gain)
 def cring(at, gain=0.06): [place(sfx, bell(f, 0.7), at + d, gain) for f, d in ((2093, 0), (2637, 0.05), (3136, 0.11))]
 def tuing(at, gain=0.07): n = int(0.7 * SR); tt = np.arange(n) / SR; place(sfx, np.sin(2 * np.pi * np.cumsum(900 - 700 * tt / 0.7) / SR) * np.exp(-tt * 3), at, gain)
 def grr(at, gain=0.08): n = int(0.6 * SR); tt = np.arange(n) / SR; place(sfx, lp(np.sign(np.sin(2 * np.pi * 70 * tt)) * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * tt)), 600) * fades(n, 0.02, 0.2), at, gain)
+def siren(at, gain=0.06, sec=2.4):   # two-tone police siren
+    n = int(sec * SR); tt = np.arange(n) / SR; f = np.where((tt * 1.6) % 1 < 0.5, 760, 960)
+    place(sfx, np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 * fades(n, 0.05, 0.3), at, gain)
+def peluit(at, gain=0.07):   # police whistle trill
+    n = int(0.6 * SR); tt = np.arange(n) / SR; place(sfx, np.sin(2 * np.pi * (2800 + 120 * np.sin(2 * np.pi * 28 * tt)) * tt) * fades(n, 0.01, 0.12), at, gain)
 def motor(at, gain=0.06, sec=1.6): n = int(sec * SR); tt = np.arange(n) / SR; f = 60 + 40 * np.sin(np.pi * tt / sec); place(sfx, lp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 900) * np.sin(np.pi * tt / sec) ** 2, at, gain)
 AMB_GAIN = {'laut': 0.04, 'angin': 0.045, 'salju': 0.035, 'hujan': 0.04, 'gemuruh': 0.05, 'air_deras': 0.035, 'mesin': 0.04, 'pesawat': 0.045, 'keramaian': 0.025, 'jangkrik': 0.03, 'burung': 0.03, 'api': 0.05, 'langkah': 0.06, 'kereta_kuda': 0.05, 'mesin_ketik': 0.05, 'kapal': 0.04}
 for k in KEYS:
@@ -194,6 +199,9 @@ for k in KEYS:
         elif ty == 'krik': amb('jangkrik', et, min(b + 0.5, et + 2.4), 0.06)
         elif ty == 'boing': boing(et)
         elif ty == 'tepuk': rimshot(et)
+        elif ty == 'sirene': siren(et)
+        elif ty == 'tilang': peluit(et); pop(et + 0.5, 0.05, 400)
+        elif ty == 'tertangkap': sting(et)
         elif ty == 'freeze': scratch(et)
         elif ty == 'cinta': sparkle(et)
         elif ty == 'uang': cring(et)

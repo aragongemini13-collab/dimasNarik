@@ -104,6 +104,17 @@ const LOOKS = {
   pedagang_sayur: [{palette: 'batik', pattern: true, hijab: '#4f8a4a', keranjang: true}, {palette: 'kaos', hat: 'cap', mustache: true, keranjang: true, skin: '#a8774e'}],
   cosplayer: [{palette: 'red', hat: 'wig', skin: '#f4ecdc'}, {palette: 'navy', hat: 'wig', sunglasses: true}],
   raka: [{palette: 'ojol', hat: 'helm', sunglasses: true, skin: '#e8c39e'}],
+  // law & order and trouble-makers (comedy: no weapons, villains always get caught)
+  polisi: [{palette: 'polisi', outfit: 'polisi_lantas', hat: 'helm_putih', mustache: true, peluit: true}, {palette: 'polisi', hat: 'topi_polisi', skin: '#c99a6e', tilang: true}, {palette: 'polisi', outfit: 'polisi_lantas', hijab: '#4f3a28', peluit: true}],
+  dishub: [{palette: 'dishub', outfit: 'rompi_stabilo', hat: 'cap', skin: '#c99a6e', tilang: true}, {palette: 'dishub', outfit: 'rompi_stabilo', hijab: '#2e3f6b'}],
+  satpol_pp: [{palette: 'satpolpp', outfit: 'satpolpp', hat: 'baret', mustache: true}, {palette: 'satpolpp', outfit: 'satpolpp', hat: 'baret', skin: '#a8774e'}],
+  hansip: [{palette: 'hansip', outfit: 'hansip', hat: 'baret', mustache: true, skin: '#a8774e'}],
+  damkar: [{palette: 'damkar', outfit: 'damkar', hat: 'helm_damkar'}, {palette: 'damkar', outfit: 'damkar', hat: 'helm_damkar', mustache: true, skin: '#c99a6e'}],
+  copet: [{palette: 'copet', outfit: 'hoodie', hat: 'kupluk', masker: true, licik: true, tas: '#d77a9c'}],
+  maling_helm: [{palette: 'copet', outfit: 'hoodie', masker: true, sunglasses: true, licik: true, helmCuri: true}],
+  penipu: [{palette: 'official', sunglasses: true, mustache: true, hp: true, licik: true}, {palette: 'clerk', sunglasses: true, hp: true, licik: true, skin: '#e8c39e'}],
+  preman: [{palette: 'kaos', outfit: 'jaket_kulit', sunglasses: true, beard: true, berat: 1.2, skin: '#a8774e', licik: true}],
+  mata_elang: [{palette: 'copet', outfit: 'jaket_kulit', hat: 'cap', sunglasses: true, hp: true, licik: true}],
   mpok_atun: [{palette: 'gamis', hijab: '#e0533d', gamis: true, skin: '#e8c39e'}],
   ucup: [{palette: 'kaos', hat: 'cap', glasses: true, skin: '#c99a6e'}],
   pak_rt: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, beard: true}],
@@ -160,6 +171,9 @@ function buildAll() {
       const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? (MOTOR_ACTS.includes(s.dimas.action) ? (n === 1 ? 1.75 : 2.1) : (n === 1 ? 0.65 : 1.2)) * (spot.scale || 1) + ((spot.dimas ? spot.dimas.x : spot.x) - spot.x) : 0);
       const z = spot.z + row * 0.6 * (spot.scale || 1) + (r() - 0.5) * 0.2;
       O.dress(c, (s.people.action === 'main_hp' || s.people.action === 'selfie') && !lk.hp && !lk.selfie ? {...lk, hp: true} : lk);
+      if (lk.peluit || s.people.action === 'tiup_peluit') { const w = O.whistle(); w.position.set(0.085, -0.45, 0.05); c.userData.armR.add(w); }
+      if (lk.tilang || s.people.action === 'tilang') { const n0 = O.notepad(); n0.position.set(-0.085, -0.45, 0.05); c.userData.armL.add(n0); }
+      if (lk.helmCuri) { const hm = O.heldHelmet(); hm.position.set(0.085, -0.45, 0.06); c.userData.armR.add(hm); }
       c.position.set(x, spot.y || 0, z); c.userData.base = c.position.clone(); c.userData.i = i;
       if (spot.back) c.userData.baseYaw = Math.PI;
       c.visible = false; inst.group.add(c); list.push(c);
@@ -292,6 +306,12 @@ function buildAll() {
         c.userData.talk = 0; c.position.copy(B);
         const gf = gesture(c.userData, c, cr.action, t, i);
         if (gf) { if (c.userData.setFace) c.userData.setFace(gf); }
+        else if (cr.action === 'tiup_peluit') { c.userData.armR.rotation.z = 2.5; c.userData.armL.rotation.z = -1.5 - Math.abs(Math.sin(t * 3 + i)) * 0.3; c.userData.setFace && c.userData.setFace(Math.floor(t * 4) % 2 ? 'kesal' : 'normal'); }
+        else if (cr.action === 'stop') { c.userData.armR.rotation.z = 1.75; c.userData.armL.rotation.z = -0.2; c.userData.setFace && c.userData.setFace('kesal'); }
+        else if (cr.action === 'tilang') { c.userData.armL.rotation.z = -1.0; c.userData.armR.rotation.z = 0.8 + Math.sin(t * 9 + i) * 0.12; c.userData.head.rotation.z = -0.15; }
+        else if (cr.action === 'kejar' || cr.action === 'kabur') { const dir = cr.spot.run || [1, 0, 0]; const el = Math.max(0, t - a) * (cr.action === 'kejar' ? 1.5 : 1.3); c.userData.pose = {walk: 2.0}; c.position.x += dir[0] * el + (cr.action === 'kejar' ? -1.2 : -0.5); c.position.z += dir[2] * el; c.userData.setFace && c.userData.setFace(cr.action === 'kejar' ? 'marah' : 'kaget'); }
+        else if (cr.action === 'mengendap') { c.userData.pose = {walk: 0.35}; c.position.y -= 0.12 * c.scale.x; c.position.x += Math.sin(t * 0.8 + i) * 0.25; c.userData.armR.rotation.z = 1.1; c.userData.armL.rotation.z = -1.1; c.userData.setFace && c.userData.setFace('licik'); }
+        else if ((cr.action === 'diam' || !cr.action) && LOOKS[cr.type] && LOOKS[cr.type][0].licik) { c.userData.setFace && c.userData.setFace('licik'); }
         else if (cr.action === 'bicara' || cr.action === 'bernyanyi') { c.userData.talk = i % 2 === 0 ? 1 : 0.3; c.userData.armR.rotation.z = 0.5 + Math.sin(t * 2 + i) * 0.2; }
         else if (cr.action === 'menunjuk') { c.userData.armR.rotation.z = 2.2 + Math.sin(t * 2 + i) * 0.05; }
         else if (cr.action === 'panik') { c.userData.armR.rotation.z = 2.4 + Math.sin(ph) * 0.3; c.userData.armL.rotation.z = -2.4 - Math.sin(ph + 1) * 0.3; c.position.x += Math.sin(t * 5 + i) * 0.08; }

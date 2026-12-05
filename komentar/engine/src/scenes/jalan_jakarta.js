@@ -11,12 +11,13 @@ import {atmos, lightWeather, cat, jemuran, kabel, steam, walkers} from './atmos.
 const SHOPS = {minimarket: ['MINIMARKET 24 JAM', '#2f6db3', '#c43d32'], warteg: ['WARTEG BAHARI', '#4f8a4a', '#f2c12e'], pasar: ['PASAR', '#c4793d', '#fff4dc'], stasiun: ['STASIUN', '#c43d32', '#fff4dc'],
   halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc'], pangkalan: ['PANGKALAN OJOL', '#2f9e4f', '#fff4dc'], ruko: ['RUKO SENTOSA', '#c4793d', '#fff4dc'], kios: ['KIOS PULSA', '#e0533d', '#fff4dc'],
   resto: ['AYAM GEPREK JUARA', '#e0533d', '#fff4dc'], boba: ['BOBA KEKINIAN', '#7a4f73', '#fff4dc'], masjid: ['MASJID AL-IKHLAS', '#2f9e4f', '#fff4dc'], tambal_ban: ['TAMBAL BAN 24 JAM', '#2b2b2e', '#f2c12e'],
-  kampus: ['UNIVERSITAS NUSANTARA', '#2f5d9e', '#fff4dc'], rumah_sakit: ['RUMAH SAKIT SEHAT', '#f2f0e6', '#c43d32'], terminal: ['TERMINAL BUS', '#4f8a4a', '#fff4dc']};
+  kampus: ['UNIVERSITAS NUSANTARA', '#2f5d9e', '#fff4dc'], rumah_sakit: ['RUMAH SAKIT SEHAT', '#f2f0e6', '#c43d32'], terminal: ['TERMINAL BUS', '#4f8a4a', '#fff4dc'], pos_polisi: ['POS POLISI', '#2e3f6b', '#fff4dc']};
 
 export function build(ctx) {
   const {ox, params, G, since, addChar} = ctx;
   const night = params.time === 'malam'; const kampung = params.lingkungan === 'kampung'; const sepi = params.lingkungan === 'sepi'; const W = params.weather || 'cerah';
   const add = (o, x, y, z, ry = 0) => { o.position.set(ox + x, y, z); o.rotation.y = ry; G.add(o); return o; };
+  const policeBars = [];
   const r = rng(2301 + (params.toko || '').length);
   G.add(ground(200, 140, kampung ? '#8f8a7a' : '#9a9a96', {x: ox, z: -20, seed: 2302, repeat: 14}));
   const asph = paintTex('#62656d', {seed: 2303, stripes: (g, W, H) => { g.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 8; i++) g.fillRect(i * W / 8 + 10, H / 2 - 4, W / 16, 8); }}); asph.repeat.set(8, 1);
@@ -47,6 +48,13 @@ export function build(ctx) {
   if (key === 'rumah_sakit') { add(box(1.6, 1.6, 0.12, '#f2f0e6', {thick: 0.006}), -3.2, 3.6, -2.9); add(box(0.4, 1.2, 0.14, '#c43d32', {thick: 0.002, edges: false}), -3.2, 3.6, -2.82); add(box(1.2, 0.4, 0.14, '#c43d32', {thick: 0.002, edges: false}), -3.2, 3.6, -2.82); add(sign('IGD 24 JAM', 1.8, 0.45, {bg: '#c43d32', fg: '#fff6dc', w: 500, h: 120, font: 'bold 80px Arial'}), 2.6, 2.6, -2.9); }
   if (key === 'kampus') { add(box(0.7, 3.2, 0.7, '#c9b79a', {thick: 0.01}), -3.6, 1.6, -1.6); add(box(0.7, 3.2, 0.7, '#c9b79a', {thick: 0.01}), 3.6, 1.6, -1.6); for (let i = 0; i < 3; i++) { const c = addChar({palette: ['kaos', 'pink', 'teal'][i], hat: i === 0 ? 'cap' : 'none', hijab: i === 1 ? '#2f5d62' : undefined, seed: 2390 + i}, ox - 2 + i * 1.4, 0.2, -2.2); O.dress(c, {ransel: ['#2f5d9e', '#c43d32', '#4f8a4a'][i]}); } }
   if (key === 'terminal') { add(P.bus(), 9.5, 0.05, -1.6); add(sign('JALUR 3 - BOGOR', 2.2, 0.4, {bg: '#2b2b2e', fg: '#f2c12e', w: 600, h: 110, font: 'bold 70px Arial', border: false}), -2.6, 2.4, -2.9); }
+  if (key === 'pos_polisi') {   // police post with a patrol bike (light bar flashes on 'sirene'), cones and a traffic officer
+    add(box(2.4, 2.6, 2.0, '#f2f0e6', {thick: 0.01}), -2.8, 1.3, -1.8); add(box(2.7, 0.22, 2.3, '#2e3f6b', {thick: 0.006}), -2.8, 2.7, -1.8);
+    add(sign('POLISI', 1.6, 0.4, {bg: '#2e3f6b', fg: '#fff6dc', w: 500, h: 120, font: 'bold 84px Arial'}), -2.8, 2.25, -0.78);
+    const pb = P.scooter('#f6f4ee', {plate: 'POLISI'}); add(pb, 0.8, 0.05, -1.6, 0); const lb = O.lightBar(); lb.position.set(-0.45, 1.25, 0); pb.add(lb); policeBars.push(lb);
+    for (let i = 0; i < 4; i++) { const cn = cyl(0.04, 0.17, 0.5, '#f08a2e', {seg: 10, thick: 0.004}); add(cn, 2.6 + i * 0.9, 0.3, 1.0); add(cyl(0.12, 0.13, 0.06, '#f6f3d0', {seg: 10, thick: 0, edges: false}), 2.6 + i * 0.9, 0.36, 1.0); }
+    const po = addChar({palette: 'polisi', outfit: 'polisi_lantas', hat: 'helm_putih', mustache: true, seed: 2395}, ox + 2.2, 0.2, -0.4); po.userData.armR.rotation.z = 1.75;
+  }
   if (key === 'masjid') {   // terrace with a dome: drivers rest and shelter from rain here
     add(box(9.4, 0.2, 2.6, '#2f9e4f', {thick: 0.01}), 0, 3.0, -1.9); for (const x of [-4, -1.4, 1.4, 4]) add(cyl(0.14, 0.14, 2.8, '#f2f0e6', {seg: 10, thick: 0.005}), x, 1.6, -0.9);
     add(box(9, 0.12, 2.4, '#e6dcc4', {thick: 0.004, edges: false}), 0, 0.24, -2.0); const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon('#2f9e4f')); dome.position.set(ox, 4.2, -5.8); G.add(dome);
@@ -107,6 +115,7 @@ export function build(ctx) {
   const stm = (key === 'warteg' || key === 'pasar') ? steam(G, ox + 0.4, 1.4, -2.6) : null;
   const walk = sepi ? null : walkers(G, ox, -2.5, 3, 2390, {rainy: AT.rainy});
   const update = (t, key2, o) => {
+    { const sr = since('sirene', t); const on = sr !== null || params.toko === 'pos_polisi'; const ph = Math.floor(t * 6) % 2; policeBars.forEach((b) => { b.userData.red.visible = !on || ph === 0; b.userData.blue.visible = !on || ph === 1; }); }
     const kl = since('klakson', t); const jolt = kl !== null && t - kl < 0.6 ? Math.sin((t - kl) * 40) * 0.05 : 0;
     const red = since('lampu_merah', t) !== null || macet;
     lamps.forEach((l, i) => { l.visible = red ? i === 0 : i === 2; });

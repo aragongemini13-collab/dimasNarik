@@ -103,10 +103,20 @@ def clean_episode(ep, n):
                  (re.compile(r'\b(mahasiswa|mahasiswi)\b', re.I), 'mahasiswa'), (re.compile(r'\b(pelajar|siswa)\b', re.I), 'pelajar'), (re.compile(r'\b(turis|wisatawan)\b', re.I), 'turis'), (re.compile(r'\b(dokter|perawat)\b', re.I), 'dokter'),
                  (re.compile(r'\b(vlogger|ngevlog|ngonten|konten kreator|tongsis)', re.I), 'vlogger'), (re.compile(r'\b(pengantin|akad|calon istri)', re.I), 'pengantin'), (re.compile(r'\b(ustadz|ustad|pengajian)\b', re.I), 'ustadz'),
                  (re.compile(r'\b(pelari|maraton|fun run|lomba lari)', re.I), 'pelari'), (re.compile(r'\b(gendong bayi|bawa bayi|bayinya)', re.I), 'ibu_bayi'), (re.compile(r'\b(pedagang sayur|keranjang sayur)', re.I), 'pedagang_sayur'), (re.compile(r'\b(cosplay|cosplayer|wig)', re.I), 'cosplayer')]
-    NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo', 'raka')
+    NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo', 'raka', 'polisi', 'dishub', 'satpol_pp', 'hansip', 'damkar', 'copet', 'maling_helm', 'penipu', 'preman', 'mata_elang')
     FOOD = re.compile(r'\b(pesanan|orderan makanan|order makanan|antar makanan|ngantar makanan|nganter makanan|makanan|minuman|geprek|martabak|nasi (goreng|padang|bungkus)|bakso|kopi|boba|seblak|sate|pizza|burger|go-?food|grab-?food|shopee-?food|paket|kiriman)(nya)?\b', re.I)
     PAX = re.compile(r'\b(penumpang|membonceng|bonceng|dibonceng|jok belakang|naik ke motor)', re.I)
     RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
+    # who is standing in the shot follows the sentence: police, officials, trouble-makers
+    ROLE = [(re.compile(r'\b(polisi|polantas|razia|ditilang|tilang|pak pol)', re.I), 'polisi'), (re.compile(r'\bdishub\b', re.I), 'dishub'), (re.compile(r'\b(satpol|satpol pp|penertiban)', re.I), 'satpol_pp'),
+            (re.compile(r'\b(hansip|linmas)\b', re.I), 'hansip'), (re.compile(r'\b(damkar|pemadam|kebakaran)', re.I), 'damkar'), (re.compile(r'\b(copet|jambret|nyopet|dicopet|dijambret)', re.I), 'copet'),
+            (re.compile(r'\b(maling helm|helmnya (hilang|dicuri|raib)|nyolong helm)', re.I), 'maling_helm'), (re.compile(r'\b(penipu|order fiktif|orderan fiktif|ditipu|nipu)', re.I), 'penipu'),
+            (re.compile(r'\b(preman|uang keamanan|pungli)', re.I), 'preman'), (re.compile(r'\b(mata elang|debt collector|matel)', re.I), 'mata_elang')]
+    for c in clean:
+        p0 = c.get('people') or {}
+        if not p0.get('count') or p0.get('type') not in (None, 'warga', 'pelanggan', 'modern', 'anak_muda', 'bapak_bapak', 'petugas'): continue
+        for rx, role in ROLE:
+            if rx.search(c['text']): c['people'] = {**p0, 'type': role}; break
     last_pt = None
     for c in clean:
         txt = c['text']; p0 = c.get('people') or {}; d0 = c.get('dimas')
