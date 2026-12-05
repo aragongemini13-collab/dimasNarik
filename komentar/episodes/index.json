@@ -1,0 +1,14 @@
+{
+ "episodes": {
+  "1": {
+   "status": "menunggu_suara",
+   "title": "Gacor di Sudirman",
+   "topic": "@tassa_07: Coba narik daerah Sudirman bang kan banyak perkantoran tuh kali aja gacor",
+   "akun": "tassa_07",
+   "words": 134,
+   "voice_mode": "drive",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/5",
+   "updated": "2026-12-05 01:54:22"
+  }
+ }
+}

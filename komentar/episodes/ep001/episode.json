@@ -1,0 +1,348 @@
+{
+ "ep": 1,
+ "title": "Gacor di Sudirman",
+ "topic": "@tassa_07: Coba narik daerah Sudirman bang kan banyak perkantoran tuh kali aja gacor",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kemarin ban bocor bikin tabungan menipis, akun tassa nol tujuh nyuruh Dimas melipir narik ke Sudirman biar gacor.",
+   "scene": "kos",
+   "params": {
+    "time": "siang",
+    "warna": "krem",
+    "tabungan": "Rp 60.000",
+    "board": "SEMANGAT NARIK"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": []
+  },
+  {
+   "key": "setup",
+   "text": "Pagi-pagi Dimas langsung mejeng di antara gedung kaca pencakar langit dengan senyum penuh percaya diri.",
+   "scene": "kota_modern",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "state": "normal"
+   },
+   "focus": "jalan",
+   "motion": "pan",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Pasti panen nih!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "masuk_lobi",
+   "text": "Begitu bunyi ting, Dimas mau meluncur masuk lobi kantor mewah buat jemput penumpang pertamanya.",
+   "scene": "kota_modern",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "state": "normal"
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": []
+  },
+  {
+   "key": "semprit_satpam",
+   "text": "Baru sentuh portal, peluit satpam langsung melengking kencang melarang ojol parkir sembarangan di lobi depan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "mal",
+    "ikon": "jpo",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "static",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 4.0
+    },
+    {
+     "type": "zoom",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "satpam",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Ojol dilarang masuk!",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "muter_macet",
+   "text": "Dimas terpaksa muter tiga kali cari jalan tikus sambil tersapu macetnya antrean jalur lambat.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": []
+  },
+  {
+   "key": "gps_lompat",
+   "text": "Ternyata sinyal ponsel di antara gedung tinggi suka lompat-lompat liar kayak layangan putus.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "kesal",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "GPS-nya ngaco banget!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "jembatan_layan",
+   "text": "Titik jemput penumpang di seberang jalan, tapi kalau muter harus lewat tiga jembatan layang.",
+   "scene": "kota_modern",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "state": "normal"
+   },
+   "focus": "gedung",
+   "motion": "rise",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "angin"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": []
+  },
+  {
+   "key": "lift_barang",
+   "text": "Udah jalan kaki bawa pesanan kopi, malah disuruh naik lift barang bareng empat tukang galon.",
+   "scene": "ruang",
+   "params": {
+    "variant": "kantor",
+    "time": "siang",
+    "board": "LIFT BARANG"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "malu",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 2,
+    "action": "menatap",
+    "where": null
+   },
+   "dimas": {
+    "action": "malu",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Lantai 45 mas...",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "punchline",
+   "text": "Jadi buat Tassa, narik di Sudirman emang gacor, tapi bukan gacor orderan, melainkan gacor pegel betisnya.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "jpo",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "jatuh",
+     "at": 11.0
+    },
+    {
+     "type": "tepuk",
+     "at": 16
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "jatuh",
+    "where": null,
+    "baju": "ojol"
+   },
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "tassa_07",
+  "text": "Coba narik daerah Sudirman bang kan banyak perkantoran tuh kali aja gacor"
+ },
+ "captions": {
+  "tiktok": "Balas @tassa_07: niat hati mau gacor malah betis melepuh di Sudirman! 😭 #dimasnarik #ojol #sudirman #relate #kartunlucu",
+  "instagram": "Balas @tassa_07: Narik di Sudirman katanya banyak orderan kantoran bonafit. Kenyataannya malah berantem sama satpam lobi dan lift barang! Kalian yang kerja kantoran, kasihanin ojol kalian ya! Komen keresahan narik lainnya di bawah! #dimasnarik #animasiindonesia #ojollife",
+  "youtube_title": "Narik Ojol di Sudirman Malah Kena Mental! #shorts",
+  "youtube_description": "Menjawab komentar Tassa yang menyarankan Dimas melipir narik ke Sudirman biar orderan gacor. Tonton apesnya Dimas menghadapi gedung bertingkat! Tulis saran lokasi berikutnya di kolom komentar. #dimasnarik #ojol #shorts"
+ },
+ "thumbnail": {
+  "shot": "semprit_satpam",
+  "title": "NARIK KE|SUDIRMAN|MALAH BONCOS",
+  "hl": 2,
+  "sub": "Balas komentar @tassa_07"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "serial": {
+  "episode": 10,
+  "judul": "BAN BOCOR",
+  "tema": "Kena paku, tukang tambal ban tutup"
+ }
+}
