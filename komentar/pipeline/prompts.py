@@ -123,7 +123,7 @@ Kejadian yang sering dialami driver (dramatisasi lucu, bukan kisah orang sungguh
 - Istirahat: makan di warteg nasi telor orek (makan, toko warteg), panas terik ngelap keringat (ngelap_keringat), tidur di atas motor (tidur_motor), malam hitung uang (hitung_uang).
 - Momen haru nyata: customer ngasih makanan/minum, warga bagi nasi bungkus ke ojol, penumpang bilang "makasih bang, hati-hati".
 Tipe penumpang (people.type, dengan count 0 saat bonceng): mbak_kantoran (sibuk HP), bapak_gendut (motor ambles, Dimas ngos-ngosan), emak_belanja (kresek dua tangan), mahasiswa_telat (ransel, minta ngebut), anak_sekolah, abg_selfie (selfie terus), bule (backpacker, nanya-nanya), plus mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Pilih tipe yang cocok dengan kalimat. Tokoh lain di sekitar: opang, kasir, petugas_spbu, satpam, parkir, bang_jarwo (sesama ojol).
-Aksi Dimas yang menggambarkan kegiatan itu: ngetem (duduk di motor parkir sambil lihat aplikasi), telepon (HP di telinga), nyari_alamat (celingukan + tanda tanya), serah_makanan (menyerahkan pesanan), hitung_uang, makan, ngelap_keringat, isi_bensin, tambal_ban, tidur_motor, angkut_barang, antar_makanan, bonceng, motor, dorong_motor.
+Aksi Dimas yang menggambarkan kegiatan itu: berhenti (motor direm dan berhenti di jalan, mis. dihadang/dicegat orang; isi people tokoh yang menghadang count 1), ngetem (duduk di motor parkir sambil lihat aplikasi), telepon (HP di telinga), nyari_alamat (celingukan + tanda tanya), serah_makanan (menyerahkan pesanan), hitung_uang, makan, ngelap_keringat, isi_bensin, tambal_ban, tidur_motor, angkut_barang, antar_makanan, bonceng, motor, dorong_motor.
 """
 
 
