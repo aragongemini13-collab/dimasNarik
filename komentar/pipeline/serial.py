@@ -24,7 +24,7 @@ def rows():
     tok = _token()
     if not sid or not tok: log('Sheet serial tidak dibaca (SPREADSHEET_ID / GOOGLE_SERVICE_ACCOUNT_JSON kosong)'); return []
     sheet = os.environ.get('SHEET_NAME') or 'Checklist_Episode'
-    r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet)}!A2:Q1000', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
+    r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet)}!A2:Q20000', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
     r.raise_for_status(); return r.json().get('values', [])
 
 def g(row, k):
@@ -75,7 +75,7 @@ def arc_target(arc, ep_num):
     try:
         sid = os.environ.get('SPREADSHEET_ID', '').strip(); tok = _token()
         arc_sheet = os.environ.get('ARC_SHEET_NAME') or 'Roadmap_Arc'
-        r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(arc_sheet)}!A2:D20', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
+        r = requests.get(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(arc_sheet)}!A2:D200', headers={'Authorization': f'Bearer {tok}'}, timeout=60)
         for row in r.json().get('values', []):
             if row and str(row[0]).strip() == str(arc).strip() and len(row) > 3 and _num(row[3]): return _num(row[3])
     except Exception as e: log('Roadmap_Arc tidak terbaca:', e)

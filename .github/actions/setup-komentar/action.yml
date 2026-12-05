@@ -3,16 +3,16 @@ description: Node, Python, ffmpeg, fonts, npm + pip dependencies (pinned for lon
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v5
       with:
         node-version: '22'
         cache: npm
         cache-dependency-path: komentar/engine/package-lock.json
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: '3.12'
         cache: pip
-    - uses: actions/cache@v4   # model Whisper untuk sinkron kata (diunduh sekali, lalu dari cache)
+    - uses: actions/cache@v5   # model Whisper untuk sinkron kata (diunduh sekali, lalu dari cache)
       with:
         path: ~/.cache/huggingface
         key: whisper-medium-v1

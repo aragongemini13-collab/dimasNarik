@@ -58,8 +58,8 @@ jobs:
       ep: ${{ steps.h.outputs.ep }}
     defaults: {run: {working-directory: komentar}}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.12', cache: pip, cache-dependency-path: komentar/requirements.txt}
       - run: pip install -q -r requirements.txt
       - id: h
@@ -86,7 +86,7 @@ jobs:
       dir: ${{ steps.p.outputs.dir }}
       parts: ${{ steps.p.outputs.parts }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {ref: main}
       - uses: ./.github/actions/setup-komentar
       - id: p
@@ -97,7 +97,7 @@ jobs:
           IN_CHUNKS: ${{ inputs.chunks }}
         run: python3 pipeline/video.py prepare
       - if: steps.p.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: work-harian-${{ steps.p.outputs.dir }}
           path: |
@@ -116,15 +116,15 @@ jobs:
       matrix:
         part: ${{ fromJSON(format('[{0}]', needs.prepare.outputs.parts)) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {ref: main}
       - uses: ./.github/actions/setup-komentar
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: {name: 'work-harian-${{ needs.prepare.outputs.dir }}', path: 'komentar/work/${{ needs.prepare.outputs.dir }}'}
       - name: "Render bagian ${{ matrix.part }}"
         working-directory: komentar
         run: python3 pipeline/video.py render --ep ${{ needs.prepare.outputs.ep }} --part ${{ matrix.part }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: part-harian-${{ needs.prepare.outputs.dir }}-${{ matrix.part }}
           path: komentar/work/${{ needs.prepare.outputs.dir }}/parts/*.mp4
@@ -136,20 +136,33 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {ref: main}
       - uses: ./.github/actions/setup-komentar
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: {name: 'work-harian-${{ needs.prepare.outputs.dir }}', path: 'komentar/work/${{ needs.prepare.outputs.dir }}'}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: {pattern: 'part-harian-${{ needs.prepare.outputs.dir }}-*', path: 'komentar/work/${{ needs.prepare.outputs.dir }}/parts', merge-multiple: true}
       - name: "Gabung, cek, thumbnail, caption, Sheet, Release"
         working-directory: komentar
         run: python3 pipeline/video.py finish --ep ${{ needs.prepare.outputs.ep }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: hasil-harian-${{ needs.prepare.outputs.dir }}
           path: komentar/out/
           retention-days: 14
       - working-directory: komentar
         run: 'bash pipeline/commit.sh "harian: video episode ${{ needs.prepare.outputs.ep }} selesai"'
+
+  lapor_gagal:   # any failed step -> an Issue with the run link, so a broken daily episode is never silent
+    needs: [naskah, prepare, render, finish]
+    if: failure()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Buat issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Generate video GAGAL: ${{ github.workflow }} ($(date +%F))" \
+            --body "Run gagal: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} (pemicu: ${{ github.event_name }}). Buka link, lihat langkah yang merah. Jalankan ulang setelah diperbaiki."
