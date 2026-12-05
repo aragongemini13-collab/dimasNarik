@@ -11,6 +11,15 @@
    "voice_file_id": null,
    "video": "Dimas_Narik_Ep010_BAN_BOCOR.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-010"
+  },
+  "11": {
+   "status": "menunggu_suara",
+   "voice_mode": "drive",
+   "note": "penumpang ketiduran di sudirman tip sembilan puluh lima",
+   "title": "PENUMPANG TIDUR",
+   "sheet_row": 12,
+   "updated": "2026-12-05 01:57:30",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/6"
   }
  }
 }

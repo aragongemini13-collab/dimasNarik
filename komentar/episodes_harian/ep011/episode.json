@@ -1,0 +1,387 @@
+{
+ "ep": 11,
+ "title": "PENUMPANG TIDUR",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode sebelas. Kata tassa kosong tujuh coba narik di Sudirman. Eh, penumpangnya malah langsung pules di belakang!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "PENUMPANG TIDUR",
+   "place": "Jalan Sudirman",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, nyenyak amat!",
+     "at": 14.0
+    }
+   ],
+   "badge": "Episode 11"
+  },
+  {
+   "key": "awal",
+   "text": "Padahal tujuannya dekat, tapi macetnya Sudirman bikin si mas kantoran makin hanyut ke alam mimpi.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "ORDERAN SUDIRMAN",
+   "place": "Gedung Perkantoran Sudir",
+   "order": {
+    "jemput": "Menara Sudirman",
+    "tujuan": "Apartemen Semanggi",
+    "ongkos": "Rp 25.000",
+    "catatan": "Tolong jangan berisik saya lelah",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Gawat, apartemen tujuan sudah lewat jauh! Dimas mau bangunin, tapi dengkurnya kencang banget.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "pan",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "TUJUAN KELEWATAN",
+   "place": "Simpang Susun Semanggi",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Mas, bangun Mas...",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Astaga... motor Dimas malah kebablasan sampai Blok M karena bingung putar balik di jalur ganjil genap.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "mal",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson",
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "BABLAS SAMPAI BLOK M",
+   "place": "Kawasan Blok M",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Jauh banget nyasarnya!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Dimas tetap jujur mengantar balik pelan-pelan lewat jalan tikus biar penumpangnya tetap bisa istirahat.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Warung Barokah"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "PUTAR BALIK PELAN",
+   "place": "Jalan Senopati",
+   "bubbles": []
+  },
+  {
+   "key": "puncak",
+   "text": "Sampai tujuan penumpangnya bangun segar, terharu karena habis lembur tiga hari akhirnya bisa tidur nyenyak!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "orbit",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "TIDUR PALING NYENYAK",
+   "place": "Apartemen Semanggi",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih mas, tidur ternyenyak!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Bukan marah, si mas malah kasih tip tujuh puluh ribu rupiah plus ongkos jalan!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol"
+   },
+   "headline": "TIP LEMBURAN MASUK",
+   "place": "Lobi Apartemen",
+   "money": "+ Rp 95.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah banyak banget!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas naik jadi seratus lima puluh lima ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 155.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "kaos"
+   },
+   "headline": "REZEKI TIDUR PULES",
+   "place": "Kos Dimas",
+   "bubbles": []
+  },
+  {
+   "key": "teaser",
+   "text": "Besok dapat orderan ke pinggir kota, tapi baliknya tanpa penumpang! Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 155.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "kamar",
+   "motion": "static",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 24
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "kaos"
+   },
+   "headline": "BESOK NYASAR LAGI",
+   "place": "Kos Dimas",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "tassa_07",
+  "text": "Coba narik daerah Sudirman bang kan banyak perkantoran tuh kali aja gacor"
+ },
+ "captions": {
+  "tiktok": "Request @tassa_07: Penumpang pules di Sudirman malah bawa berkah! Komen tempat orderan berikutnya! #DimasNarik Episode 11",
+  "instagram": "Narik di Sudirman penumpangnya malah molor pules sampai Blok M! Untung endingnya berkah. Komen tempat narik besok! #DimasNarik Episode 11",
+  "youtube_title": "Penumpang Sudirman Ketiduran Sampai Blok M #shorts",
+  "youtube_description": "Dimas menuruti saran penonton buat narik di Sudirman, tapi penumpangnya malah tidur pules sampai kelewat jauh! Tonton keseruannya di Dimas Narik Episode 11."
+ },
+ "thumbnail": {
+  "shot": "hook",
+  "title": "PENUMPANG|TIDUR|PULES",
+  "hl": 2,
+  "sub": "Request @tassa_07"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "note": "penumpang ketiduran di sudirman tip sembilan puluh lima",
+ "sheet": {
+  "row": 12,
+  "episode": 11
+ },
+ "savings": {
+  "awal": 60000,
+  "akhir": 155000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
