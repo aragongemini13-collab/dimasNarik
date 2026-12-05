@@ -166,7 +166,14 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik
                "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"},
                "konflik": {"judul": "Opang Penguasa Stasiun", "lawan": "Bang Codet (opang)", "selesai": False, "cliff": "Siapa yang lapor Bang Codet?"}}
     hist = '\n'.join('  ' + h for h in arc['history']) or '  (awal seri)'
-    if comment:
+    if comment and konflik and konflik.get('mode') in ('lanjut', 'tutup'):
+        cm = f'''== KOMENTAR PENONTON YANG DIPILIH (tebakan untuk cliffhanger kemarin) ==
+Kemarin episode ditutup dengan pertanyaan "{konflik.get('cliff') or '-'}" dan penonton diminta menebak. Penonton @{comment['akun']} menebak:
+"{comment['text']}"
+- Komentar ini tampil di layar pada shot 1. Setelah "Episode {n}.", narator menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan tebakannya, mis. "Kata Rina, pasti tukang parkir yang lapor. Bener nggak ya?"
+- Jawab tebakan itu di dalam cerita: boleh benar, boleh meleset dengan twist yang lucu. Jangan mengejek akun penonton. Kalau isinya kasar/SARA/politik, ambil ide umumnya saja.
+'''
+    elif comment:
         cm = f'''== KOMENTAR PENONTON YANG DIPILIH (WAJIB jadi penggerak cerita) ==
 Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, nanti Dimas ke sana!". Penonton @{comment['akun']} menjawab:
 "{comment['text']}"
