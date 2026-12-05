@@ -30,6 +30,27 @@ def expand(tok):
         elif p: out.append(p)
     return out
 
+def load16k(path):
+    """Mono float32 at 16 kHz from a WAV file (ffmpeg fallback for anything else)."""
+    import numpy as np
+    try:
+        from scipy.io import wavfile
+        from scipy.signal import resample_poly
+        sr, x = wavfile.read(path)
+        x = x.astype(np.float32)
+        if x.ndim > 1: x = x.mean(axis=1)
+        peak = {np.dtype('int16'): 32768.0, np.dtype('int32'): 2147483648.0}.get(np.dtype(wavfile.read(path, mmap=True)[1].dtype), 1.0)
+        x = x / peak
+        if sr != 16000:
+            from math import gcd
+            g = gcd(sr, 16000); x = resample_poly(x, 16000 // g, sr // g).astype(np.float32)
+        return x
+    except Exception:
+        import subprocess
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).copy()
+
+
 def main():
     voice, proj = sys.argv[1], sys.argv[2]
     tpath = os.path.join(proj, 'src', 'timing.json')
@@ -40,7 +61,8 @@ def main():
         print('[align] faster-whisper tidak tersedia, pakai timing lama:', e); return
     model = WhisperModel(os.environ.get('WHISPER_MODEL', 'small'), device='cpu', compute_type='int8')
     script = ' '.join(s['text'] for s in T['shots'])
-    segs, _ = model.transcribe(voice, language='id', word_timestamps=True, vad_filter=False, beam_size=5, initial_prompt=script[:800])
+    audio = load16k(voice)   # decode ourselves: newer PyAV dropped args faster-whisper passes to av.open
+    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=False, beam_size=5, initial_prompt=script[:800])
     rec = []   # (word, start, end)
     for sg in segs:
         for w in (sg.words or []):
