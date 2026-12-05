@@ -101,7 +101,17 @@
   "ucup": "Ucup, anak kos sebelah, gamer, suka minjem barang (tokoh sampingan baru)",
   "pak_rt": "Pak RT Darmo, bijak tapi suka ceramah panjang (tokoh sampingan baru)",
   "mang_ujang": "Mang Ujang, tukang bakso langganan, sumber info (tokoh sampingan baru)",
-  "cici_mei": "Cici Mei, pemilik toko kelontong, perhitungan tapi baik (tokoh sampingan baru)"
+  "cici_mei": "Cici Mei, pemilik toko kelontong, perhitungan tapi baik (tokoh sampingan baru)",
+  "mbak_kantoran": "mbak kantoran (blazer, tas jinjing, sibuk main HP)",
+  "bapak_gendut": "bapak berbadan besar (motor sampai ambles)",
+  "emak_belanja": "emak pulang belanja (bawa kresek di dua tangan)",
+  "mahasiswa_telat": "mahasiswa telat kelas (ransel)",
+  "anak_sekolah": "anak sekolah berseragam (ransel)",
+  "abg_selfie": "ABG yang selfie terus di jok belakang",
+  "bule": "turis bule backpacker (ransel besar, kacamata hitam)",
+  "opang": "ojek pangkalan (rompi, topi) yang suka melarang ojol jemput",
+  "kasir": "kasir/pegawai resto (celemek)",
+  "petugas_spbu": "petugas SPBU (seragam merah)"
  },
  "people_actions": [
   "bicara",
@@ -109,10 +119,12 @@
   "kesal",
   "ketawa",
   "lari",
+  "main_hp",
   "menatap",
   "menunjuk",
   "nangis",
   "panik",
+  "selfie",
   "sorak",
   "tidur"
  ],
@@ -249,7 +261,7 @@
  },
  "scenes": {
   "jalan_jakarta": {
-   "desc": "Jalan kota Jakarta untuk adegan narik ojol: jalan raya dengan mobil, angkot, bus, motor; trotoar dengan toko di depan kamera (params.toko); ikon Jakarta opsional (Monas jauh, KRL layang, JPO); bisa macet; lingkungan kota (gedung) atau kampung (rumah rendah). Lingkungan sepi = pinggiran tanpa gedung (semak, pohon, bukit). Detail: kabel listrik, kucing, jemuran (kampung), uap warteg, pejalan kaki (berpayung saat hujan).",
+   "desc": "Jalan kota Jakarta untuk adegan narik ojol: jalan raya dengan mobil, angkot, bus, motor; trotoar dengan toko di depan kamera (params.toko); ikon Jakarta opsional (Monas jauh, KRL layang, JPO); bisa macet; lingkungan kota (gedung) atau kampung (rumah rendah). Lingkungan sepi = pinggiran tanpa gedung (semak, pohon, bukit). Detail: kabel listrik, kucing, jemuran (kampung), uap warteg, pejalan kaki (berpayung saat hujan). Toko resto/boba = antrean ojol nunggu pesanan di depan konter PICKUP ONLINE; masjid = teras masjid tempat ojol berteduh/istirahat; tambal_ban = lapak tambal ban pinggir jalan; ikon flyover = kolong jalan layang tempat ojol berteduh saat hujan.",
    "params": {
     "time": [
      "siang",
@@ -288,13 +300,18 @@
      "mal",
      "pangkalan",
      "ruko",
-     "kios"
+     "kios",
+     "resto",
+     "boba",
+     "masjid",
+     "tambal_ban"
     ],
     "ikon": [
      "none",
      "monas",
      "krl",
-     "jpo"
+     "jpo",
+     "flyover"
     ],
     "macet": [
      false,
@@ -931,25 +948,36 @@
   }
  },
  "dimas_actions": [
+  "angkut_barang",
   "antar_makanan",
   "bicara",
   "bonceng",
   "diam",
   "dorong_motor",
+  "hitung_uang",
+  "isi_bensin",
   "jatuh",
   "kaget",
   "kesal",
   "lari",
   "main_hp",
+  "makan",
   "malu",
   "menunjuk",
   "motor",
   "nangis",
+  "ngelap_keringat",
+  "ngetem",
   "nunggu",
+  "nyari_alamat",
   "panik",
   "senang",
+  "serah_makanan",
+  "tambal_ban",
+  "telepon",
   "tepok_jidat",
-  "tidur"
+  "tidur",
+  "tidur_motor"
  ],
  "comedy_events": {
   "kaget": "Dimas lompat kaget + tanda seru merah + bunyi",

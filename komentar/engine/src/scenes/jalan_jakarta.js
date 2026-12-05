@@ -4,11 +4,13 @@
 import * as THREE from 'three';
 import {toon, box, cyl, sign, paintTex, ground, lampPost, rng} from '../kit.js';
 import * as P from '../props.js';
+import * as O from '../ojol.js';
 import {nightSky, clouds, skyLight} from './common.js';
 import {atmos, lightWeather, cat, jemuran, kabel, steam, walkers} from './atmos.js';
 
 const SHOPS = {minimarket: ['MINIMARKET 24 JAM', '#2f6db3', '#c43d32'], warteg: ['WARTEG BAHARI', '#4f8a4a', '#f2c12e'], pasar: ['PASAR', '#c4793d', '#fff4dc'], stasiun: ['STASIUN', '#c43d32', '#fff4dc'],
-  halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc'], pangkalan: ['PANGKALAN OJOL', '#2f9e4f', '#fff4dc'], ruko: ['RUKO SENTOSA', '#c4793d', '#fff4dc'], kios: ['KIOS PULSA', '#e0533d', '#fff4dc']};
+  halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc'], pangkalan: ['PANGKALAN OJOL', '#2f9e4f', '#fff4dc'], ruko: ['RUKO SENTOSA', '#c4793d', '#fff4dc'], kios: ['KIOS PULSA', '#e0533d', '#fff4dc'],
+  resto: ['AYAM GEPREK JUARA', '#e0533d', '#fff4dc'], boba: ['BOBA KEKINIAN', '#7a4f73', '#fff4dc'], masjid: ['MASJID AL-IKHLAS', '#2f9e4f', '#fff4dc'], tambal_ban: ['TAMBAL BAN 24 JAM', '#2b2b2e', '#f2c12e']};
 
 export function build(ctx) {
   const {ox, params, G, since, addChar} = ctx;
@@ -34,6 +36,25 @@ export function build(ctx) {
   if (key === 'pangkalan') { add(box(6, 0.15, 2.6, '#2f9e4f', {thick: 0.01}), 0, 2.6, -1.8); for (const x of [-2.6, 2.6]) add(box(0.12, 2.5, 0.12, '#555', {thick: 0.005}), x, 1.3, -1.0); for (let i = 0; i < 3; i++) { add(P.motor(['#2f9e4f', '#c43d32', '#2b2b2e'][i]), -2 + i * 2, 0.2, -2.0); addChar({palette: 'ojol', hat: i === 1 ? 'helm' : 'cap', mustache: i === 2, seed: 2360 + i}, ox - 1.6 + i * 2, 0.2, -2.6); } }
   if (key === 'ruko') { add(box(9, 3.4, 5, '#e6d3b0', {thick: 0.02}), 0, 5.9, -5.8); for (let i = 0; i < 3; i++) add(box(2.2, 1.2, 0.06, night ? '#ffe9b0' : '#cfe3ef', {thick: 0.004}), -3 + i * 3, 5.8, -3.27); }
   if (key === 'kios') { add(box(2.6, 1.1, 0.9, '#e0533d'), 2.4, 0.75, -2.4); add(box(2.8, 0.1, 1.2, '#c43d32', {thick: 0.005}), 2.4, 2.4, -2.4); for (const x of [1.2, 3.6]) add(box(0.08, 2.2, 0.08, '#555', {thick: 0.004}), x, 1.3, -1.9); }
+  if (key === 'resto' || key === 'boba') {   // pickup counter with drivers waiting for orders (antre resto)
+    add(box(3.2, 1.1, 0.7, '#f2f0e6', {thick: 0.01}), 2.2, 0.75, -2.7); add(sign('PICKUP ONLINE', 2.6, 0.45, {bg: '#2f9e4f', fg: '#fff4dc', w: 700, h: 120, font: 'bold 84px Arial', border: false}), 2.2, 2.55, -3.05);
+    add(sign('PESANAN #47 ... #12', 2.2, 0.32, {bg: '#163b2a', fg: '#7dff9e', w: 700, h: 100, font: 'bold 64px Arial', border: false}), 2.2, 2.05, -3.05);
+    for (let i = 0; i < 4; i++) { const bg = O.foodBag(key === 'boba' ? 'BOBA' : 'GEPREK'); bg.position.set(ox + 1.2 + i * 0.6, 1.62, -2.6); G.add(bg); }
+    for (let i = 0; i < 3; i++) { add(P.scooter(['#2f9e4f', '#2f9e4f', '#2b2b2e'][i]), -3.4 + i * 1.4, 0.2, -2.2 + (i % 2) * 0.25, 0.25); }
+    for (let i = 0; i < 4; i++) { const c = addChar({palette: 'ojol', hat: i % 2 ? 'helm' : 'cap', mustache: i === 2, glasses: i === 3, seed: 2365 + i}, ox + 1.0 + i * 0.75, 0.2, -2.05 - (i % 2) * 0.25); c.scale.setScalar(0.95); if (i % 2 === 0) { const ph = O.selfiePhone(); ph.position.set(0.085, -0.45, 0.05); c.userData.armR.add(ph); c.userData.armR.rotation.z = 1.2; } }
+  }
+  if (key === 'masjid') {   // terrace with a dome: drivers rest and shelter from rain here
+    add(box(9.4, 0.2, 2.6, '#2f9e4f', {thick: 0.01}), 0, 3.0, -1.9); for (const x of [-4, -1.4, 1.4, 4]) add(cyl(0.14, 0.14, 2.8, '#f2f0e6', {seg: 10, thick: 0.005}), x, 1.6, -0.9);
+    add(box(9, 0.12, 2.4, '#e6dcc4', {thick: 0.004, edges: false}), 0, 0.24, -2.0); const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon('#2f9e4f')); dome.position.set(ox, 4.2, -5.8); G.add(dome);
+    add(cyl(0.05, 0.05, 1.0, '#e6c45a', {seg: 6, thick: 0.002}), 0, 6.1, -5.8);
+    for (let i = 0; i < 2; i++) { const c = addChar({palette: 'ojol', hat: 'none', seed: 2372 + i}, ox - 3 + i * 1.1, 0.3, -2.4); c.userData.pose = {sit: true}; c.position.y = 0.3; }
+  }
+  if (key === 'tambal_ban') {   // roadside tyre-patch stall: compressor, stacked tyres, hand-painted sign
+    add(box(1.2, 0.8, 0.7, '#c43d32', {thick: 0.008}), 2.6, 0.6, -2.2); add(cyl(0.22, 0.22, 0.9, '#e0533d', {seg: 12, thick: 0.004}), 2.6, 1.25, -2.2);
+    for (let i = 0; i < 4; i++) { const tr = cyl(0.36, 0.36, 0.14, '#1f1f24', {seg: 18, thick: 0.006}); add(tr, 3.9, 0.3 + i * 0.15, -2.3); }
+    add(sign('TAMBAL BAN', 1.4, 0.5, {bg: '#f2c12e', fg: '#2b2b2e', w: 400, h: 140, font: 'bold 72px Arial'}), 3.4, 1.4, -1.5);
+    addChar({palette: 'kaos', hat: 'cap', mustache: true, skin: '#a8774e', seed: 2375}, ox + 3.3, 0.2, -2.6);
+  }
   if (key === 'spbu') { add(box(8, 0.3, 4, '#c43d32', {thick: 0.01}), 0, 4.4, -1.4); for (const x of [-2, 2]) add(box(0.8, 1.7, 0.6, '#f2f0e6', {thick: 0.008}), x, 0.95, -1.4); }
   }
   if (sepi) { for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.6 + r() * 0.7, 10, 8), toon(['#4f8a4a', '#5f9e4f', '#3f7a3e'][i % 3])); b.position.set(ox - 20 + i * 1.6 + r(), 0.5, -2.2 - r() * 4); b.scale.y = 0.75; G.add(b); } for (let i = 0; i < 9; i++) add(P.tree(1.2 + r() * 0.6, 2370 + i), -24 + i * 6 + r() * 2, 0.05, -7 - r() * 6); const hill = new THREE.Mesh(new THREE.SphereGeometry(40, 20, 12), toon('#7aa86a')); hill.position.set(ox + 10, -26, -80); G.add(hill); }
@@ -50,6 +71,11 @@ export function build(ctx) {
   let krl = null;
   if (params.ikon === 'krl') { add(box(140, 0.6, 2.4, '#b8b4aa', {thick: 0.01}), 0, 6.5, -12); for (let i = -6; i <= 6; i++) add(box(1, 6.3, 1, '#a8a49a', {thick: 0.01}), i * 10, 3.15, -12);
     krl = new THREE.Group(); for (let i = 0; i < 4; i++) { krl.add(box(9.5, 2.6, 2.4, '#f2f0e6', {x: i * 10, y: 8.1})); krl.add(box(9.5, 0.4, 2.42, '#c43d32', {x: i * 10, y: 7.6, thick: 0.004})); } add(krl, -80, 0, -12); }
+  if (params.ikon === 'flyover') {   // elevated road over the kerb side: drivers shelter underneath when it rains
+    add(box(140, 0.9, 6, '#b8b4aa', {thick: 0.01}), 0, 5.6, 0.6); add(box(140, 0.45, 0.3, '#9a968c', {thick: 0.004}), 0, 6.25, 3.6);
+    for (const x of [-13, -5, 5, 13]) add(box(1.2, 5.2, 1.2, '#a8a49a', {thick: 0.01}), x, 2.6, -2.6);
+    for (let i = 0; i < 3; i++) { add(P.scooter(['#2f9e4f', '#c43d32', '#2f6db3'][i]), -4.6 + i * 1.5, 0.2, -1.5, 0); const c = addChar({palette: i === 1 ? 'kaos' : 'ojol', hat: 'helm', seed: 2378 + i}, ox - 4.4 + i * 1.5, 0.2, -1.0); c.scale.setScalar(0.92); }
+  }
   if (params.ikon === 'jpo') { add(box(2.4, 0.4, 13, '#2f6db3', {thick: 0.01}), 6, 5.6, 4); for (const z of [-2.6, 10.6]) add(box(2.4, 5.4, 1.2, '#7a8a99', {thick: 0.01}), 6, 2.7, z); }
   // traffic: cars, angkot, bus, motors (static in macet, moving otherwise)
   const macet = params.macet === true || params.macet === 'true';
@@ -83,7 +109,7 @@ export function build(ctx) {
     const camZ = o && o.cam ? o.cam.position.z : 99;
     for (const q of traffic) {
       // never let a car/bus drive between the camera and the people when filming the shop side
-      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 0.6); if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
+      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 2.2); /* a bus is 2.5 m wide: keep the camera out of it */ if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
     AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
     kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
