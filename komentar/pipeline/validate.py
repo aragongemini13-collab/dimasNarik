@@ -71,6 +71,32 @@ def clean_episode(ep, n):
     if len(clean) < cfg('shots_min', 9): problems.append(f'jumlah shot {len(clean)} < {cfg("shots_min", 9)}')
     total = sum(len(words(c['text'])) for c in clean)
     if total < cfg('words_min', 130) or total > cfg('words_max', 165) + 10: problems.append(f'jumlah kata {total} (target {cfg("words_min", 130)}-{cfg("words_max", 165)})')
+    # make the picture follow the sentence: obvious words -> matching acting
+    SLEEP = re.compile(r'\b(tidur|pules|ketiduran|ngorok|mendengkur|dengkur|terlelap|ngantuk|alam mimpi|mimpi|istirahat)', re.I)
+    WAKE = re.compile(r'\b(bangun|terbangun|bangunin|membangunkan)\b', re.I)
+    CRY = re.compile(r'\b(nangis|menangis|terharu|berkaca-kaca)', re.I)
+    RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
+    last_pt = None
+    for c in clean:
+        txt = c['text']; p0 = c.get('people') or {}; d0 = c.get('dimas')
+        riding = bool(d0) and d0.get('action') in ('bonceng', 'motor', 'antar_makanan')
+        if d0 and RIDE.search(txt) and c['scene'] == 'jalan_jakarta' and c.get('focus') in ('motor', 'jalan') and d0.get('action') in ('diam', 'bicara', 'senang', 'kesal'):
+            d0['action'] = 'bonceng' if re.search(r'penumpang|mas|mbak|bapak|ibu', txt, re.I) else 'motor'; riding = True
+        if p0.get('type'): last_pt = p0['type']
+        dimas_sleeps = re.search(r'\bdimas\b[^.!?]*\b(tidur|ketiduran|pules|ngantuk)', txt, re.I)
+        if CRY.search(txt) and (p0.get('count') or (d0 and d0.get('action') == 'bonceng')):
+            p0['action'] = 'nangis'; c['people'] = p0
+        elif SLEEP.search(txt) and not dimas_sleeps and not (WAKE.search(txt) and not re.search(r'mau bangunin|coba bangunin|susah dibangunin', txt, re.I)):
+            if d0 and d0.get('action') == 'bonceng': p0['action'] = 'tidur'; p0.setdefault('count', 0); c['people'] = p0
+            elif not p0.get('count'): c['people'] = {'type': p0.get('type') or last_pt or 'kantoran', 'count': 1, 'action': 'tidur', 'where': p0.get('where')}
+            else: p0['action'] = 'tidur'; c['people'] = p0
+        elif dimas_sleeps and d0 and not riding: d0['action'] = 'tidur'
+    # one passenger look per episode: bonceng shots without a type reuse the type used elsewhere
+    types = [c['people']['type'] for c in clean if (c.get('people') or {}).get('type')]
+    if types:
+        main = max(set(types), key=types.count)
+        for c in clean:
+            if (c.get('dimas') or {}).get('action') == 'bonceng' and not (c.get('people') or {}).get('type'): c['people'] = {**(c.get('people') or {}), 'type': main, 'count': 0}
     out['shots'] = clean
     if clean and not any(e['type'] in ('tepuk', 'krik') for e in clean[-1]['events']):
         clean[-1]['events'].append({'type': 'tepuk', 'at': len(words(clean[-1]['text']))})

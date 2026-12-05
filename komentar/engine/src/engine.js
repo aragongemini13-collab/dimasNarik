@@ -262,6 +262,8 @@ function buildAll() {
         else if (cr.action === 'sorak') { c.userData.armR.rotation.z = 2.7 + Math.sin(ph) * 0.2; c.userData.armL.rotation.z = -2.7 - Math.sin(ph) * 0.2; c.position.y += Math.abs(Math.sin(ph * 0.9)) * 0.12 * (cr.spot.scale || 1); }
         else if (cr.action === 'lari') { const dir = cr.spot.run || [0, 0, -1]; const sp = 2.2 * (cr.spot.scale || 1); c.position.x += dir[0] * el * sp; c.position.z += dir[2] * el * sp; c.position.y += (cr.spot.runY ? cr.spot.runY(c.position.x, c.position.z) : 0) + Math.abs(Math.sin(ph * 1.2)) * 0.08 * (cr.spot.scale || 1); c.userData.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; c.userData.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         else if (cr.action === 'menatap') { c.userData.armR.rotation.z = i % 2 ? 1.2 : 0.3; }
+        else if (cr.action === 'tidur') { c.userData.setFace && c.userData.setFace('tidur'); c.userData.head.rotation.z = 0.28 + Math.sin(t * 1.2 + i) * 0.04; c.userData.talk = 0; }
+        else if (cr.action === 'nangis') { c.userData.setFace && c.userData.setFace('nangis'); c.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.015; }
         else if (cr.action === 'kesal') { c.userData.setFace && c.userData.setFace('kesal'); c.userData.armR.rotation.z = 0.55; c.userData.armL.rotation.z = -0.55; }
         else if (cr.action === 'ketawa') { c.userData.setFace && c.userData.setFace('senang'); c.position.y += Math.abs(Math.sin(ph * 0.8)) * 0.06; }
       });
@@ -279,7 +281,7 @@ function buildAll() {
         const c = D.dm, U = c.userData, act = sc.dimas.action, B = U.base;
         U.update(t, camera.position, 0); c.position.copy(B); c.rotation.z = 0; U.talk = 0; U.sweat.visible = false; U.mark.visible = false;
         const evAt = (type) => { let best = null; for (const e of sc.events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (et <= t && (best === null || et > best)) best = et; } return best; };
-        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal'}[act] || 'normal';
+        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis'}[act] || 'normal';
         let lastT = -1; for (const [type, f] of [['kaget', 'kaget'], ['ketawa', 'senang'], ['kesal', 'kesal'], ['malu', 'malu'], ['jatuh', 'kaget']]) { const et = evAt(type); if (et !== null && et > lastT) { lastT = et; face = f; } }
         U.setFace(face);
         const ph = t * 9;
@@ -292,6 +294,8 @@ function buildAll() {
         if (act === 'tepok_jidat') { U.armR.rotation.z = 2.95; U.head.rotation.z = -0.15; }
         if (act === 'panik') { U.armR.rotation.z = 2.4 + Math.sin(ph) * 0.3; U.armL.rotation.z = -2.4 - Math.sin(ph + 1) * 0.3; c.position.x += Math.sin(t * 5) * 0.06; U.sweat.visible = true; }
         if (act === 'main_hp') U.armL.rotation.z = -0.95;
+        if (act === 'tidur') U.head.rotation.z = 0.3 + Math.sin(t * 1.2) * 0.04;
+        if (act === 'nangis') c.position.y += Math.abs(Math.sin(t * 9)) * 0.015;
         if (act === 'lari') { const dir = (U.spot && U.spot.run) || [1, 0, 0]; const el = Math.max(0, t - a); c.position.x += dir[0] * el * 2.2; c.position.z += dir[2] * el * 2.2; c.position.y += Math.abs(Math.sin(ph * 1.2)) * 0.08; U.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; U.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         const kg = evAt('kaget') ?? (act === 'kaget' ? a + 0.3 : null);
         if (kg !== null && t - kg < 0.6) { c.position.y += Math.sin(Math.min(1, (t - kg) / 0.45) * Math.PI) * 0.35; U.armR.rotation.z = 2.6; U.armL.rotation.z = -2.6; }
@@ -307,7 +311,7 @@ function buildAll() {
           c.position.x = mx + (riding ? 0.12 * sc2 : 0); c.position.z = mz;
           if (riding) { c.position.y = B.y + 0.34 * sc2 + Math.abs(Math.sin(t * 14)) * 0.012; U.armR.rotation.z = 0.95; U.armL.rotation.z = -0.35; }
           else { c.position.y += Math.abs(Math.sin(t * 6)) * 0.03; U.armR.rotation.z = 1.25; U.armL.rotation.z = 0.9; U.sweat.visible = true; }
-          if (U.passenger) { U.passenger.visible = true; U.passenger.userData.update(t, camera.position, 0); U.passenger.position.set(mx - 0.42 * sc2, B.y + 0.38 * sc2 + Math.abs(Math.sin(t * 14 + 1)) * 0.012, mz - 0.12); }
+          if (U.passenger) { U.passenger.visible = true; U.passenger.userData.update(t, camera.position, 0); const pa = sc.people && sc.people.action; if (pa === 'tidur') { U.passenger.userData.setFace('tidur'); U.passenger.userData.head.rotation.z = -0.35 + Math.sin(t * 1.2) * 0.05; } else if (pa === 'kesal') U.passenger.userData.setFace('kesal'); else if (pa === 'ketawa') U.passenger.userData.setFace('senang'); else if (pa === 'panik') U.passenger.userData.setFace('kaget'); U.passenger.position.set(mx - 0.42 * sc2, B.y + 0.38 * sc2 + Math.abs(Math.sin(t * 14 + 1)) * 0.012, mz - 0.12); }
         }
       }
       D.bubbles.forEach((b) => {

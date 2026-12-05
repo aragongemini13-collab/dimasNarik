@@ -125,7 +125,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     head.add(flat(fringe.reverse(), P.hair, 0.01, 0.012, seed + 11));
   }
   // faces: normal (calm half-lidded eyes + tiny smile), kaget, kesal, senang, malu (normal + blush)
-  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group()};
+  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group()};
   const line = (g, pts, w = 0.008) => { for (let i = 0; i < pts.length - 1; i++) { const q = stick(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w); q.position.z = 0.025; g.add(q); } };
   for (const ex of [-0.11, 0.11]) {
     for (const g of [F.normal, F.kesal]) {
@@ -138,14 +138,20 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     line(F.kesal, [[ex + 0.07 * Math.sign(ex), 0.12], [ex - 0.06 * Math.sign(ex), 0.06]], 0.013);
   }
   line(F.normal, circlePts(0, -0.11, 0.06, 0.035, 10, Math.PI * 1.15, Math.PI * 1.85));
+  for (const ex of [-0.11, 0.11]) { line(F.tidur, circlePts(ex, 0.0, 0.055, 0.03, 9, Math.PI * 1.1, Math.PI * 1.9), 0.012); line(F.nangis, circlePts(ex, 0.02, 0.055, 0.03, 9, Math.PI * 1.1, Math.PI * 1.9), 0.012); F.nangis.add(flat([[ex - 0.02, -0.04], [ex + 0.02, -0.04], [ex + 0.03, -0.16], [ex, -0.2], [ex - 0.03, -0.16]], '#8fd3ff', 0.03, 0.006, seed + 80)); }
+  F.tidur.add(flat(circlePts(0.02, -0.13, 0.03, 0.02, 10), '#7a2f35', 0.03, 0.006, seed + 81));
+  line(F.nangis, circlePts(0, -0.17, 0.06, 0.035, 10, Math.PI * 0.15, Math.PI * 0.85));
   line(F.kesal, [[-0.06, -0.13], [0.06, -0.13]], 0.009);
   F.kaget.add(flat(circlePts(0, -0.15, 0.04, 0.055, 16), '#7a2f35', 0.03, 0.01, seed + 52));
   F.senang.add(flat([[-0.09, -0.08], [0.09, -0.08], ...circlePts(0, -0.08, 0.09, 0.09, 12, Math.PI * 2, Math.PI)], '#7a2f35', 0.03, 0.01, seed + 53));
   const blushG = new THREE.Group(); for (const ex of [-0.2, 0.2]) blushG.add(flat(circlePts(ex, -0.08, 0.06, 0.035, 14), '#f08a8a', 0.021, 0.0, seed + 54));
   const sweat = flat([[0, 0.09], [0.045, -0.01], ...circlePts(0, -0.02, 0.045, 0.045, 10, 0, -Math.PI)], '#8fd3ff', 0.04, 0.01, seed + 55); sweat.position.set(0.33, 0.12, 0);
   const mark = new THREE.Group(); mark.add(flat([[-0.03, 0.62], [0.03, 0.62], [0.018, 0.4], [-0.018, 0.4]], '#e0533d', 0.05, 0.012, seed + 56), flat(circlePts(0, 0.34, 0.028), '#e0533d', 0.05, 0.012, seed + 57));
-  for (const g of Object.values(F)) head.add(g); head.add(blushG, sweat, mark);
-  const setFace = (name = 'normal') => { const f = name === 'malu' ? 'normal' : name; for (const [k, g] of Object.entries(F)) g.visible = k === (F[f] ? f : 'normal'); blushG.visible = name === 'malu'; };
+  const zzz = new THREE.Group();   // floating Z Z Z while sleeping
+  [[0.36, 0.32, 0.07], [0.48, 0.48, 0.09], [0.62, 0.68, 0.11]].forEach(([x, y, z2], i) => { const zg = flat([[x - z2, y + z2], [x + z2, y + z2], [x + z2, y + z2 * 0.6], [x - z2 * 0.3, y - z2 * 0.6], [x + z2, y - z2 * 0.6], [x + z2, y - z2], [x - z2, y - z2], [x - z2, y - z2 * 0.6], [x + z2 * 0.3, y + z2 * 0.6], [x - z2, y + z2 * 0.6]], '#ffffff', 0.05, 0.014, seed + 90 + i); zzz.add(zg); });
+  zzz.visible = false;
+  for (const g of Object.values(F)) head.add(g); head.add(blushG, sweat, mark, zzz);
+  const setFace = (name = 'normal') => { const f = name === 'malu' ? 'normal' : name; for (const [k, g] of Object.entries(F)) g.visible = k === (F[f] ? f : 'normal'); blushG.visible = name === 'malu'; zzz.visible = name === 'tidur'; };
   setFace('normal'); sweat.visible = false; mark.visible = false;
   // talking mouth (opens with root.userData.talk)
   const mouth = flat(circlePts(0, 0, 0.055, 0.045, 16), '#7a2f35', 0.03, 0.008, seed + 22);
@@ -231,6 +237,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     const syl = Math.max(0, Math.sin(t * 17 + phase)) * (0.55 + 0.45 * Math.sin(t * 5.3 + phase));
     mouth.scale.y = talk > 0.01 && F.normal.visible ? 0.15 + 0.85 * syl * talk : 0.001;
     sweat.position.y = 0.12 - ((t * 0.6 + phase) % 1) * 0.12;
+    if (zzz.visible) { const u = (t * 0.5 + phase) % 1; zzz.position.set(u * 0.08, u * 0.12, 0); zzz.children.forEach((zc, i) => { zc.scale.setScalar(0.8 + 0.2 * Math.sin(t * 3 + i)); }); }
     head.rotation.x = talk * Math.sin(t * 6 + phase) * 0.04;
     armL.rotation.z += talk * (0.25 + Math.sin(t * 3.1 + phase) * 0.25);
     // turn toward camera, clamped yaw

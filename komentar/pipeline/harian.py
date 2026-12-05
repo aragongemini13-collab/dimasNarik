@@ -199,7 +199,15 @@ if MODE in ('auto', 'render'):
         fixed = old_script_texts()
         log('Suara sudah ada tapi naskah 3D belum; ' + ('memakai kalimat dari script lama.' if fixed else 'naskah baru dibuat (pastikan rekaman sesuai!).'))
         ep = write_script(fixed)
-    else: ep = json.load(open(ep_path(n, 'episode.json')))
+    else:
+        ep = json.load(open(ep_path(n, 'episode.json')))
+        try:   # re-apply the latest acting/sync rules to an already written script (text unchanged)
+            fresh, _ = clean_episode(ep, n)
+            for k in ep:
+                if k not in fresh: fresh[k] = ep[k]
+            if [x['text'] for x in fresh['shots']] == [x['text'] for x in ep['shots']]:
+                ep = fresh; json.dump(ep, open(ep_path(n, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
+        except Exception as e: log('refresh naskah dilewati:', e)
     if voice.get('local'): set_status(n, status='siap_video', voice_mode='local', voice_file_id=None, note=ep.get('note', ''), **{**info, 'title': ep['title']})
     else: set_status(n, status='siap_video', voice_mode='drive', voice_file_id=voice['id'], voice_file_name=voice['name'], note=ep.get('note', ''), **{**info, 'title': ep['title']})
 else:   # full: TTS

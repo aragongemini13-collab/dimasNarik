@@ -104,15 +104,17 @@
   "cici_mei": "Cici Mei, pemilik toko kelontong, perhitungan tapi baik (tokoh sampingan baru)"
  },
  "people_actions": [
-  "diam",
   "bicara",
-  "menunjuk",
-  "panik",
-  "lari",
-  "sorak",
-  "menatap",
+  "diam",
   "kesal",
-  "ketawa"
+  "ketawa",
+  "lari",
+  "menatap",
+  "menunjuk",
+  "nangis",
+  "panik",
+  "sorak",
+  "tidur"
  ],
  "global_events": {
   "guncang": "kamera berguncang",
@@ -942,10 +944,12 @@
   "malu",
   "menunjuk",
   "motor",
+  "nangis",
   "nunggu",
   "panik",
   "senang",
-  "tepok_jidat"
+  "tepok_jidat",
+  "tidur"
  ],
  "comedy_events": {
   "kaget": "Dimas lompat kaget + tanda seru merah + bunyi",

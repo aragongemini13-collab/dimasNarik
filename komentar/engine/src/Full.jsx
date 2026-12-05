@@ -106,7 +106,9 @@ const Scene = ({frame, fps}) => {
 // word-by-word captions (Rick style): word times weighted by word length inside each sentence
 const WORDS = [];
 for (const s of timing.shots) {
-  const ws = s.text.split(/\s+/); const wt = ws.map((w) => w.replace(/[^A-Za-z0-9']/g, '').length + 2); const tot = wt.reduce((a, b) => a + b, 0);
+  const ws = s.text.split(/\s+/);
+  if (s.wt && s.wt.length === ws.length) { ws.forEach((w, i) => WORDS.push({w, a: s.wt[i][0], b: i + 1 < ws.length ? Math.min(s.wt[i + 1][0], s.wt[i][1] + 0.35) : s.wt[i][1] + 0.2, who: s.speaker || 'narator'})); continue; }
+  const wt = ws.map((w) => w.replace(/[^A-Za-z0-9']/g, '').length + 2); const tot = wt.reduce((a, b) => a + b, 0);
   let acc = 0; ws.forEach((w, i) => { const a = s.start + (s.end - s.start) * acc / tot; acc += wt[i]; WORDS.push({w, a, b: s.start + (s.end - s.start) * acc / tot, who: s.speaker || 'narator'}); });
 }
 // caption colour per speaker so viewers know who is talking
@@ -164,7 +166,7 @@ const EndCard = ({t}) => {
   return (
     <AbsoluteFill style={{backgroundColor: '#2f86d6', opacity: k, alignItems: 'center', justifyContent: 'center', gap: 24, display: 'flex', flexDirection: 'column'}}>
       <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 92, color: '#fff6dc', lineHeight: 1, WebkitTextStroke: '6px #1a1414', paintOrder: 'stroke fill', transform: `scale(${0.85 + 0.15 * k})`}}>DIMAS NARIK</div>
-      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>{EPISODE.comment ? 'Punya keresahan? Tulis di komentar, nanti Dimas bales!' : `Bersambung ke Episode ${(Number(EPISODE.ep) || 0) + 1}!`}</div>
+      <div style={{fontFamily: '"Arial Black", Arial', fontSize: 32, color: '#1a1414', background: '#f2c12e', padding: '12px 26px', borderRadius: 18, border: '4px solid #1a1414', textAlign: 'center', maxWidth: '80%'}}>{EPISODE.savings ? `Bersambung ke Episode ${(Number(EPISODE.ep) || 0) + 1}! Komen tempat narik besok ya!` : 'Punya keresahan? Tulis di komentar, nanti Dimas bales!'}</div>
       <div style={{marginTop: 8, background: '#1a1414', color: '#fff6dc', borderRadius: 999, padding: '14px 32px', fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 32}}>Ikuti @dimasnarik</div>
     </AbsoluteFill>
   );

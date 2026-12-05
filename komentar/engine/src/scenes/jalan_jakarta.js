@@ -75,12 +75,15 @@ export function build(ctx) {
   const kucing = cat(['#d98b3a', '#2b2b2e', '#f2f0e6'][Math.floor(r() * 3)]); add(kucing, -2.2, 0.2, -1.0, 0.4);
   const jem = kampung ? jemuran(4, 2380) : null; if (jem) add(jem, -10, 0.2, -2.6);
   const stm = (key === 'warteg' || key === 'pasar') ? steam(G, ox + 0.4, 1.4, -2.6) : null;
-  const walk = sepi ? null : walkers(G, ox, -1.0, 3, 2390, {rainy: AT.rainy});
+  const walk = sepi ? null : walkers(G, ox, -2.5, 3, 2390, {rainy: AT.rainy});
   const update = (t, key2, o) => {
     const kl = since('klakson', t); const jolt = kl !== null && t - kl < 0.6 ? Math.sin((t - kl) * 40) * 0.05 : 0;
     const red = since('lampu_merah', t) !== null || macet;
     lamps.forEach((l, i) => { l.visible = red ? i === 0 : i === 2; });
-    for (const q of traffic) { let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.1, 0.45 + jolt, q.lane); }
+    const camZ = o && o.cam ? o.cam.position.z : 99;
+    for (const q of traffic) {
+      // never let a car/bus drive between the camera and the people when filming the shop side
+      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 0.6); if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.1, 0.45 + jolt, q.lane); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
     AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
     kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;

@@ -156,6 +156,13 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 9. Bersambung — progres target + pancingan kecil, lalu text DIAKHIRI ajakan komentar persis: "Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"
 Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
 
+== GAMBAR HARUS SAMA DENGAN KALIMAT (WAJIB) ==
+Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan menggambarkan persis kejadian di kalimatnya:
+- Siapa melakukan apa: dimas.action + people (type, action). Mis. "penumpangnya pules di belakang" → dimas.action "bonceng" + people {{type penumpang, count 0, action "tidur"}}; "Dimas bangunin penumpang" → dimas.action "bicara"/"panik" + people {{count 1, action "tidur"}}; "terharu" → people.action "nangis"; "kaget" → event kaget pada kata itu.
+- Di mana: scene + focus + params sesuai tempat yang disebut (jalan raya → jalan_jakarta, gang → gang, kos → kos, warung → warung, kantor/kelurahan → kantor_pelayanan) dan field place.
+- Kapan: event/bubble "at" diarahkan ke kata yang memicu kejadian itu (mis. "at" kata "bocor" untuk event kaget).
+- Saat Dimas sedang mengantar penumpang, gunakan bonceng di jalan_jakarta (focus motor/jalan), bukan berdiri di trotoar.
+
 == TAMPILAN LAYAR PER SHOT ==
 - headline (maks 4 kata, huruf besar, tanpa titik) yang menggambarkan KEJADIAN di shot itu (mis. "DIHADANG DI PINTU", "BENSIN TINGGAL SETETES"); jangan sama dengan shot sebelumnya; JANGAN tulis nama tahap seperti "Awal Cerita"/"Makin Parah" dan JANGAN tulis "DIMAS NARIK". Jangan isi field badge.
 - place (opsional, nama tempat singkat, mis. "Stasiun Manggarai" boleh nama tempat umum Jakarta).
@@ -169,7 +176,7 @@ Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru
 - dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor). dimas.baju: ojol|kaos|kemeja|batik|celemek|jashujan|pengantin (ojol saat narik, kaos santai di kos, kemeja urusan resmi, batik ketemu keluarga Sari, celemek saat jualan, jashujan saat hujan di motor, pengantin saat menikah). Helm otomatis dipakai saat naik motor. dimas.where = salah satu focus scene (opsional).
 - Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos, gang sempit pakai scene gang. Cuaca bervariasi: cerah, terik, mendung, gerimis, hujan, badai, banjir, berangin, pelangi, berkabut. Waktu berjalan maju.
 - Penumpang tidak boleh selalu sama: mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Figuran: parkir, ondel_ondel, pedagang, pengamen, satpam. Tokoh sampingan baru boleh dipakai berulang: mpok_atun, ucup, pak_rt, mang_ujang, cici_mei.
-- people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])}; count 0-5 (tokoh tetap count 1).
+- people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])} (tidur = mata terpejam + Zzz; nangis = air mata; untuk penumpang bonceng, action ini dipakai penumpang di jok belakang); count 0-5 (tokoh tetap count 1).
 - bubbles (maks 2 per shot, maks 6 kata): who = dimas|orang|semua; "orang" butuh people.count >= 1. Pakai untuk chat/telepon pendek juga (Dimas action main_hp + bubble isi pesan).
 - events komedi: {'; '.join(f'{k} = {v}' for k, v in cat['comedy_events'].items())}; plus guncang, kilat.
 - motion: {'|'.join(cat['motions'])}; mood: {'|'.join(cat['moods'])}; sfx (maks 3): {'|'.join(cat['sfx'])}
