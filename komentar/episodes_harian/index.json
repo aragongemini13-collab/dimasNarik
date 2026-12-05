@@ -13,13 +13,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-010"
   },
   "11": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "local",
    "note": "penumpang ketiduran di sudirman tip sembilan puluh lima",
    "title": "PENUMPANG TIDUR",
    "sheet_row": 12,
-   "updated": "2026-12-05 01:57:30",
-   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/6"
+   "updated": "2026-12-05 02:07:35",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/6",
+   "voice_file_id": null
   }
  }
 }
