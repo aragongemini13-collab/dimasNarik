@@ -33,7 +33,8 @@
    "dimas": {
     "action": "bonceng",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "PENUMPANG TIDUR",
    "place": "Jalan Sudirman",
@@ -74,7 +75,8 @@
    "dimas": {
     "action": "bonceng",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "ORDERAN SUDIRMAN",
    "place": "Gedung Perkantoran Sudir",
@@ -115,13 +117,28 @@
     {
      "type": "krik",
      "at": 9.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
+    },
+    {
+     "type": "keringat",
+     "at": 1
     }
    ],
    "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "tidur",
+    "where": null
+   },
    "dimas": {
-    "action": "panik",
+    "action": "bonceng",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "TUJUAN KELEWATAN",
    "place": "Simpang Susun Semanggi",
@@ -131,13 +148,7 @@
      "text": "Mas, bangun Mas...",
      "at": 6.0
     }
-   ],
-   "people": {
-    "type": "kantoran",
-    "count": 1,
-    "action": "tidur",
-    "where": null
-   }
+   ]
   },
   {
    "key": "makin_parah",
@@ -163,13 +174,22 @@
     {
      "type": "tepuk",
      "at": 0
+    },
+    {
+     "type": "kesal",
+     "at": 0
+    },
+    {
+     "type": "keringat",
+     "at": 2
     }
    ],
    "signs": [],
    "dimas": {
-    "action": "tepok_jidat",
+    "action": "bonceng",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "BABLAS SAMPAI BLOK M",
    "place": "Kawasan Blok M",
@@ -179,7 +199,13 @@
      "text": "Jauh banget nyasarnya!",
      "at": 10.0
     }
-   ]
+   ],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "tidur",
+    "where": null
+   }
   },
   {
    "key": "usaha",
@@ -202,7 +228,8 @@
    "dimas": {
     "action": "bonceng",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "PUTAR BALIK PELAN",
    "place": "Jalan Senopati",
@@ -249,7 +276,8 @@
    "dimas": {
     "action": "kaget",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "TIDUR PALING NYENYAK",
    "place": "Apartemen Semanggi",
@@ -291,7 +319,8 @@
    "dimas": {
     "action": "senang",
     "where": null,
-    "baju": "ojol"
+    "baju": "ojol",
+    "muatan": "kardus"
    },
    "headline": "TIP LEMBURAN MASUK",
    "place": "Lobi Apartemen",
@@ -331,7 +360,8 @@
    "dimas": {
     "action": "senang",
     "where": null,
-    "baju": "kaos"
+    "baju": "kaos",
+    "muatan": "kardus"
    },
    "headline": "REZEKI TIDUR PULES",
    "place": "Kos Dimas",
@@ -364,7 +394,8 @@
    "dimas": {
     "action": "main_hp",
     "where": null,
-    "baju": "kaos"
+    "baju": "kaos",
+    "muatan": "kardus"
    },
    "headline": "BESOK NYASAR LAGI",
    "place": "Kos Dimas",
