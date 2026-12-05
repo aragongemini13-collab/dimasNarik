@@ -25,6 +25,11 @@ on:
         options: [tts, upload_mp3]
       akun: {description: 'Akun yang komen (tanpa @)', required: false, default: ''}
       komentar: {description: 'Komentar yang dipilih (tempat narik berikutnya). Kosong = tanpa komentar', required: false, default: ''}
+      bersambung:
+        description: 'Konflik bersambung: otomatis (lanjut kalau belum selesai), baru (mulai konflik baru), tidak'
+        type: choice
+        options: [otomatis, baru, tidak]
+        default: otomatis
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
 permissions:
   contents: write
@@ -65,6 +70,7 @@ jobs:
           IN_SUARA: ${{ inputs.suara }}
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
+          IN_BERSAMBUNG: ${{ inputs.bersambung }}
         run: python3 pipeline/harian.py
       - name: Simpan naskah ke repo
         run: 'bash pipeline/commit.sh "harian: episode ${{ steps.h.outputs.ep }} (naskah/status)"'

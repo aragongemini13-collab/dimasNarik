@@ -61,6 +61,23 @@ komen_in = re.sub(r'\s+', ' ', (os.environ.get('IN_KOMENTAR') or '').strip())[:3
 COMMENT = {'akun': re.sub(r'[^\w.]', '', akun_in)[:30] or 'netizen', 'text': komen_in} if komen_in else None
 if COMMENT: log(f"Komentar dipilih: @{COMMENT['akun']}: {COMMENT['text']}")
 CTA = 'Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!'
+KMAX = 3   # a running conflict lasts at most this many parts
+BERSAMBUNG = (os.environ.get('IN_BERSAMBUNG') or 'otomatis').strip().lower()
+def konflik_state():
+    """Continue the previous episode's unresolved conflict, or open a new one (Part 1)."""
+    if BERSAMBUNG in ('tidak', 'off', 'no', 'false'): return {'mode': 'off'}
+    p = ep_path(n - 1, 'episode.json')
+    try: prev_ep = json.load(open(p)) if os.path.exists(p) else None
+    except Exception: prev_ep = None
+    k = (prev_ep or {}).get('konflik')
+    if not k or k.get('selesai') or BERSAMBUNG == 'baru': return {'mode': 'baru', 'part': 1}
+    part = int(k.get('part') or 1) + 1
+    ring = ' '.join(x['text'] for x in prev_ep['shots'])[:500]
+    return {'mode': 'tutup' if part >= KMAX else 'lanjut', 'part': part, 'judul': k.get('judul'), 'lawan': k.get('lawan'), 'cliff': k.get('cliff'), 'ringkasan': ring}
+KONF = konflik_state()
+if KONF['mode'] != 'off':
+    log(f"Konflik bersambung: {KONF['mode']} part {KONF['part']}" + (f" ({KONF.get('judul')})" if KONF.get('judul') else ''))
+    phase = 'Ikuti bagian KONFLIK BERSAMBUNG di bawah.'
 ARC = {'phase': phase, 'history': [f"Ep {_num(g(r, 'episode'))}: [{g(r, 'judul')}] {g(r, 'tema')} | teaser: {g(r, 'teaser') or '-'} | saldo akhir: {rupiah(g(r, 'akhir'))}" for r in rows[max(0, idx - 4):idx]]}
 
 def find_voice():
@@ -113,7 +130,7 @@ def write_script(fixed=None):
     os.environ.setdefault('AB_WORDS_MIN', '100'); os.environ.setdefault('AB_WORDS_MAX', '155'); os.environ.setdefault('AB_SHOTS_MIN', '9'); os.environ.setdefault('AB_SHOTS_MAX', '9')
     ep, problems, fb, raw = None, [], '', {}
     for attempt in range(3):
-        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed, COMMENT), json_mode=True, temperature=0.9)
+        txt, _ = gemini.generate(compose_harian(EP, ARC, fb, fixed, COMMENT, KONF), json_mode=True, temperature=0.9)
         try: raw = gemini.parse_json(txt); ep, problems = clean_episode(raw, n)
         except Exception as e: fb = f'JSON/struktur salah: {e}'; log(fb); continue
         if fixed:
@@ -132,13 +149,28 @@ def write_script(fixed=None):
     for sh in ep['shots']:
         sh.pop('badge', None)
         if re.fullmatch(STAGES, str(sh.get('headline', '')).strip(), re.I): sh.pop('headline')
+    k = ep.get('konflik')
+    if KONF['mode'] == 'off': ep.pop('konflik', None); k = None
+    elif k is not None or KONF['mode'] != 'baru':
+        k = k or {'judul': KONF.get('judul') or ep['title'], 'lawan': KONF.get('lawan') or '', 'selesai': False, 'cliff': ''}
+        if KONF['mode'] in ('lanjut', 'tutup') and KONF.get('judul'): k['judul'] = KONF['judul']; k['lawan'] = k.get('lawan') or KONF.get('lawan') or ''
+        k['part'] = KONF['part']
+        if KONF['mode'] == 'tutup' or not k.get('cliff'): k['selesai'] = True
+        if k['selesai']: k['cliff'] = ''
+        ep['konflik'] = k
+    hang = bool(k and not k['selesai'])
     if fixed: ep['shots'][0]['badge'] = f'Episode {n}'
     else:
         fix_episode_wording(ep)
         last = ep['shots'][-1]
-        if 'komen' not in last['text'].lower(): last['text'] = last['text'].rstrip() + ' ' + CTA
+        if hang:
+            last['text'] = re.sub(r'\s*(besok dimas cari orderan di mana ya\?.*)$', '', last['text'].rstrip(), flags=re.I) + f" Part {terbilang(k['part'] + 1)} besok: {k['cliff']}"
+        elif 'komen' not in last['text'].lower(): last['text'] = last['text'].rstrip() + ' ' + CTA
+    if k: ep['shots'][0]['badge'] = f"Episode {n} · Part {k['part']}"; ep['thumbnail']['sub'] = f"Part {k['part']}" + (' (tamat)' if k['selesai'] and k['part'] > 1 else '')
+    if hang:
+        for ck in ('tiktok', 'instagram'): ep['captions'][ck] = re.sub(r'Komen tempat orderan berikutnya!?', 'Tebak di komentar, besok part ' + str(k['part'] + 1) + '!', ep['captions'][ck])
     if COMMENT: ep['comment'] = COMMENT
-    ep['outro'] = {'main': 'BESOK NARIK KE MANA?', 'cta': 'KOMEN DI BAWAH!'}
+    ep['outro'] = {'main': f"PART {k['part'] + 1} BESOK:", 'cta': 'TEBAK DI KOMENTAR!'} if hang else {'main': 'BESOK NARIK KE MANA?', 'cta': 'KOMEN DI BAWAH!'}
     d = ep_path(n); os.makedirs(d, exist_ok=True)
     json.dump(ep, open(os.path.join(d, 'episode.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(d, 'SHOTS.txt'), 'w').write('\n'.join(f"{s['key']} | {s['text']}" for s in ep['shots']) + '\n')

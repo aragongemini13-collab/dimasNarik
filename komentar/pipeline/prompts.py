@@ -127,7 +127,30 @@ Aksi Dimas yang menggambarkan kegiatan itu: ngetem (duduk di motor parkir sambil
 """
 
 
-def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None):
+def konflik_block(k, n):
+    """Running conflict across episodes (format: bersambung + cliffhanger), Dimas-specific content."""
+    common = """- Konflik = satu masalah besar yang tidak selesai dalam sehari: perseteruan dengan satu tokoh (opang yang selalu mengusir dari stasiun, ojol senior yang suka nyerobot order, pemilik kos yang nagih), ATAU misteri (penumpang misterius yang ninggalin tas, order fiktif berulang dari akun yang sama, siapa yang diam-diam bayarin bensin Dimas). Harus realistis, aman, tanpa kekerasan/SARA, tanpa menuduh orang sungguhan.
+- Tokoh lawan/misteri diperkenalkan dengan field kenalan dan dipakai lagi di part berikutnya (nama & tampilan sama). Pakai suasana "tegang" di 1-2 shot konflik dan jam bila ada lompatan waktu.
+- Misi harian tetap jalan: tetap ada order, pemasukan (money) dan tabungan di shot 7-8.
+- Field konflik di JSON: judul (maks 5 kata), lawan (siapa/apa), selesai (true/false), cliff (pertanyaan penggantung maks 6 kata, diakhiri tanda tanya; kosong kalau selesai)."""
+    if not k or k.get('mode') == 'baru':
+        return f"""== KONFLIK BERSAMBUNG: MULAI PART 1 ==
+Episode ini membuka KONFLIK BARU yang akan berlanjut 2-3 episode.
+{common}
+- Akhiri episode dengan konflik BELUM selesai (selesai false): shot 9 menggantung dan cliff berisi pertanyaan yang bikin penonton penasaran ke part 2.
+"""
+    tutup = k.get('mode') == 'tutup'
+    return f"""== KONFLIK BERSAMBUNG: PART {k['part']} {'(PENUTUP, WAJIB SELESAI)' if tutup else ''} ==
+Lanjutkan konflik "{k['judul']}" (lawan/misteri: {k.get('lawan') or '-'}).
+Ringkasan part sebelumnya: {k.get('ringkasan') or '-'}
+Pertanyaan yang menggantung kemarin: {k.get('cliff') or '-'}
+{common}
+- Shot 1: setelah "Episode {n}." ingatkan kejadian kemarin dalam satu kalimat dengan suasana "kilas_balik", lalu jawab sebagian pertanyaan kemarin.
+- {'Selesaikan konflik di episode ini dengan twist yang memuaskan (selesai true, cliff kosong), lalu kembali ke misi tabungan.' if tutup else 'Naikkan ketegangan dan ungkap jawaban kemarin. Boleh SELESAI di part ini (selesai true) kalau sudah pas; kalau belum, tutup dengan cliff baru (selesai false).'}
+"""
+
+
+def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik=None):
     cat = CATALOG
     n = ep['n']
     tone = 'KOMEDI (puncak lucu, momen haru kecil menjelang akhir)' if n % 2 else 'HARU (puncak menyentuh, tetap ada satu momen lucu di tengah)'
@@ -140,7 +163,8 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None):
                    {"key": "buka", "headline": "BAN BOCOR LAGI", "place": "Stasiun Manggarai", "order": None, "hp": None, "text": "Episode tiga belas. Habis disuruh balik besok, pagi ini Dimas narik lagi dengan semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
                    {"key": "tabungan", "headline": "REZEKI NYANGKUT", "money": "+ Rp 72.000", "text": "Hari ini dapat tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Rezeki nggak ke mana... tapi ke mana ya?", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [], "mood": "hangat", "sfx": ["ding"]}],
                "captions": {"tiktok": "Ban bocor pas lagi rame orderan... besok Dimas ketemu siapa? #DimasNarik Episode 13", "instagram": "...", "youtube_title": "Ban Bocor Pas Rame Orderan #shorts", "youtube_description": "..."},
-               "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"}}
+               "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"},
+               "konflik": {"judul": "Opang Penguasa Stasiun", "lawan": "Bang Codet (opang)", "selesai": False, "cliff": "Siapa yang lapor Bang Codet?"}}
     hist = '\n'.join('  ' + h for h in arc['history']) or '  (awal seri)'
     if comment:
         cm = f'''== KOMENTAR PENONTON YANG DIPILIH (WAJIB jadi penggerak cerita) ==
@@ -152,6 +176,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 '''
     else:
         cm = '== KOMENTAR PENONTON == Tidak ada komentar yang dipilih untuk episode ini; Dimas memilih tempat narik sendiri sesuai inti cerita.\n'
+    kf = konflik_block(konflik, n)
     return f"""{HARIAN_STYLE}
 
 == DATA EPISODE (dari Sheet) ==
@@ -168,6 +193,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 - Nada utama: {tone}
 
 {cm}
+{kf}
 {fixed}{fb}
 == STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
 1. Hook — headline = judul episode. text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
@@ -178,7 +204,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 6. Puncak Cerita — momen paling lucu/apes + 1 PLOT TWIST tak terduga, headline paling heboh.
 7. Hasil Hari Ini — WAJIB field "money" berformat "+ Rp 72.000" atau "- Rp 10.000".
 8. Tabungan Naik/Turun — text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya scene kos, params.tabungan = saldo akhir "Rp 1.200.000"). Bar tabungan di layar otomatis bergerak.
-9. Bersambung — progres target + pancingan kecil, lalu text DIAKHIRI ajakan komentar persis: "Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!"
+9. Bersambung — progres target + kalimat yang menggantung (kalau konflik belum selesai: momen menegangkan yang memancing pertanyaan cliff). JANGAN tulis ajakan komentar atau "Part ... besok", sistem menambahkannya otomatis.
 Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
 
 == GAMBAR HARUS SAMA DENGAN KALIMAT (WAJIB) ==
@@ -193,6 +219,9 @@ Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan mengg
 - place (opsional, nama tempat singkat, mis. "Stasiun Manggarai" boleh nama tempat umum Jakarta).
 - order (maks 2 shot): {{"jemput": "...", "tujuan": "...", "ongkos": "Rp 12.000", "catatan": "maks 8 kata, boleh lucu", "batal": false}}. Tanpa merek aplikasi. Selain itu null.
 - hp (opsional, hanya jika relevan): chat {{"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi|...", "mode": "chat", "pesan": "maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "opsional"}}, telepon {{"mode": "phone", "pesan": "maks 10 kata"}}, video call {{"mode": "videocall", "pesan": "..."}}. Saat hp dipakai, Dimas action main_hp atau diam, tidak sedang naik motor.
+- kenalan (opsional): {{"nama": "BANG JARWO", "peran": "ojol senior, saingan"}} pada shot pertama seorang tokoh penting muncul (nama maks 12 huruf, peran maks 4 kata). Tampil sebagai kartu nama besar. Maks 3 per episode, jangan untuk Dimas.
+- jam (opsional): "12.35" bila waktu penting untuk cerita (lompatan waktu, menunggu lama). Muncul sebagai jam di pojok layar.
+- suasana (opsional): "tegang" (warna dingin, gelap di pinggir, untuk momen konflik/misteri) atau "kilas_balik" (warna sepia + label SEBELUMNYA, untuk mengingat kejadian episode lalu).
 - suara: "perempuan" HANYA bila seluruh text shot itu adalah ucapan langsung tokoh perempuan (Sari/Ibu/Bu Ratmi/dll), selain itu jangan diisi (narator pria).
 
 {OJOL_LIFE}
