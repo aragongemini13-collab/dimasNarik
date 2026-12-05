@@ -119,7 +119,17 @@
   "ibu_bayi": "ibu menggendong bayi",
   "pedagang_sayur": "pedagang sayur bawa keranjang ke pasar",
   "cosplayer": "cosplayer rambut wig biru mencolok, mau ke event",
-  "raka": "RAKA: ojol muda saingan Dimas, kacamata hitam, suka pamer orderan (tokoh tetap)"
+  "raka": "RAKA: ojol muda saingan Dimas, kacamata hitam, suka pamer orderan (tokoh tetap)",
+  "polisi": "polisi lalu lintas (seragam cokelat, rompi stabilo, helm putih, peluit/buku tilang); galak saat razia tapi juga menolong",
+  "dishub": "petugas Dishub (biru, rompi stabilo) razia parkir/ngetem liar",
+  "satpol_pp": "Satpol PP (seragam khaki, baret) penertiban",
+  "hansip": "hansip/linmas kampung (hijau, baret)",
+  "damkar": "petugas pemadam kebakaran (helm kuning)",
+  "copet": "copet/jambret (hoodie, kupluk, masker) kabur bawa tas; selalu ketahuan",
+  "maling_helm": "maling helm di parkiran (hoodie, masker) bawa helm curian",
+  "penipu": "penipu order fiktif (kacamata hitam, senyum licik, pegang HP)",
+  "preman": "preman pasar minta uang keamanan (jaket kulit, kacamata hitam)",
+  "mata_elang": "debt collector \"mata elang\" yang suka nyetop motor di jalan (jaket kulit, pegang HP)"
  },
  "people_actions": [
   "angkat_bahu",
@@ -128,6 +138,8 @@
   "garuk_kepala",
   "hormat",
   "joget",
+  "kabur",
+  "kejar",
   "kesal",
   "ketawa",
   "lari",
@@ -135,6 +147,7 @@
   "marah",
   "melongo",
   "menatap",
+  "mengendap",
   "menunjuk",
   "mikir",
   "nangis",
@@ -144,9 +157,12 @@
   "selebrasi",
   "selfie",
   "sorak",
+  "stop",
   "syukur",
   "tepuk_tangan",
-  "tidur"
+  "tidur",
+  "tilang",
+  "tiup_peluit"
  ],
  "global_events": [
   "bingung",
@@ -167,7 +183,10 @@
   "melongo",
   "ngakak",
   "redup",
+  "sirene",
   "tepuk",
+  "tertangkap",
+  "tilang",
   "uang",
   "zoom"
  ],
@@ -335,7 +354,8 @@
      "tambal_ban",
      "kampus",
      "rumah_sakit",
-     "terminal"
+     "terminal",
+     "pos_polisi"
     ],
     "ikon": [
      "none",
@@ -1178,6 +1198,9 @@
   "marah": "wajah marah + urat kesal + geraman",
   "ngakak": "ketawa ngakak sampai keluar air mata",
   "melongo": "mulut menganga, mata titik + bunyi tuing",
-  "bingung": "wajah bingung satu alis naik"
+  "bingung": "wajah bingung satu alis naik",
+  "sirene": "lampu merah-biru berkedip di layar + bunyi sirene",
+  "tilang": "surat tilang muncul di layar + bunyi peluit",
+  "tertangkap": "cap besar \"TERTANGKAP!\" + bunyi jreng"
  }
 }

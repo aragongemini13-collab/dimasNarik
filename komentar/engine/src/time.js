@@ -35,3 +35,6 @@ export const FREEZE_D = 1.8;
 export const FREEZES = KEYS.flatMap((k) => ((EP[k] || {}).events || []).filter((e) => e && e.type === 'freeze').map((e) => ({t: wordT(k, e.at ?? 0), text: String(e.text || '').slice(0, 44), key: k})));
 export const freezeAt = (t) => FREEZES.find((f) => t >= f.t && t < f.t + FREEZE_D) || null;
 export const holdT = (t) => { const f = freezeAt(t); return f ? f.t : t; };
+
+// times of a global event type across the episode (for screen-space overlays)
+export const eventTimes = (type) => KEYS.flatMap((k) => ((EP[k] || {}).events || []).filter((e) => e && e.type === type).map((e) => wordT(k, e.at ?? 0)));

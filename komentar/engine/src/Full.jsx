@@ -14,7 +14,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import timing from './timing.json';
 import {getWorld, cameraAt, dipAt, flashAt, dimAt, zoomAt, SHOTCFG} from './engine.js';
-import {CUTS, shotAt, EPISODE, holdT, freezeAt, FREEZE_D} from './time.js';
+import {CUTS, shotAt, EPISODE, holdT, freezeAt, FREEZE_D, eventTimes} from './time.js';
 import {SerialOverlays} from './overlays.jsx';
 
 const Vignette = {
@@ -160,6 +160,28 @@ const CommentCard = ({t}) => {
   );
 };
 const T_END = timing.shots[timing.shots.length - 1].end + 0.35;
+// law & order overlays: flashing siren light at the screen edges, a traffic ticket slip, a CAUGHT stamp
+const T_SIRENE = eventTimes('sirene'), T_TILANG = eventTimes('tilang'), T_TANGKAP = eventTimes('tertangkap');
+const since0 = (arr, t, d) => { for (const x of arr) if (t >= x && t < x + d) return t - x; return null; };
+const Police = ({t}) => {
+  const sr = since0(T_SIRENE, t, 2.6), tl = since0(T_TILANG, t, 2.4), tk = since0(T_TANGKAP, t, 2.0);
+  const side = Math.floor(t * 6) % 2;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {sr !== null && <AbsoluteFill style={{opacity: Math.min(1, sr / 0.15, (2.6 - sr) / 0.3) * 0.75, background: side ? 'radial-gradient(ellipse at 0% 50%, rgba(255,40,40,0.85) 0%, rgba(255,40,40,0) 55%)' : 'radial-gradient(ellipse at 100% 50%, rgba(40,100,255,0.85) 0%, rgba(40,100,255,0) 55%)'}} />}
+      {tl !== null && (() => { const k = Math.min(1, tl / 0.3), out = Math.min(1, (2.4 - tl) / 0.25); return (
+        <div style={{position: 'absolute', right: '7%', top: '22%', width: 300, transform: `translateX(${(1 - k) * 420}px) rotate(5deg)`, opacity: out, background: '#fbf3dc', border: '5px solid #1a1414', borderRadius: 8, padding: '14px 18px', boxShadow: '8px 8px 0 #1a1414', fontFamily: 'Arial', color: '#1a1414'}}>
+          <div style={{fontFamily: '"Arial Black", Arial', fontSize: 34, color: '#c43d32', borderBottom: '4px solid #1a1414', paddingBottom: 6}}>SURAT TILANG</div>
+          {['Nama: DIMAS', 'Pelanggaran: ......', 'Denda: Rp ......'].map((x) => <div key={x} style={{fontSize: 24, fontWeight: 700, marginTop: 8}}>{x}</div>)}
+        </div>); })()}
+      {tk !== null && (() => { const k = Math.min(1, tk / 0.18), out = Math.min(1, (2.0 - tk) / 0.25); return (
+        <div style={{position: 'absolute', left: 0, right: 0, top: '30%', display: 'flex', justifyContent: 'center', opacity: out}}>
+          <div style={{transform: `rotate(-10deg) scale(${2.2 - 1.2 * k})`, border: '10px solid #c43d32', color: '#c43d32', borderRadius: 18, padding: '10px 30px', fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 92, background: 'rgba(251,243,220,0.85)'}}>TERTANGKAP!</div>
+        </div>); })()}
+    </AbsoluteFill>
+  );
+};
+
 // freeze-frame caption: washed-out still + a hand-placed label, like a sitcom freeze
 const Freeze = ({t}) => {
   const f = freezeAt(t); if (!f) return null;
@@ -222,6 +244,7 @@ export const Full = () => {
       <AbsoluteFill style={{backgroundColor: '#140e10', opacity: dimAt(frame / fps)}} />
       <AbsoluteFill style={{backgroundColor: '#f6ecd6', opacity: dip}} />
       <AbsoluteFill style={{backgroundColor: '#fffaf0', opacity: flashAt(frame / fps)}} />
+      {!CLEAN && <Police t={frame / fps} />}
       {!CLEAN && <Freeze t={frame / fps} />}
       {!CLEAN && <Overlay t={frame / fps} />}
       {!CLEAN && <SerialOverlays t={frame / fps} />}
