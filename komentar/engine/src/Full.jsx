@@ -160,9 +160,20 @@ const CommentCard = ({t}) => {
   );
 };
 const T_END = timing.shots[timing.shots.length - 1].end + 0.35;
+const KONF = EPISODE.konflik && !EPISODE.konflik.selesai ? EPISODE.konflik : null;
 const EndCard = ({t}) => {
   if (t < T_END) return null;
   const k = Math.min(1, (t - T_END) / 0.35);
+  if (KONF) {   // cliffhanger card: the conflict continues in the next part
+    const q = Math.min(1, Math.max(0, (t - T_END - 0.35) / 0.4));
+    return (
+      <AbsoluteFill style={{backgroundColor: '#120d0e', opacity: k, alignItems: 'center', justifyContent: 'center', display: 'flex', flexDirection: 'column', gap: 14, padding: '0 8%', textAlign: 'center'}}>
+        <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 58, color: '#f2c12e', transform: `scale(${0.85 + 0.15 * k})`}}>PART {(KONF.part || 1) + 1} BESOK:</div>
+        <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 74, lineHeight: 1.05, color: '#fff6dc', opacity: q, transform: `translateY(${(1 - q) * 30}px)`}}>{String(KONF.cliff || 'Apa yang terjadi?').toUpperCase()}</div>
+        <div style={{marginTop: 26, fontFamily: '"Arial Black", Arial', fontSize: 30, color: '#1a1414', background: '#f2c12e', padding: '10px 24px', borderRadius: 16, border: '4px solid #1a1414', opacity: q}}>Tebak di komentar! · @dimasnarik</div>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{backgroundColor: '#2f86d6', opacity: k, alignItems: 'center', justifyContent: 'center', gap: 24, display: 'flex', flexDirection: 'column'}}>
       <div style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 92, color: '#fff6dc', lineHeight: 1, WebkitTextStroke: '6px #1a1414', paintOrder: 'stroke fill', transform: `scale(${0.85 + 0.15 * k})`}}>DIMAS NARIK</div>
@@ -193,7 +204,8 @@ export const Full = () => {
         gl={{antialias: true, preserveDrawingBuffer: true}} camera={{fov: 80, near: 0.1, far: 900, position: [0, 5, 20]}}>
         <Scene frame={frame} fps={fps} />
       </ThreeCanvas>
-      {SHOTCFG[shotAt(frame / fps)] && SHOTCFG[shotAt(frame / fps)].tone === 'sepia' && <AbsoluteFill style={{backgroundColor: '#c9a06a', opacity: 0.5, mixBlendMode: 'multiply'}} />}
+      {SHOTCFG[shotAt(frame / fps)] && SHOTCFG[shotAt(frame / fps)].tone === 'sepia' && <><AbsoluteFill style={{backgroundColor: '#a5835a', opacity: 0.75, mixBlendMode: 'color'}} /><AbsoluteFill style={{backgroundColor: '#c9a06a', opacity: 0.35, mixBlendMode: 'multiply'}} /></>}
+      {SHOTCFG[shotAt(frame / fps)] && SHOTCFG[shotAt(frame / fps)].tone === 'tegang' && <><AbsoluteFill style={{backgroundColor: '#2f5f6b', opacity: 0.38, mixBlendMode: 'multiply'}} /><AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(10,14,18,0.6) 100%)'}} /></>}
       <AbsoluteFill style={{backgroundColor: '#140e10', opacity: dimAt(frame / fps)}} />
       <AbsoluteFill style={{backgroundColor: '#f6ecd6', opacity: dip}} />
       <AbsoluteFill style={{backgroundColor: '#fffaf0', opacity: flashAt(frame / fps)}} />

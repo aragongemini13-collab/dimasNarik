@@ -142,6 +142,35 @@ const Place = ({t, s, c}) => {
   return <div style={{position: 'absolute', bottom: '24%', left: '6%', opacity: Math.min(k, clamp((s.start + 2.6 - t) / 0.4)), background: 'rgba(26,20,20,0.8)', color: '#fff6dc', fontFamily: 'Arial', fontWeight: 900, fontSize: 26, padding: '8px 18px', borderRadius: 999, border: '3px solid #fff6dc'}}>● {String(c.place).toUpperCase().slice(0, 22)}</div>;
 };
 
+// ---- character name card ("TIKA / sepupu Dinda") the first time someone appears
+const NameCard = ({t, s, c}) => {
+  if (!c.kenalan) return null; const a = s.start + 0.35; const k = pop(t, a, 0.3); const out = clamp((Math.min(s.end, a + 2.6) - t) / 0.3);
+  if (k <= 0 || out <= 0) return null;
+  return (
+    <div style={{position: 'absolute', left: '7%', top: '25%', opacity: out, transform: `translateX(${(1 - k) * -260}px) rotate(-3deg)`}}>
+      <div style={{fontFamily: bold, fontSize: 76, lineHeight: 1, color: '#fff6dc', WebkitTextStroke: `10px ${ink}`, paintOrder: 'stroke fill', letterSpacing: 1}}>{String(c.kenalan.nama).toUpperCase()}</div>
+      {c.kenalan.peran && <div style={{display: 'inline-block', marginTop: 8, marginLeft: 6, background: '#e0533d', color: '#fff6dc', fontFamily: 'Arial', fontWeight: 900, fontSize: 28, padding: '6px 16px', borderRadius: 10, border: `4px solid ${ink}`}}>{c.kenalan.peran}</div>}
+    </div>
+  );
+};
+
+// ---- clock chip (time of day jumps: 12.35 -> 14.30)
+const Clock = ({t, s, c}) => {
+  if (!c.jam) return null; const k = pop(t, s.start + 0.1, 0.25);
+  return (
+    <div style={{position: 'absolute', top: EPISODE.savings ? '15.5%' : '6%', right: '6%', opacity: Math.min(k, clamp((s.end - t) / 0.2)), transform: `scale(${0.7 + 0.3 * k})`, display: 'flex', alignItems: 'center', gap: 10, background: ink, color: '#fff6dc', fontFamily: bold, fontSize: 38, padding: '8px 20px', borderRadius: 16, border: '4px solid #fff6dc'}}>
+      <span style={{display: 'inline-block', width: 30, height: 30, borderRadius: 99, border: '4px solid #fff6dc', position: 'relative'}}><span style={{position: 'absolute', left: 11, top: 3, width: 4, height: 11, background: '#fff6dc'}} /><span style={{position: 'absolute', left: 11, top: 11, width: 9, height: 4, background: '#fff6dc'}} /></span>
+      {c.jam}
+    </div>
+  );
+};
+
+// ---- flashback label
+const Flashback = ({t, s, c}) => {
+  if (c.tone !== 'sepia') return null; const k = pop(t, s.start + 0.05, 0.25);
+  return <div style={{position: 'absolute', top: c.kenalan ? '36%' : '24%', left: '6%', opacity: k, fontFamily: bold, fontSize: 30, color: ink, background: '#f6ecd6', padding: '6px 16px', borderRadius: 10, border: `4px solid ${ink}`}}>{s === SH[0] ? 'SEBELUMNYA...' : 'KILAS BALIK'}</div>;
+};
+
 // ---- outro lines on the last shot ("Bersambung..." + "Follow ya!")
 const Outro = ({t}) => {
   if (!EPISODE.outro) return null; const s = SH[SH.length - 1]; const a = s.end - Math.min(2.4, (s.end - s.start) * 0.5);
@@ -164,6 +193,9 @@ export const SerialOverlays = ({t}) => {
       <Money t={t} s={s} c={c} />
       <Order t={t} s={s} c={c} />
       <Phone t={t} s={s} c={c} />
+      <NameCard t={t} s={s} c={c} />
+      <Clock t={t} s={s} c={c} />
+      <Flashback t={t} s={s} c={c} />
       <Outro t={t} />
     </>
   );

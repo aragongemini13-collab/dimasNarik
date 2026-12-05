@@ -55,7 +55,12 @@ def clean_episode(ep, n):
             mm['areas'] = [{'lon': float(x['lon']), 'lat': float(x['lat']), 'radius': float(x.get('radius', 3)) if _num(x.get('radius', 3)) else 3, 'at': at_ok(x.get('at', 0))} for x in (m.get('areas') or [])[:4] if isinstance(x, dict) and _num(x.get('lon')) and _num(x.get('lat'))]
             if m.get('date'): mm['date'] = str(m['date'])[:12]
             c['map'] = mm
-        if s.get('tone') == 'sepia': c['tone'] = 'sepia'
+        if s.get('tone') == 'sepia' or s.get('suasana') == 'kilas_balik': c['tone'] = 'sepia'
+        elif s.get('suasana') == 'tegang' or s.get('tone') == 'tegang': c['tone'] = 'tegang'
+        kn = s.get('kenalan')
+        if isinstance(kn, dict) and str(kn.get('nama') or '').strip(): c['kenalan'] = {'nama': str(kn['nama']).strip()[:14], 'peran': str(kn.get('peran') or '').strip()[:28]}
+        jm = re.search(r'\b([01]?\d|2[0-3])[.:]([0-5]\d)\b', str(s.get('jam') or ''))
+        if jm: c['jam'] = f'{int(jm.group(1)):02d}.{jm.group(2)}'
         dm = s.get('dimas')
         c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None, 'baju': dm.get('baju') if dm.get('baju') in ('ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin') else 'ojol', 'muatan': dm.get('muatan') if dm.get('muatan') in MUATAN else 'kardus'} if isinstance(dm, dict) else None
         for k2, n2 in (('headline', 30), ('place', 24)):
@@ -173,6 +178,10 @@ def clean_episode(ep, n):
     out['sources'] = [s for s in (ep.get('sources') or []) if isinstance(s, (str, dict))][:20]
     out['facts'] = [f for f in (ep.get('facts') or []) if isinstance(f, (str, dict))][:30]
     out['omitted'] = [str(x) for x in (ep.get('omitted') or [])][:10]
+    k = ep.get('konflik')
+    if isinstance(k, dict) and str(k.get('judul') or '').strip():
+        out['konflik'] = {'judul': str(k['judul']).strip()[:60], 'lawan': str(k.get('lawan') or '').strip()[:40], 'selesai': bool(k.get('selesai')),
+                          'cliff': str(k.get('cliff') or '').strip().rstrip('?')[:48] + ('?' if str(k.get('cliff') or '').strip() else ''), 'part': int(k['part']) if str(k.get('part') or '').isdigit() else 1}
     return out, problems
 
 def _num(v):
