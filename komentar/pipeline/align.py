@@ -51,6 +51,33 @@ def load16k(path):
         return np.frombuffer(raw, np.float32).copy()
 
 
+def fuzzy_align(script, rec):
+    """Global alignment (Needleman-Wunsch) of script words to recognised words, with fuzzy word similarity,
+    so 'nggak'/'gak', 'pules'/'pulas', split or merged words still anchor. Returns per-script-word (start, end) or None."""
+    n, m = len(script), len(rec)
+    sim = lambda a, b: 1.0 if a == b else difflib.SequenceMatcher(None, a, b).ratio()
+    GAP = -0.45
+    S = [[0.0] * (m + 1) for _ in range(n + 1)]; P = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1): S[i][0] = i * GAP; P[i][0] = 1
+    for j in range(1, m + 1): S[0][j] = j * GAP; P[0][j] = 2
+    for i in range(1, n + 1):
+        a = script[i - 1]
+        for j in range(1, m + 1):
+            r = sim(a, rec[j - 1][0]); d = S[i - 1][j - 1] + (2 * r - 0.6 if r >= 0.6 else -0.8)
+            u = S[i - 1][j] + GAP; l = S[i][j - 1] + GAP
+            if d >= u and d >= l: S[i][j] = d; P[i][j] = 0
+            elif u >= l: S[i][j] = u; P[i][j] = 1
+            else: S[i][j] = l; P[i][j] = 2
+    out = [None] * n; i, j = n, m
+    while i > 0 and j > 0:
+        if P[i][j] == 0:
+            if sim(script[i - 1], rec[j - 1][0]) >= 0.6: out[i - 1] = (rec[j - 1][1], rec[j - 1][2])
+            i -= 1; j -= 1
+        elif P[i][j] == 1: i -= 1
+        else: j -= 1
+    return out
+
+
 def main():
     voice, proj = sys.argv[1], sys.argv[2]
     tpath = os.path.join(proj, 'src', 'timing.json')
@@ -59,10 +86,10 @@ def main():
         from faster_whisper import WhisperModel
     except Exception as e:
         print('[align] faster-whisper tidak tersedia, pakai timing lama:', e); return
-    model = WhisperModel(os.environ.get('WHISPER_MODEL', 'small'), device='cpu', compute_type='int8')
+    model = WhisperModel(os.environ.get('WHISPER_MODEL', 'medium'), device='cpu', compute_type='int8')
     script = ' '.join(s['text'] for s in T['shots'])
     audio = load16k(voice)   # decode ourselves: newer PyAV dropped args faster-whisper passes to av.open
-    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=False, beam_size=5, initial_prompt=script[:800])
+    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=False, beam_size=5, condition_on_previous_text=False, initial_prompt=script[:800])
     rec = []   # (word, start, end)
     for sg in segs:
         for w in (sg.words or []):
@@ -78,13 +105,19 @@ def main():
             for w in ws: toks.append((si, ti, w))
     if len(rec) < 0.5 * len(toks):
         print(f'[align] hasil pengenalan terlalu sedikit ({len(rec)} vs {len(toks)}), pakai timing lama'); return
-    sm = difflib.SequenceMatcher(None, [t[2] for t in toks], [r[0] for r in rec], autojunk=False)
-    times = [None] * len(toks)
-    for a, b, size in sm.get_matching_blocks():
-        for k in range(size): times[a + k] = (rec[b + k][1], rec[b + k][2])
+    print('[align] whisper dengar:', ' '.join(r[0] for r in rec)[:600])
+    times = fuzzy_align([t[2] for t in toks], rec)
     matched = sum(1 for x in times if x)
-    print(f'[align] {matched}/{len(toks)} kata cocok')
-    if matched < 0.6 * len(toks): print('[align] kecocokan rendah, pakai timing lama'); return
+    print(f'[align] {matched}/{len(toks)} kata cocok (fuzzy)')
+    if matched < 0.3 * len(toks):
+        # recognition too different from the script (e.g. the recording reworded it): still far better than
+        # guessing from pauses - spread the script over the words whisper actually heard, in order
+        print('[align] kecocokan rendah, pakai sebaran berdasarkan kata yang terdengar')
+        m = len(rec)
+        times = [None] * len(toks)
+        for i in range(len(toks)):
+            j = min(m - 1, round(i * (m - 1) / max(1, len(toks) - 1)))
+            times[i] = (rec[j][1], rec[j][2])
     # fill gaps by interpolating between known neighbours
     known = [i for i, x in enumerate(times) if x]
     for i in range(len(times)):
