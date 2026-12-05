@@ -111,38 +111,66 @@
   "bule": "turis bule backpacker (ransel besar, kacamata hitam)",
   "opang": "ojek pangkalan (rompi, topi) yang suka melarang ojol jemput",
   "kasir": "kasir/pegawai resto (celemek)",
-  "petugas_spbu": "petugas SPBU (seragam merah)"
+  "petugas_spbu": "petugas SPBU (seragam merah)",
+  "vlogger": "vlogger/konten kreator bawa tongsis, ngerekam terus",
+  "pengantin": "pengantin perempuan bergaun putih + siger, telat ke akad",
+  "ustadz": "pak ustadz berpeci, berjenggot, kalem",
+  "pelari": "pelari berkaos olahraga + ikat kepala, buru-buru ke garis start",
+  "ibu_bayi": "ibu menggendong bayi",
+  "pedagang_sayur": "pedagang sayur bawa keranjang ke pasar",
+  "cosplayer": "cosplayer rambut wig biru mencolok, mau ke event",
+  "raka": "RAKA: ojol muda saingan Dimas, kacamata hitam, suka pamer orderan (tokoh tetap)"
  },
  "people_actions": [
+  "angkat_bahu",
   "bicara",
   "diam",
+  "garuk_kepala",
+  "hormat",
+  "joget",
   "kesal",
   "ketawa",
   "lari",
   "main_hp",
+  "marah",
+  "melongo",
   "menatap",
   "menunjuk",
+  "mikir",
   "nangis",
+  "ngakak",
   "panik",
+  "salaman",
+  "selebrasi",
   "selfie",
   "sorak",
+  "syukur",
+  "tepuk_tangan",
   "tidur"
  ],
- "global_events": {
-  "guncang": "kamera berguncang",
-  "kilat": "layar berkilat putih",
-  "redup": "layar meredup",
-  "kaget": "Dimas lompat kaget + tanda seru merah + bunyi",
-  "zoom": "kamera zoom dramatis cepat ke wajah",
-  "keringat": "tetes keringat di kepala Dimas",
-  "malu": "pipi Dimas merah",
-  "jatuh": "Dimas jatuh terjengkang (slapstick)",
-  "krik": "hening canggung + bunyi jangkrik",
-  "boing": "bunyi pegas lucu",
-  "tepuk": "badum-tss (punchline)",
-  "ketawa": "Dimas ketawa lebar",
-  "kesal": "wajah Dimas kesal"
- },
+ "global_events": [
+  "bingung",
+  "boing",
+  "cinta",
+  "freeze",
+  "guncang",
+  "ide",
+  "jatuh",
+  "kaget",
+  "keringat",
+  "kesal",
+  "ketawa",
+  "kilat",
+  "krik",
+  "malu",
+  "marah",
+  "melongo",
+  "ngakak",
+  "redup",
+  "tepuk",
+  "uang",
+  "zoom"
+ ],
  "regions": {
   "dunia": [
    -170,
@@ -304,7 +332,10 @@
      "resto",
      "boba",
      "masjid",
-     "tambal_ban"
+     "tambal_ban",
+     "kampus",
+     "rumah_sakit",
+     "terminal"
     ],
     "ikon": [
      "none",
@@ -945,9 +976,146 @@
     "gempa"
    ],
    "people": true
+  },
+  "stasiun_krl": {
+   "desc": "Peron stasiun KRL: kereta di jalur, garis kuning, papan jadwal, gerbang tap, bangku, komuter berdiri. Untuk jemput/antar penumpang dari stasiun, desak-desakan, kereta telat, opang di stasiun.",
+   "params": {
+    "time": [
+     "pagi",
+     "siang",
+     "sore",
+     "malam"
+    ],
+    "weather": [
+     "cerah",
+     "terik",
+     "mendung",
+     "gerimis",
+     "hujan",
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
+    ],
+    "stasiun": "nama stasiun pendek <= 22 huruf",
+    "tujuan": "tujuan kereta di papan <= 18 huruf"
+   },
+   "focus": [
+    "orang",
+    "peron",
+    "kereta",
+    "papan",
+    "gerbang",
+    "luas"
+   ],
+   "events": [
+    "kereta_datang",
+    "pintu_tutup",
+    "pengumuman"
+   ],
+   "people": true
+  },
+  "mal": {
+   "desc": "Lobi mal: lantai mengkilap, toko dua lantai, eskalator, spanduk diskon, meja informasi, satpam, jalur drop off tempat ojol menunggu. Untuk jemput di mal, antre di lobi, penumpang belanja banyak, diusir satpam.",
+   "params": {
+    "promo": "tulisan spanduk <= 14 huruf",
+    "weather": [
+     "cerah",
+     "hujan"
+    ]
+   },
+   "focus": [
+    "orang",
+    "lobi",
+    "toko",
+    "eskalator",
+    "dropoff",
+    "luas"
+   ],
+   "events": [
+    "diskon",
+    "hujan"
+   ],
+   "people": true
+  },
+  "pasar": {
+   "desc": "Lorong pasar tradisional: lapak sayur/ikan/daging/bumbu/buah/telur beratap terpal, timbangan, kardus, genangan becek, pedagang dan pembeli ramai. Untuk antar emak belanja, beli titipan, tawar-menawar, motor lewat lorong sempit.",
+   "params": {
+    "time": [
+     "pagi",
+     "siang",
+     "sore"
+    ],
+    "weather": [
+     "cerah",
+     "terik",
+     "mendung",
+     "gerimis",
+     "hujan",
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
+    ],
+    "nama": "nama pasar <= 18 huruf"
+   },
+   "focus": [
+    "orang",
+    "lapak",
+    "lorong",
+    "motor",
+    "luas"
+   ],
+   "events": [
+    "ditawar",
+    "becek",
+    "ramai"
+   ],
+   "people": true
+  },
+  "perumahan": {
+   "desc": "Gerbang perumahan elit: portal, pos satpam, rumah dua lantai, pohon palem, mobil mewah, anjing, papan TAMU WAJIB LAPOR. Untuk ojol ditahan satpam, antar ke rumah orang kaya, nyari blok rumah.",
+   "params": {
+    "time": [
+     "pagi",
+     "siang",
+     "sore",
+     "malam"
+    ],
+    "weather": [
+     "cerah",
+     "terik",
+     "mendung",
+     "gerimis",
+     "hujan",
+     "badai",
+     "banjir",
+     "berangin",
+     "pelangi",
+     "berkabut"
+    ],
+    "nama": "nama perumahan <= 24 huruf"
+   },
+   "focus": [
+    "orang",
+    "gerbang",
+    "pos",
+    "jalan",
+    "motor",
+    "luas"
+   ],
+   "events": [
+    "portal_buka",
+    "anjing",
+    "lampu_taman"
+   ],
+   "people": true
   }
  },
  "dimas_actions": [
+  "angkat_bahu",
   "angkut_barang",
   "antar_makanan",
   "berhenti",
@@ -955,28 +1123,40 @@
   "bonceng",
   "diam",
   "dorong_motor",
+  "garuk_kepala",
   "hitung_uang",
+  "hormat",
   "isi_bensin",
   "jatuh",
+  "joget",
+  "kabur",
   "kaget",
   "kesal",
   "lari",
   "main_hp",
   "makan",
   "malu",
+  "marah",
+  "melongo",
   "menunjuk",
+  "mikir",
   "motor",
   "nangis",
+  "ngakak",
   "ngelap_keringat",
   "ngetem",
   "nunggu",
   "nyari_alamat",
   "panik",
+  "salaman",
+  "selebrasi",
   "senang",
   "serah_makanan",
+  "syukur",
   "tambal_ban",
   "telepon",
   "tepok_jidat",
+  "tepuk_tangan",
   "tidur",
   "tidur_motor"
  ],
@@ -990,6 +1170,14 @@
   "boing": "bunyi pegas lucu",
   "tepuk": "badum-tss (punchline)",
   "ketawa": "Dimas ketawa lebar",
-  "kesal": "wajah Dimas kesal"
+  "kesal": "wajah Dimas kesal",
+  "freeze": "FREEZE FRAME: gambar berhenti 2 detik + kartu teks lucu (isi \"text\" maks 40 huruf, mis. \"Dimas, 27 tahun, belum gajian\") + bunyi piringan hitam",
+  "cinta": "hati-hati merah melayang di atas kepala Dimas",
+  "uang": "lembaran uang beterbangan + bunyi cring",
+  "ide": "bola lampu menyala di atas kepala + ding",
+  "marah": "wajah marah + urat kesal + geraman",
+  "ngakak": "ketawa ngakak sampai keluar air mata",
+  "melongo": "mulut menganga, mata titik + bunyi tuing",
+  "bingung": "wajah bingung satu alis naik"
  }
 }

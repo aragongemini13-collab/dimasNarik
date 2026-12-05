@@ -29,3 +29,9 @@ export const shotSpan = (k) => { const i = KEYS.indexOf(k); return [CUTS[i], i +
 export const ease = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a || 1e-6))); return x * x * (3 - 2 * x); };
 // event time (absolute seconds) of the first event of `type` in shot `key`, or null
 export const evTime = (key, type) => { const e = ((EP[key] || {}).events || []).find((x) => x.type === type); return e ? wordT(key, e.at ?? 0) : null; };
+
+// freeze frame: the 3D world holds still for FREEZE_D seconds from a 'freeze' event (voice keeps going)
+export const FREEZE_D = 1.8;
+export const FREEZES = KEYS.flatMap((k) => ((EP[k] || {}).events || []).filter((e) => e && e.type === 'freeze').map((e) => ({t: wordT(k, e.at ?? 0), text: String(e.text || '').slice(0, 44), key: k})));
+export const freezeAt = (t) => FREEZES.find((f) => t >= f.t && t < f.t + FREEZE_D) || null;
+export const holdT = (t) => { const f = freezeAt(t); return f ? f.t : t; };
