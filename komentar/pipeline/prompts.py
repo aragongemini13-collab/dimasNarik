@@ -65,6 +65,7 @@ Akun: @{akun}
 Komentar: "{komentar}"
 {ar}
 {fb}
+{OJOL_LIFE}
 Video dibuat otomatis dari PUSTAKA ADEGAN 3D berikut (kartun 2D di dunia 3D). Untuk setiap shot pilih satu scene dan isi params dari opsi yang tersedia. Pilih scene yang paling cocok dengan keresahannya (antre/birokrasi → kantor_pelayanan; nongkrong, utang, harga, tetangga, jalanan kampung → warung; rumah/kantor/sekolah → ruang; jalan raya/macet → kota_modern).
 {catalog_text()}
 
@@ -101,6 +102,30 @@ Tokoh tetap: Sari (gebetan Dimas, berhijab), Pak Harjo (ayah Sari, berpeci), Bu 
 Satu narator membacakan semua teks: orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif ("Waduh!", "Astaga...", "Eh, ternyata..."), jeda "..." untuk efek.
 RASA JAKARTA (wajib, sebagai bumbu kejadian): macet jam berangkat/pulang, KRL penuh, halte, angkot ngetem, ganjil-genap, banjir saat hujan, panas & polusi, warteg, gang sempit, ondel-ondel, tanggal tua vs gajian, pak ogah, JPO, ojol ngetem di depan mal/stasiun.
 ATURAN: jangan sebut merek aplikasi/bank/toko sungguhan ("aplikasi", "bank", "minimarket"); tidak ada ngebut berbahaya yang dibuat keren; semua nominal cocok dengan perubahan saldo; SEMUA angka di field text ditulis dengan huruf (tanpa digit); balon kata & papan boleh digit."""
+
+# Real daily life of an ojol driver (from driver stories, Kompas/IDEAS/Mojok/detik reporting, 2025-2026),
+# turned into scenes the engine can draw. Used by both the daily serial and comment replies.
+OJOL_LIFE = """== KEHIDUPAN OJOL SEHARI-HARI (bahan cerita NYATA, pilih 2-4 per episode, jangan diulang terus) ==
+Ritme hari: berangkat pagi sekitar jam 6 → ngetem dekat stasiun/kantor/kampus → siang di resto, kampus, perkantoran (jam makan siang ramai) → sore/malam pindah ke stasiun & mal (orang pulang kerja) → pulang malam "secapeknya", sering 10-12 jam di jalan.
+Uang yang realistis: sehari kotor sekitar Rp 120-200 ribu, bersih sering di bawah Rp 100 ribu setelah bensin, pulsa/kuota, makan, potongan aplikasi. Tarif dekat cuma Rp 8-12 ribu. Jangan bikin Dimas tiba-tiba kaya.
+Kejadian yang sering dialami driver (dramatisasi lucu, bukan kisah orang sungguhan):
+- Salah lokasi ngetem → nunggu sejam lebih nggak ada order; satu order direbut belasan driver. (dimas.action ngetem / tidur_motor, toko pangkalan/stasiun)
+- Titik jemput nggak sesuai peta, customer nggak ada di titik, "belum siap, tunggu ya bang". (nyari_alamat / telepon)
+- Ojek pangkalan melarang jemput di area stasiun. (people.type opang, action kesal/menunjuk)
+- Antre resto/boba lama (minuman 30-45 menit, makanan lebih lama), apalagi pas promo; customer nelpon marah-marah. (scene jalan_jakarta toko resto/boba, dimas.action nunggu/main_hp, people ojol count 2-3 main_hp)
+- Order makanan COD ternyata fiktif → bingung bawa pulang makanan (boleh berakhir hangat: dimakan bareng anak kos/dibagi ke tetangga).
+- Customer nitip beli barang lain di luar aplikasi; makanan nggak enak tapi driver yang disalahin.
+- Kirim barang kebesaran: galon, kasur, roti ratusan bungkus, pohon, kulkas. (dimas.action angkut_barang + dimas.muatan galon|kardus|kasur|pohon|roti|kulkas)
+- Penumpang nggak mau pakai helm, minta ngebut, debat rute, ngajak ngobrol terus / diem dikasih bintang satu, janji ganti parkir atau kasih tip tapi PHP.
+- Nggak ada kembalian uang tunai; tawar-menawar ongkos lewat chat.
+- Hujan deras: berteduh di kolong flyover atau teras masjid, pakai jas hujan, order makanan tetap jalan. (ikon flyover / toko masjid, baju jashujan)
+- Ban bocor → tambal ban pinggir jalan (tambal_ban, toko tambal_ban); isi bensin eceran Rp 10 ribu (isi_bensin, toko spbu); motor mogok didorong (dorong_motor).
+- Istirahat: makan di warteg nasi telor orek (makan, toko warteg), panas terik ngelap keringat (ngelap_keringat), tidur di atas motor (tidur_motor), malam hitung uang (hitung_uang).
+- Momen haru nyata: customer ngasih makanan/minum, warga bagi nasi bungkus ke ojol, penumpang bilang "makasih bang, hati-hati".
+Tipe penumpang (people.type, dengan count 0 saat bonceng): mbak_kantoran (sibuk HP), bapak_gendut (motor ambles, Dimas ngos-ngosan), emak_belanja (kresek dua tangan), mahasiswa_telat (ransel, minta ngebut), anak_sekolah, abg_selfie (selfie terus), bule (backpacker, nanya-nanya), plus mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Pilih tipe yang cocok dengan kalimat. Tokoh lain di sekitar: opang, kasir, petugas_spbu, satpam, parkir, bang_jarwo (sesama ojol).
+Aksi Dimas yang menggambarkan kegiatan itu: ngetem (duduk di motor parkir sambil lihat aplikasi), telepon (HP di telinga), nyari_alamat (celingukan + tanda tanya), serah_makanan (menyerahkan pesanan), hitung_uang, makan, ngelap_keringat, isi_bensin, tambal_ban, tidur_motor, angkut_barang, antar_makanan, bonceng, motor, dorong_motor.
+"""
+
 
 def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None):
     cat = CATALOG
@@ -170,10 +195,11 @@ Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan mengg
 - hp (opsional, hanya jika relevan): chat {{"dari": "Sari|Ibu|Pak Harjo|Bang Jarwo|Bu Ratmi|...", "mode": "chat", "pesan": "maks 9 kata", "balas": "balasan Dimas maks 9 kata", "pesan2": "opsional"}}, telepon {{"mode": "phone", "pesan": "maks 10 kata"}}, video call {{"mode": "videocall", "pesan": "..."}}. Saat hp dipakai, Dimas action main_hp atau diam, tidak sedang naik motor.
 - suara: "perempuan" HANYA bila seluruh text shot itu adalah ucapan langsung tokoh perempuan (Sari/Ibu/Bu Ratmi/dll), selain itu jangan diisi (narator pria).
 
+{OJOL_LIFE}
 == PUSTAKA ADEGAN 3D (pilih scene + params dari opsi) ==
 {catalog_text()}
 
-- dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor). dimas.baju: ojol|kaos|kemeja|batik|celemek|jashujan|pengantin (ojol saat narik, kaos santai di kos, kemeja urusan resmi, batik ketemu keluarga Sari, celemek saat jualan, jashujan saat hujan di motor, pengantin saat menikah). Helm otomatis dipakai saat naik motor. dimas.where = salah satu focus scene (opsional).
+- dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor; angkut_barang = motor dengan barang besar, isi dimas.muatan; ngetem/tidur_motor/isi_bensin/tambal_ban = motor diparkir). dimas.baju: ojol|kaos|kemeja|batik|celemek|jashujan|pengantin (ojol saat narik, kaos santai di kos, kemeja urusan resmi, batik ketemu keluarga Sari, celemek saat jualan, jashujan saat hujan di motor, pengantin saat menikah). Helm otomatis dipakai saat naik motor. dimas.where = salah satu focus scene (opsional).
 - Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos, gang sempit pakai scene gang. Cuaca bervariasi: cerah, terik, mendung, gerimis, hujan, badai, banjir, berangin, pelangi, berkabut. Waktu berjalan maju.
 - Penumpang tidak boleh selalu sama: mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Figuran: parkir, ondel_ondel, pedagang, pengamen, satpam. Tokoh sampingan baru boleh dipakai berulang: mpok_atun, ucup, pak_rt, mang_ujang, cici_mei.
 - people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])} (tidur = mata terpejam + Zzz; nangis = air mata; untuk penumpang bonceng, action ini dipakai penumpang di jok belakang); count 0-5 (tokoh tetap count 1).

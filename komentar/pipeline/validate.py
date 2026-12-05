@@ -1,5 +1,6 @@
 """Clean Gemini's episode JSON so the renderer never breaks (mirror of engine.js cleanShot, plus text rules)."""
 import re
+MUATAN = ('kardus', 'galon', 'kasur', 'pohon', 'roti', 'kulkas')
 from common import CATALOG, cfg, slug
 
 NUM_WORDS = re.compile(r'\d')
@@ -56,7 +57,7 @@ def clean_episode(ep, n):
             c['map'] = mm
         if s.get('tone') == 'sepia': c['tone'] = 'sepia'
         dm = s.get('dimas')
-        c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None, 'baju': dm.get('baju') if dm.get('baju') in ('ojol', 'kaos', 'kemeja', 'batik') else 'ojol'} if isinstance(dm, dict) else None
+        c['dimas'] = {'action': dm.get('action') if dm.get('action') in CATALOG['dimas_actions'] else 'diam', 'where': dm.get('where') if dm.get('where') in cat['focus'] else None, 'baju': dm.get('baju') if dm.get('baju') in ('ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin') else 'ojol', 'muatan': dm.get('muatan') if dm.get('muatan') in MUATAN else 'kardus'} if isinstance(dm, dict) else None
         for k2, n2 in (('headline', 30), ('place', 24)):
             if s.get(k2): c[k2] = str(s[k2]).strip()[:n2]
         if s.get('money') or s.get('moneyCard'): c['money'] = str(s.get('money') or s.get('moneyCard')).strip()[:16]
@@ -75,6 +76,23 @@ def clean_episode(ep, n):
     SLEEP = re.compile(r'\b(tidur|pules|ketiduran|ngorok|mendengkur|dengkur|terlelap|ngantuk|alam mimpi|mimpi|istirahat)', re.I)
     WAKE = re.compile(r'\b(bangun|terbangun|bangunin|membangunkan)\b', re.I)
     CRY = re.compile(r'\b(nangis|menangis|terharu|berkaca-kaca)', re.I)
+    # everyday ojol activities named in the sentence -> matching action (only when the action is still generic)
+    GENERIC = ('diam', 'bicara', 'senang', 'kesal', 'nunggu')
+    ACT_RULES = [
+        (re.compile(r'\b(galon|kasur|kulkas|pohon|roti|kardus|lemari|barang (gede|besar|segede))', re.I), 'angkut_barang'),
+        (re.compile(r'\b(isi bensin|ngisi bensin|beli bensin|pom bensin|spbu|bensin eceran)', re.I), 'isi_bensin'),
+        (re.compile(r'\b(tambal ban|nambal ban|ban (bocor|kempes))', re.I), 'tambal_ban'),
+        (re.compile(r'\b(ngetem|nunggu orderan|menunggu orderan|nunggu order|order (sepi|belum masuk)|orderan (sepi|belum masuk))', re.I), 'ngetem'),
+        (re.compile(r'\b(nelpon|menelepon|telepon|ditelepon|ditelpon|halo)\b', re.I), 'telepon'),
+        (re.compile(r'\b(nyari alamat|mencari alamat|titik(nya)? (ngaco|salah|nggak sesuai|meleset)|nyasar|celingukan)', re.I), 'nyari_alamat'),
+        (re.compile(r'\b(nyerahin|menyerahkan|diserahkan|serahin) (pesanan|makanan|paket)', re.I), 'serah_makanan'),
+        (re.compile(r'\b(hitung uang|menghitung uang|ngitung uang|hitung pendapatan)', re.I), 'hitung_uang'),
+        (re.compile(r'\b(makan siang|makan di warteg|lagi makan|sarapan|nasi telor|nasi bungkus)', re.I), 'makan'),
+        (re.compile(r'\b(keringat|keringetan|kepanasan|panas terik|gerah)', re.I), 'ngelap_keringat'),
+    ]
+    PASSENGER = [(re.compile(r'\b(belanja|kresek|pasar)', re.I), 'emak_belanja'), (re.compile(r'\b(gendut|badannya (besar|gede)|berat banget|ambles)', re.I), 'bapak_gendut'),
+                 (re.compile(r'\bselfie', re.I), 'abg_selfie'), (re.compile(r'\b(bule|turis asing|backpacker)', re.I), 'bule'), (re.compile(r'\b(telat kuliah|telat kelas|mahasiswa telat|kuliah pagi)', re.I), 'mahasiswa_telat'),
+                 (re.compile(r'\b(anak sekolah|seragam sekolah|telat sekolah)', re.I), 'anak_sekolah'), (re.compile(r'\b(mbak kantoran|karyawati|meeting)', re.I), 'mbak_kantoran')]
     RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
     last_pt = None
     for c in clean:
@@ -82,6 +100,20 @@ def clean_episode(ep, n):
         riding = bool(d0) and d0.get('action') in ('bonceng', 'motor', 'antar_makanan')
         if d0 and RIDE.search(txt) and c['scene'] == 'jalan_jakarta' and c.get('focus') in ('motor', 'jalan') and d0.get('action') in ('diam', 'bicara', 'senang', 'kesal'):
             d0['action'] = 'bonceng' if re.search(r'penumpang|mas|mbak|bapak|ibu', txt, re.I) else 'motor'; riding = True
+        if d0 and d0.get('action') in GENERIC + ('motor',):
+            for rx, act in ACT_RULES:
+                m = rx.search(txt)
+                if not m: continue
+                if act == 'angkut_barang' and not (riding or c.get('focus') in ('motor', 'jalan')): continue
+                if riding and act != 'angkut_barang': continue
+                if act in ('isi_bensin', 'tambal_ban', 'ngetem') and c['scene'] != 'jalan_jakarta': continue
+                if act == 'telepon' and c.get('hp'): continue
+                d0['action'] = act
+                if act == 'angkut_barang': d0['muatan'] = next((k for k in MUATAN if k in m.group(0).lower()), 'kardus')
+                break
+        if d0 and d0.get('action') == 'bonceng' and p0.get('type') in (None, 'warga'):
+            for rx, pt in PASSENGER:
+                if rx.search(txt): p0 = {**p0, 'type': pt, 'count': 0}; c['people'] = p0; break
         if p0.get('type'): last_pt = p0['type']
         dimas_sleeps = re.search(r'\bdimas\b[^.!?]*\b(tidur|ketiduran|pules|ngantuk)', txt, re.I)
         if CRY.search(txt) and (p0.get('count') or (d0 and d0.get('action') == 'bonceng')):

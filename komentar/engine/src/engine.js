@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as P from './props.js';
 import {character} from './char.js';
+import * as O from './ojol.js';
 import {sign, signTex, rng} from './kit.js';
 import {SHOTS, KEYS, S, EP, EPISODE, CUTS, END, wordT, shotAt, shotSpan, ease, evTime} from './time.js';
 import {LIGHTS} from './lights.js';
@@ -32,7 +33,7 @@ function cleanShot(raw, key) {
   s.people = {type: CATALOG.people_types[p.type] ? p.type : 'warga', count: Math.max(0, Math.min(10, Number(p.count) || 0)), action: CATALOG.people_actions.includes(p.action) ? p.action : 'diam', where: p.where || null};
   if (cat.people === false) s.people.count = 0;
   const d = s.dimas;
-  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null, baju: ['ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin'].includes(d.baju) ? d.baju : 'ojol'} : null;
+  s.dimas = d && typeof d === 'object' ? {action: (CATALOG.dimas_actions || []).includes(d.action) ? d.action : 'diam', where: d.where || null, baju: ['ojol', 'kaos', 'kemeja', 'batik', 'celemek', 'jashujan', 'pengantin'].includes(d.baju) ? d.baju : 'ojol', muatan: ['kardus', 'galon', 'kasur', 'pohon', 'roti', 'kulkas'].includes(d.muatan) ? d.muatan : 'kardus'} : null;
   s.bubbles = (Array.isArray(s.bubbles) ? s.bubbles : []).filter((b) => b && b.text).slice(0, 3).map((b) => ({who: ['dimas', 'orang', 'semua'].includes(b.who) ? b.who : 'orang', text: String(b.text).slice(0, 42), at: Number(b.at) || 0}));
   s.key = key;
   return s;
@@ -84,6 +85,17 @@ const LOOKS = {
   pelanggan: [{palette: 'teal'}, {palette: 'pink', hijab: '#7a4f73'}, {palette: 'mustard', glasses: true}],
   pengamen: [{palette: 'kaos', hat: 'cap', beard: true, skin: '#a8774e'}],
   // tokoh sampingan baru (boleh muncul berulang)
+  // passengers & everyday ojol people (accessories via ojol.js dress)
+  mbak_kantoran: [{palette: 'official', hijab: '#2f5d9e', tas: '#7a4f73', hp: true}, {palette: 'clerk', hat: 'sanggul', tas: '#2b2b2e', skin: '#e8c39e'}],
+  bapak_gendut: [{palette: 'batik', pattern: true, mustache: true, berat: 1.38}, {palette: 'kaos', hat: 'cap', mustache: true, berat: 1.38, skin: '#c99a6e'}],
+  emak_belanja: [{palette: 'gamis', hijab: '#c4793d', gamis: true, kresek: 2}, {palette: 'hijau', hijab: '#d77a9c', kresek: 2, skin: '#e8c39e'}],
+  mahasiswa_telat: [{palette: 'kaos', hat: 'cap', ransel: '#2f5d9e', skin: '#c99a6e'}, {palette: 'pink', hijab: '#2f5d62', ransel: '#c43d32'}],
+  anak_sekolah: [{palette: 'red', outfit: 'seragam', ransel: '#e0533d', skin: '#e8c39e', scale: 0.82}, {palette: 'navy', outfit: 'seragam', hijab: '#ffffff', ransel: '#2f6db3', scale: 0.82}],
+  abg_selfie: [{palette: 'pink', hat: 'cap', sunglasses: true, selfie: true}, {palette: 'teal', selfie: true, skin: '#e8c39e'}],
+  bule: [{palette: 'mustard', hat: 'cap', sunglasses: true, skin: '#f8e6d6', ransel: '#4f8a4a'}, {palette: 'teal', skin: '#f8e6d6', ransel: '#c4793d', beard: true}],
+  opang: [{palette: 'kaos', outfit: 'rompi', hat: 'cap', mustache: true, skin: '#a8774e'}, {palette: 'navy', outfit: 'rompi', hat: 'cap', skin: '#a8774e'}],
+  kasir: [{palette: 'putih', outfit: 'celemek', hat: 'cap', skin: '#e8c39e'}, {palette: 'red', outfit: 'celemek', hijab: '#2b2b2e'}],
+  petugas_spbu: [{palette: 'red', hat: 'cap', skin: '#c99a6e'}],
   mpok_atun: [{palette: 'gamis', hijab: '#e0533d', gamis: true, skin: '#e8c39e'}],
   ucup: [{palette: 'kaos', hat: 'cap', glasses: true, skin: '#c99a6e'}],
   pak_rt: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, beard: true}],
@@ -139,6 +151,7 @@ function buildAll() {
       const n = s.people.count, row = i % 2;
       const x = spot.x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * (spot.w || 4)) + (r() - 0.5) * 0.3 + (s.dimas ? (n === 1 ? 0.65 : 1.2) * (spot.scale || 1) + ((spot.dimas ? spot.dimas.x : spot.x) - spot.x) : 0);
       const z = spot.z + row * 0.6 * (spot.scale || 1) + (r() - 0.5) * 0.2;
+      O.dress(c, (s.people.action === 'main_hp' || s.people.action === 'selfie') && !lk.hp && !lk.selfie ? {...lk, hp: true} : lk);
       c.position.set(x, spot.y || 0, z); c.userData.base = c.position.clone(); c.userData.i = i;
       if (spot.back) c.userData.baseYaw = Math.PI;
       c.visible = false; inst.group.add(c); list.push(c);
@@ -169,19 +182,30 @@ function buildAll() {
     if (s.dimas) {
       const spot = (api.spots && (api.spots[s.dimas.where] || api.spots[s.focus] || api.spots.default)) || null;
       if (spot && !spot.none) {
-        const bj = s.dimas.baju, riding0 = ['motor', 'bonceng', 'antar_makanan'].includes(s.dimas.action);
+        const bj = s.dimas.baju, riding0 = ['motor', 'bonceng', 'antar_makanan', 'angkut_barang', 'ngetem', 'isi_bensin'].includes(s.dimas.action);
         dm = character({palette: {ojol: 'dimas', kaos: 'kaos', kemeja: 'putih', batik: 'batik', celemek: 'kaos', jashujan: 'dimas', pengantin: 'putih'}[bj] || 'dimas', pattern: bj === 'batik', outfit: {celemek: 'celemek', jashujan: 'jas_hujan', pengantin: 'pengantin'}[bj] || null, hat: bj === 'pengantin' ? 'blangkon' : (riding0 && bj !== 'jashujan' ? 'helm' : 'none'), tie: false, seed: 7});
-        const dp0 = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)}; const dp = {x: dp0.x - ((s.people && s.people.count && !['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(s.dimas.action)) ? 0.55 * (spot.scale || 1) : 0), z: dp0.z};
+        const dp0 = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)}; const dp = {x: dp0.x - ((s.people && s.people.count && !MOTOR_ACTS.includes(s.dimas.action)) ? 0.55 * (spot.scale || 1) : 0), z: dp0.z};
         dm.scale.setScalar(spot.scale || 1); dm.position.set(dp.x, spot.y || 0, dp.z); dm.userData.base = dm.position.clone(); dm.userData.spot = spot; s._rideDir = spot.run || [1, 0, 0];
         const phone = new THREE.Group(); phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.27, 0.03), new THREE.MeshBasicMaterial({color: '#2b2b2e'})));
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.22), new THREE.MeshBasicMaterial({color: '#bfe8ff', toneMapped: false})); scr.position.z = 0.017; phone.add(scr);
         phone.position.set(-0.12, -0.5, 0.06); dm.userData.armL.add(phone); dm.userData.phone = phone; phone.visible = s.dimas.action === 'main_hp';
         dm.visible = false; inst.group.add(dm);
         const act = s.dimas.action;
-        if (['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(act)) {
+        const U0 = dm.userData, H = (obj, arm, x) => { obj.position.set(x, -0.45, 0.05); U0[arm].add(obj); return obj; };
+        U0.held = [];
+        if (act === 'telepon' || act === 'nyari_alamat' || act === 'ngetem') phone.visible = true;
+        if (act === 'serah_makanan') U0.held.push(H(O.foodBag(), 'armR', 0.085));
+        if (act === 'hitung_uang') { U0.held.push(H(O.money(4), 'armR', 0.06)); U0.held.push(H(O.money(3), 'armL', -0.1)); }
+        if (act === 'ngelap_keringat') U0.held.push(H(O.tissue(), 'armR', 0.085));
+        if (act === 'makan') { U0.held.push(H(O.plate(), 'armL', -0.06)); U0.held.push(H(O.spoon(), 'armR', 0.085)); const st = O.stool(); st.scale.setScalar(spot.scale || 1); st.position.copy(dm.position); st.visible = false; inst.group.add(st); const tb = O.tableWarteg(); tb.scale.setScalar(spot.scale || 1); tb.position.set(dm.position.x + 0.85 * (spot.scale || 1), dm.position.y, dm.position.z - 0.45); tb.visible = false; inst.group.add(tb); U0.props = [st, tb]; }
+        if (act === 'nyari_alamat') { const q = O.question(); q.visible = false; inst.group.add(q); U0.q = q; }
+        if (MOTOR_ACTS.includes(act)) {
           const mt = P.scooter('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
+          if (act === 'angkut_barang') { const cg = O.cargo(s.dimas.muatan); cg.position.set(-0.62, 0.98, 0); mt.add(cg); mt.userData.cargo = cg; }
+          if (act === 'tambal_ban') { const wr = mt.userData.wheels[1]; wr.scale.y = 0.82; wr.position.y = 0.27; const tp = O.tirePump(); tp.position.set(-0.95, 0, 0.45); mt.add(tp); }
+          if (act === 'isi_bensin') { const fp = O.fuelPump(); fp.position.set(1.35, 0, -0.35); mt.add(fp); const hs = O.hose(1.2); hs.position.set(1.15, 0.98, -0.2); mt.add(hs); U0.held.push(H(O.money(2), 'armR', 0.06)); }
           const puffs = []; for (let i = 0; i < 7; i++) { const pf = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({color: '#d8dcdf', transparent: true, opacity: 0.4, depthWrite: false})); mt.add(pf); puffs.push(pf); } mt.userData.puffs = puffs;
-          if (act === 'bonceng') { const pt = (LOOKS[(s.people && s.people.type)] || LOOKS.warga || [{palette: 'kaos'}])[0]; const ps = character({...pt, tie: false, seed: 77}); ps.scale.setScalar(0.92 * (spot.scale || 1)); ps.visible = false; inst.group.add(ps); dm.userData.passenger = ps; }
+          if (act === 'bonceng') { const pt = (LOOKS[(s.people && s.people.type)] || LOOKS.warga || [{palette: 'kaos'}])[0]; const ps = character({...pt, tie: false, seed: 77}); O.dress(ps, pt); ps.scale.setScalar(0.92 * (pt.scale || 1) * (spot.scale || 1)); ps.visible = false; inst.group.add(ps); dm.userData.passenger = ps; }
         }
       }
     }
@@ -266,6 +290,8 @@ function buildAll() {
         else if (cr.action === 'tidur') { c.userData.setFace && c.userData.setFace('tidur'); c.userData.head.rotation.z = 0.28 + Math.sin(t * 1.2 + i) * 0.04; c.userData.talk = 0; }
         else if (cr.action === 'nangis') { c.userData.setFace && c.userData.setFace('nangis'); c.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.015; }
         else if (cr.action === 'kesal') { c.userData.setFace && c.userData.setFace('kesal'); c.userData.armR.rotation.z = 0.55; c.userData.armL.rotation.z = -0.55; }
+        else if (cr.action === 'main_hp') { c.userData.armR.rotation.z = 1.25 + Math.sin(t * 1.3 + i) * 0.04; c.userData.head.rotation.z = -0.12; }
+        else if (cr.action === 'selfie') { c.userData.armR.rotation.z = 2.55 + Math.sin(t * 2 + i) * 0.06; c.userData.setFace && c.userData.setFace('senang'); }
         else if (cr.action === 'ketawa') { c.userData.setFace && c.userData.setFace('senang'); c.position.y += Math.abs(Math.sin(ph * 0.8)) * 0.06; }
       });
       cr.notes.forEach((n, i) => { const A = cr.list[i % cr.list.length].position; const q = ((t * 0.45 + i * 0.37) % 1 + 1) % 1; const sc = cr.spot.scale || 1; n.position.set(A.x + Math.sin(t * 2 + i) * 0.3 * sc, A.y + (1.7 + q * 1.4) * sc, A.z + 0.2); n.scale.setScalar(Math.max(0.01, Math.sin(q * Math.PI)) * sc); });
@@ -274,16 +300,16 @@ function buildAll() {
     // Dimas + bubbles
     for (const [k, D] of Object.entries(DIMAS)) {
       const on = k === key;
-      if (D.dm) { D.dm.visible = on; if (D.dm.userData.motor) D.dm.userData.motor.visible = false; if (D.dm.userData.passenger) D.dm.userData.passenger.visible = false; }
+      if (D.dm) { D.dm.visible = on; if (D.dm.userData.motor) D.dm.userData.motor.visible = false; if (D.dm.userData.passenger) D.dm.userData.passenger.visible = false; (D.dm.userData.props || []).forEach((o) => { o.visible = on; }); if (D.dm.userData.q) D.dm.userData.q.visible = false; }
       D.bubbles.forEach((b) => { b.m.visible = false; });
       if (!on) continue;
       const [a] = shotSpan(k); const sc = SHOTCFG[k];
       if (D.dm) {
         const c = D.dm, U = c.userData, act = sc.dimas.action, B = U.base;
-        U.pose = U.motor ? (act === 'dorong_motor' ? {walk: 0.4} : {sit: true}) : (act === 'lari' ? {walk: 1.6} : null); U.body.rotation.z = 0;
+        U.pose = U.motor ? (act === 'dorong_motor' ? {walk: 0.4} : (act === 'isi_bensin' || act === 'tambal_ban' || act === 'tidur_motor' ? null : {sit: true})) : (act === 'lari' ? {walk: 1.6} : act === 'nyari_alamat' ? {walk: 0.25} : act === 'makan' ? {sit: true} : null); U.body.rotation.z = 0; U.body.position.x = 0;
         U.update(t, camera.position, 0); c.position.copy(B); c.rotation.z = 0; U.talk = 0; U.sweat.visible = false; U.mark.visible = false;
         const evAt = (type) => { let best = null; for (const e of sc.events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (et <= t && (best === null || et > best)) best = et; } return best; };
-        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis'}[act] || 'normal';
+        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis', tidur_motor: 'tidur', hitung_uang: 'senang', tambal_ban: 'kesal', ngelap_keringat: 'kesal', serah_makanan: 'senang'}[act] || 'normal';
         let lastT = -1; for (const [type, f] of [['kaget', 'kaget'], ['ketawa', 'senang'], ['kesal', 'kesal'], ['malu', 'malu'], ['jatuh', 'kaget']]) { const et = evAt(type); if (et !== null && et > lastT) { lastT = et; face = f; } }
         U.setFace(face);
         const ph = t * 9;
@@ -298,6 +324,13 @@ function buildAll() {
         if (act === 'main_hp') U.armL.rotation.z = -0.95;
         if (act === 'tidur') U.head.rotation.z = 0.3 + Math.sin(t * 1.2) * 0.04;
         if (act === 'nangis') c.position.y += Math.abs(Math.sin(t * 9)) * 0.015;
+        // everyday ojol actions
+        if (act === 'telepon') { U.armL.rotation.z = -2.62 + Math.sin(t * 1.7) * 0.03; U.talk = 1; U.armR.rotation.z = 0.5 + Math.max(0, Math.sin(t * 2.4)) * 0.6; U.head.rotation.z = -0.1; }
+        if (act === 'nyari_alamat') { U.armL.rotation.z = -1.15; const look = Math.sin(t * 1.6); U.head.rotation.z = look * 0.2; c.position.x += Math.sin(t * 0.8) * 0.25 * c.scale.x; if (U.q) { U.q.visible = true; const hp = new THREE.Vector3(); c.getWorldPosition(hp); U.q.position.set(hp.x + 0.35 * c.scale.x, hp.y + (2.25 + Math.sin(t * 4) * 0.04) * c.scale.x, hp.z + 0.1); U.q.scale.setScalar(c.scale.x * (0.8 + 0.2 * Math.abs(Math.sin(t * 2)))); U.q.quaternion.copy(camera.quaternion); } }
+        if (act === 'serah_makanan') { const u = Math.min(1, Math.max(0, t - a - 0.3) / 0.6); U.armR.rotation.z = 0.15 + u * 1.25; c.position.x += u * 0.08 * c.scale.x; }
+        if (act === 'hitung_uang') { const f = Math.floor(t * 3) % 2; U.armR.rotation.z = 0.9 + f * 0.12; U.armL.rotation.z = -0.95; U.head.rotation.z = -0.18; U.held.forEach((h, hi) => { h.rotation.z = hi === 0 ? Math.sin(t * 9) * 0.15 : 0; }); }
+        if (act === 'ngelap_keringat') { U.armR.rotation.z = 2.65 + Math.sin(t * 5) * 0.22; U.head.rotation.z = -0.12; U.sweat.visible = true; }
+        if (act === 'makan') { const bite = Math.max(0, Math.sin(t * 2.6)); U.armL.rotation.z = -1.0; U.armR.rotation.z = 0.9 + bite * 1.75; U.talk = bite > 0.85 ? 0.6 : 0; }
         if (act === 'lari') { const dir = (U.spot && U.spot.run) || [1, 0, 0]; const el = Math.max(0, t - a); c.position.x += dir[0] * el * 2.2; c.position.z += dir[2] * el * 2.2; c.position.y += Math.abs(Math.sin(ph * 1.2)) * 0.08; U.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; U.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         const kg = evAt('kaget') ?? (act === 'kaget' ? a + 0.3 : null);
         if (kg !== null && t - kg < 0.6) { c.position.y += Math.sin(Math.min(1, (t - kg) / 0.45) * Math.PI) * 0.35; U.armR.rotation.z = 2.6; U.armL.rotation.z = -2.6; }
@@ -306,14 +339,15 @@ function buildAll() {
         if (jt !== null) { const q = Math.min(1, Math.max(0, (t - jt) / 0.3)); c.rotation.z = -1.45 * q * q; c.position.y += Math.sin(q * Math.PI) * 0.2; U.armR.rotation.z = 2.4 * q; U.armL.rotation.z = -2.4 * q; }
         if (evAt('keringat') !== null) U.sweat.visible = true;
         if (U.motor) {
-          const sc2 = c.scale.x, riding = act !== 'dorong_motor', M = U.motor;
-          const R = rideAt(k, t), dir = R.dir;
-          const bx = B.x + 0.2 * dir[0] + R.dx, bz = B.z + 0.2 * dir[2] + R.dz;   // rider stays centred; camera tracks R.dx
+          const sc2 = c.scale.x, M = U.motor, riding = RIDE_ACTS.includes(act) && act !== 'dorong_motor';
+          const R = rideAt(k, t), dir = R.dir, parked = PARK_ACTS.includes(act);
+          const bx = B.x + (act === 'tambal_ban' ? 0.85 : act === 'isi_bensin' ? -0.45 : act === 'tidur_motor' ? 0.6 : 0.2) * dir[0] + R.dx, bz = B.z + 0.2 * dir[2] + R.dz + (parked && act !== 'ngetem' && act !== 'tidur_motor' ? -0.35 * sc2 : 0) + (act === 'tambal_ban' ? 0.55 * sc2 * dir[2] : 0);   // rider stays centred; camera tracks R.dx
           // which way is "forward" on screen, so hands/lean point the right way
           const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
           const sgn = Math.sign(dir[0] * camRight.x + dir[2] * camRight.z) || 1;
           const bump = riding ? (Math.sin(t * 13.1) * 0.008 + Math.sin(t * 29.3 + 1) * 0.005) * Math.min(1, R.v / 2) : 0;
-          M.visible = true; M.position.set(bx, B.y + bump, bz); M.rotation.set(Math.sin(t * 0.9) * 0.02 * Math.min(1, R.v), Math.atan2(-dir[2], dir[0]), 0);
+          const sag = (act === 'angkut_barang' || (U.passenger && U.passenger.userData.extras && U.passenger.userData.extras.berat)) ? 0.05 * sc2 : 0;
+          M.visible = true; M.position.set(bx, B.y + bump - sag, bz); if (M.userData.cargo) { M.userData.cargo.rotation.x = Math.sin(t * 3.1) * 0.06; M.userData.cargo.rotation.z = Math.sin(t * 2.3 + 1) * 0.05; } M.rotation.set(Math.sin(t * 0.9) * 0.02 * Math.min(1, R.v), Math.atan2(-dir[2], dir[0]), 0);
           M.userData.wheels.forEach((w) => { w.rotation.z = -R.dist / 0.32; });
           M.userData.front.rotation.y = Math.sin(t * 0.7) * 0.06;
           M.userData.puffs.forEach((pf, pi) => { const u = (t * 1.4 + pi / 7) % 1; pf.visible = riding && R.v > 0.3; pf.position.set(-0.95 - u * 0.9, 0.34 + u * 0.25, -0.22); pf.scale.setScalar(0.6 + u * 2.2); pf.material.opacity = 0.35 * (1 - u); });
@@ -324,6 +358,21 @@ function buildAll() {
             const lean = -sgn * (0.07 + R.acc * 0.05);   // lean into the ride; leans back on throttle, forward on brake
             U.body.rotation.z = lean; U.head.rotation.z = -sgn * 0.06 + Math.sin(t * 1.1) * 0.03;
             U.armR.rotation.z = sgn * 1.2 + Math.sin(t * 2.3) * 0.03; U.armL.rotation.z = sgn * 1.32 + Math.sin(t * 2.1 + 1) * 0.03;
+            if (act === 'angkut_barang' || sag) { U.body.rotation.z += Math.sin(t * 2.3) * 0.06; U.sweat.visible = true; c.position.x += Math.sin(t * 2.3) * 0.02; }
+          } else if (act === 'ngetem') {   // parked at the kerb, sitting on the seat scrolling the app for orders
+            U.pose = {sit: true};
+            c.position.set(bx - 0.22 * sc2 * fx, B.y + (0.98 - 0.72) * sc2 + 0.04 * sc2, bz - 0.22 * sc2 * fz + 0.02);
+            U.armL.rotation.z = -1.05 + Math.sin(t * 0.7) * 0.04; U.armR.rotation.z = 0.25 + (Math.floor(t * 1.3) % 3 === 0 ? 0.5 : 0); U.head.rotation.z = -0.14 + Math.sin(t * 0.5) * 0.05; U.body.rotation.z = sgn * 0.05;
+          } else if (act === 'tidur_motor') {   // classic ojol nap: lying back along the seat, feet up on the handlebar
+            U.setFace('tidur'); U.pose = null;
+            c.position.set(bx + 0.85 * sc2 * fx, B.y + 1.08 * sc2 + Math.sin(t * 1.4) * 0.008, bz + 0.02);
+            c.rotation.z = sgn * 1.42; U.armR.rotation.z = 2.7; U.armL.rotation.z = -2.7; U.head.rotation.z = Math.sin(t * 1.2) * 0.03;
+          } else if (act === 'isi_bensin') {   // standing beside the bike at the pump, cash ready
+            c.position.set(bx + 0.25 * sc2 * fx, B.y, bz + 0.65 * sc2); U.armR.rotation.z = 0.7 + Math.sin(t * 1.5) * 0.05; U.armL.rotation.z = -0.3; U.head.rotation.z = -0.12;
+          } else if (act === 'tambal_ban') {   // crouched at the flat rear tyre, pumping
+            U.pose = {sit: true}; const pump = Math.abs(Math.sin(t * 4.2));
+            c.position.set(bx - 0.75 * sc2 * fx, B.y - 0.32 * sc2 + pump * 0.06 * sc2, bz + 0.6 * sc2); U.body.rotation.z = sgn * (0.12 + pump * 0.06);
+            U.armR.rotation.z = 0.4 + pump * 0.5; U.armL.rotation.z = -0.4 - pump * 0.5; U.sweat.visible = true;
           } else {   // pushing the bike on foot: walking cycle beside it, hands on the handlebar
             U.pose = {walk: 0.4};
             c.position.set(bx + 0.42 * sc2 * fx, B.y, bz + 0.5 * sc2 * (fz === 0 ? 1 : 0)); c.position.y += Math.abs(Math.sin(t * 7.6)) * 0.02;
@@ -333,7 +382,11 @@ function buildAll() {
             const Pp = U.passenger, PU = Pp.userData; Pp.visible = true; PU.pose = {sit: true}; PU.body.rotation.z = 0; PU.update(t, camera.position, 0);
             Pp.position.set(bx - 0.66 * sc2 * fx, B.y + bump + (1.0 - 0.72) * sc2 + 0.05 * sc2, bz - 0.66 * sc2 * fz - 0.04);
             const pa = sc.people && sc.people.action;
+            const ex = PU.extras || {};
             PU.armR.rotation.z = sgn * 1.05; PU.armL.rotation.z = sgn * 1.2;    // holding on to Dimas
+            if (ex.kresek) { PU.armR.rotation.z = 0.2 + Math.sin(t * 3) * 0.08; PU.armL.rotation.z = -0.2 - Math.sin(t * 3 + 1) * 0.08; }
+            if (ex.hp || pa === 'main_hp') { PU.armR.rotation.z = 1.35 + Math.sin(t * 1.2) * 0.04; PU.head.rotation.z = -0.15; }
+            if (ex.selfie || pa === 'selfie') { PU.armR.rotation.z = 2.55 + Math.sin(t * 2) * 0.05; PU.setFace('senang'); }
             if (pa === 'tidur') { PU.setFace('tidur'); PU.head.rotation.z = -sgn * 0.45 + Math.sin(t * 1.2) * 0.05; PU.body.rotation.z = -sgn * 0.12; PU.armR.rotation.z = sgn * 0.5; PU.armL.rotation.z = sgn * 0.6; }
             else if (pa === 'kesal') PU.setFace('kesal'); else if (pa === 'ketawa') PU.setFace('senang'); else if (pa === 'panik') { PU.setFace('kaget'); PU.armR.rotation.z = 2.6; }
             else if (pa === 'bicara') PU.talk = 1;
@@ -394,12 +447,15 @@ export function flashAt(t) { let f = 0; for (const e of getWorld().FLASH) { cons
 export function zoomAt(t) { let z = 0; for (const e of getWorld().ZOOM) if (t >= e.t && t < e.end) { const a = Math.min(1, (t - e.t) / 0.18); const b = Math.min(1, (e.end - t) / 0.35); z = Math.max(z, Math.min(a, b)); } return z; }
 export function dimAt(t) { let f = 0; for (const e of getWorld().DIM) if (t >= e.t && t < e.end) f = Math.max(f, 0.42 * Math.min(1, (t - e.t) / 0.6)); return f; }
 // deterministic ride along the spot's run direction: speeds up, brakes on 'kaget'/'jatuh', then rolls on
-const RIDE_ACTS = ['motor', 'bonceng', 'antar_makanan', 'dorong_motor'];
+const RIDE_ACTS = ['motor', 'bonceng', 'antar_makanan', 'dorong_motor', 'angkut_barang'];
+const PARK_ACTS = ['ngetem', 'tidur_motor', 'isi_bensin', 'tambal_ban'];
+const MOTOR_ACTS = [...RIDE_ACTS, ...PARK_ACTS];
 export function rideAt(k, t) {
   const sc = SHOTCFG[k]; const act = sc && sc.dimas && sc.dimas.action;
   const dir0 = (sc && sc._rideDir) || [1, 0, 0];
   if (!act || !RIDE_ACTS.includes(act)) return {dx: 0, dz: 0, dist: 0, v: 0, acc: 0, dir: dir0};
-  const [a] = shotSpan(k); const vmax = act === 'dorong_motor' ? 0.9 : (act === 'antar_makanan' ? 3.4 : 3.0);
+  const [a] = shotSpan(k); const heavy = act === 'angkut_barang' || (act === 'bonceng' && (LOOKS[sc.people && sc.people.type] || [{}])[0].berat);
+  const vmax = act === 'dorong_motor' ? 0.9 : (heavy ? 2.1 : (act === 'antar_makanan' ? 3.4 : 3.0));
   const brakes = (sc.events || []).filter((e) => e.type === 'kaget' || e.type === 'jatuh' || e.type === 'zoom').map((e) => wordT(k, e.at ?? 0));
   const vAt = (x) => { let v = vmax * Math.min(1, Math.max(0, x - a + 0.4) / 1.3); for (const b of brakes) { if (x >= b && x < b + 1.6) v *= x < b + 0.35 ? 1 - 0.75 * (x - b) / 0.35 : 0.25 + 0.75 * Math.min(1, (x - b - 0.35) / 1.25); } return v; };
   let dist = 0; const dt = 1 / 30; for (let x = a - 0.4; x < t; x += dt) dist += vAt(x) * dt;
