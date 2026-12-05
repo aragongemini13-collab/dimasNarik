@@ -102,7 +102,7 @@ export function walkers(G, ox, z, n, seed, {rainy = false, span = 30} = {}) {
   for (let i = 0; i < n; i++) {
     const c = character({...looks[i % looks.length], tie: false, seed: seed + i});
     if (rainy) { const u = umbrella(['#c43d32', '#2f86d6', '#f2c12e', '#2f9e4f'][i % 4]); u.position.set(0.15, 2.25, 0.05); c.add(u); }
-    G.add(c); list.push({c, x0: (r() - 0.5) * span, v: (r() > 0.5 ? 1 : -1) * (0.8 + r() * 0.6), z: z + (r() - 0.5) * 0.8});
+    c.userData.pose = {walk: 0.45}; G.add(c); list.push({c, x0: (r() - 0.5) * span, v: (r() > 0.5 ? 1 : -1) * (0.8 + r() * 0.6), z: z + (r() - 0.5) * 0.8});
   }
-  return (t, cam) => list.forEach((q) => { const x = ((q.x0 + q.v * t + span / 2) % span + span) % span - span / 2; q.c.position.set(ox + x, 0.2 + Math.abs(Math.sin(t * 7 + q.x0)) * 0.03, q.z); q.c.userData.update(t, cam); });
+  return (t, cam) => list.forEach((q) => { const x = ((q.x0 + q.v * t + span / 2) % span + span) % span - span / 2; q.c.position.set(ox + x, 0.2, q.z); q.c.userData.update(t, cam); });
 }

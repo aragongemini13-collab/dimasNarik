@@ -172,14 +172,15 @@ function buildAll() {
         const bj = s.dimas.baju, riding0 = ['motor', 'bonceng', 'antar_makanan'].includes(s.dimas.action);
         dm = character({palette: {ojol: 'dimas', kaos: 'kaos', kemeja: 'putih', batik: 'batik', celemek: 'kaos', jashujan: 'dimas', pengantin: 'putih'}[bj] || 'dimas', pattern: bj === 'batik', outfit: {celemek: 'celemek', jashujan: 'jas_hujan', pengantin: 'pengantin'}[bj] || null, hat: bj === 'pengantin' ? 'blangkon' : (riding0 && bj !== 'jashujan' ? 'helm' : 'none'), tie: false, seed: 7});
         const dp0 = spot.dimas || {x: spot.x, z: spot.z + 1.2 * (spot.scale || 1)}; const dp = {x: dp0.x - ((s.people && s.people.count && !['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(s.dimas.action)) ? 0.55 * (spot.scale || 1) : 0), z: dp0.z};
-        dm.scale.setScalar(spot.scale || 1); dm.position.set(dp.x, spot.y || 0, dp.z); dm.userData.base = dm.position.clone(); dm.userData.spot = spot;
+        dm.scale.setScalar(spot.scale || 1); dm.position.set(dp.x, spot.y || 0, dp.z); dm.userData.base = dm.position.clone(); dm.userData.spot = spot; s._rideDir = spot.run || [1, 0, 0];
         const phone = new THREE.Group(); phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.27, 0.03), new THREE.MeshBasicMaterial({color: '#2b2b2e'})));
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.22), new THREE.MeshBasicMaterial({color: '#bfe8ff', toneMapped: false})); scr.position.z = 0.017; phone.add(scr);
         phone.position.set(-0.12, -0.5, 0.06); dm.userData.armL.add(phone); dm.userData.phone = phone; phone.visible = s.dimas.action === 'main_hp';
         dm.visible = false; inst.group.add(dm);
         const act = s.dimas.action;
         if (['motor', 'bonceng', 'antar_makanan', 'dorong_motor'].includes(act)) {
-          const mt = P.motor('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
+          const mt = P.scooter('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
+          const puffs = []; for (let i = 0; i < 7; i++) { const pf = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({color: '#d8dcdf', transparent: true, opacity: 0.4, depthWrite: false})); mt.add(pf); puffs.push(pf); } mt.userData.puffs = puffs;
           if (act === 'bonceng') { const pt = (LOOKS[(s.people && s.people.type)] || LOOKS.warga || [{palette: 'kaos'}])[0]; const ps = character({...pt, tie: false, seed: 77}); ps.scale.setScalar(0.92 * (spot.scale || 1)); ps.visible = false; inst.group.add(ps); dm.userData.passenger = ps; }
         }
       }
@@ -260,8 +261,10 @@ function buildAll() {
         else if (cr.action === 'menunjuk') { c.userData.armR.rotation.z = 2.2 + Math.sin(t * 2 + i) * 0.05; }
         else if (cr.action === 'panik') { c.userData.armR.rotation.z = 2.4 + Math.sin(ph) * 0.3; c.userData.armL.rotation.z = -2.4 - Math.sin(ph + 1) * 0.3; c.position.x += Math.sin(t * 5 + i) * 0.08; }
         else if (cr.action === 'sorak') { c.userData.armR.rotation.z = 2.7 + Math.sin(ph) * 0.2; c.userData.armL.rotation.z = -2.7 - Math.sin(ph) * 0.2; c.position.y += Math.abs(Math.sin(ph * 0.9)) * 0.12 * (cr.spot.scale || 1); }
-        else if (cr.action === 'lari') { const dir = cr.spot.run || [0, 0, -1]; const sp = 2.2 * (cr.spot.scale || 1); c.position.x += dir[0] * el * sp; c.position.z += dir[2] * el * sp; c.position.y += (cr.spot.runY ? cr.spot.runY(c.position.x, c.position.z) : 0) + Math.abs(Math.sin(ph * 1.2)) * 0.08 * (cr.spot.scale || 1); c.userData.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; c.userData.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
+        else if (cr.action === 'lari') { c.userData.pose = {walk: 1.6}; const dir = cr.spot.run || [0, 0, -1]; const sp = 2.2 * (cr.spot.scale || 1); c.position.x += dir[0] * el * sp; c.position.z += dir[2] * el * sp; c.position.y += (cr.spot.runY ? cr.spot.runY(c.position.x, c.position.z) : 0) + Math.abs(Math.sin(ph * 1.2)) * 0.08 * (cr.spot.scale || 1); c.userData.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; c.userData.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         else if (cr.action === 'menatap') { c.userData.armR.rotation.z = i % 2 ? 1.2 : 0.3; }
+        else if (cr.action === 'tidur') { c.userData.setFace && c.userData.setFace('tidur'); c.userData.head.rotation.z = 0.28 + Math.sin(t * 1.2 + i) * 0.04; c.userData.talk = 0; }
+        else if (cr.action === 'nangis') { c.userData.setFace && c.userData.setFace('nangis'); c.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.015; }
         else if (cr.action === 'kesal') { c.userData.setFace && c.userData.setFace('kesal'); c.userData.armR.rotation.z = 0.55; c.userData.armL.rotation.z = -0.55; }
         else if (cr.action === 'ketawa') { c.userData.setFace && c.userData.setFace('senang'); c.position.y += Math.abs(Math.sin(ph * 0.8)) * 0.06; }
       });
@@ -277,9 +280,10 @@ function buildAll() {
       const [a] = shotSpan(k); const sc = SHOTCFG[k];
       if (D.dm) {
         const c = D.dm, U = c.userData, act = sc.dimas.action, B = U.base;
+        U.pose = U.motor ? (act === 'dorong_motor' ? {walk: 0.4} : {sit: true}) : (act === 'lari' ? {walk: 1.6} : null); U.body.rotation.z = 0;
         U.update(t, camera.position, 0); c.position.copy(B); c.rotation.z = 0; U.talk = 0; U.sweat.visible = false; U.mark.visible = false;
         const evAt = (type) => { let best = null; for (const e of sc.events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (et <= t && (best === null || et > best)) best = et; } return best; };
-        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal'}[act] || 'normal';
+        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis'}[act] || 'normal';
         let lastT = -1; for (const [type, f] of [['kaget', 'kaget'], ['ketawa', 'senang'], ['kesal', 'kesal'], ['malu', 'malu'], ['jatuh', 'kaget']]) { const et = evAt(type); if (et !== null && et > lastT) { lastT = et; face = f; } }
         U.setFace(face);
         const ph = t * 9;
@@ -292,6 +296,8 @@ function buildAll() {
         if (act === 'tepok_jidat') { U.armR.rotation.z = 2.95; U.head.rotation.z = -0.15; }
         if (act === 'panik') { U.armR.rotation.z = 2.4 + Math.sin(ph) * 0.3; U.armL.rotation.z = -2.4 - Math.sin(ph + 1) * 0.3; c.position.x += Math.sin(t * 5) * 0.06; U.sweat.visible = true; }
         if (act === 'main_hp') U.armL.rotation.z = -0.95;
+        if (act === 'tidur') U.head.rotation.z = 0.3 + Math.sin(t * 1.2) * 0.04;
+        if (act === 'nangis') c.position.y += Math.abs(Math.sin(t * 9)) * 0.015;
         if (act === 'lari') { const dir = (U.spot && U.spot.run) || [1, 0, 0]; const el = Math.max(0, t - a); c.position.x += dir[0] * el * 2.2; c.position.z += dir[2] * el * 2.2; c.position.y += Math.abs(Math.sin(ph * 1.2)) * 0.08; U.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; U.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         const kg = evAt('kaget') ?? (act === 'kaget' ? a + 0.3 : null);
         if (kg !== null && t - kg < 0.6) { c.position.y += Math.sin(Math.min(1, (t - kg) / 0.45) * Math.PI) * 0.35; U.armR.rotation.z = 2.6; U.armL.rotation.z = -2.6; }
@@ -300,14 +306,39 @@ function buildAll() {
         if (jt !== null) { const q = Math.min(1, Math.max(0, (t - jt) / 0.3)); c.rotation.z = -1.45 * q * q; c.position.y += Math.sin(q * Math.PI) * 0.2; U.armR.rotation.z = 2.4 * q; U.armL.rotation.z = -2.4 * q; }
         if (evAt('keringat') !== null) U.sweat.visible = true;
         if (U.motor) {
-          const sc2 = c.scale.x, el = Math.max(0, t - a), riding = act !== 'dorong_motor';
-          const dir = (U.spot && U.spot.run) || [1, 0, 0];
-          const sp = riding ? 0.35 : 0.25, mx = B.x - 0.7 * dir[0] + dir[0] * el * sp, mz = B.z + dir[2] * el * sp;
-          U.motor.visible = true; U.motor.position.set(mx + (riding ? 0 : 0.75 * sc2), B.y + (riding ? Math.abs(Math.sin(t * 14)) * 0.012 : 0), mz - 0.08);
-          c.position.x = mx + (riding ? 0.12 * sc2 : 0); c.position.z = mz;
-          if (riding) { c.position.y = B.y + 0.34 * sc2 + Math.abs(Math.sin(t * 14)) * 0.012; U.armR.rotation.z = 0.95; U.armL.rotation.z = -0.35; }
-          else { c.position.y += Math.abs(Math.sin(t * 6)) * 0.03; U.armR.rotation.z = 1.25; U.armL.rotation.z = 0.9; U.sweat.visible = true; }
-          if (U.passenger) { U.passenger.visible = true; U.passenger.userData.update(t, camera.position, 0); U.passenger.position.set(mx - 0.42 * sc2, B.y + 0.38 * sc2 + Math.abs(Math.sin(t * 14 + 1)) * 0.012, mz - 0.12); }
+          const sc2 = c.scale.x, riding = act !== 'dorong_motor', M = U.motor;
+          const R = rideAt(k, t), dir = R.dir;
+          const bx = B.x + 0.2 * dir[0] + R.dx, bz = B.z + 0.2 * dir[2] + R.dz;   // rider stays centred; camera tracks R.dx
+          // which way is "forward" on screen, so hands/lean point the right way
+          const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+          const sgn = Math.sign(dir[0] * camRight.x + dir[2] * camRight.z) || 1;
+          const bump = riding ? (Math.sin(t * 13.1) * 0.008 + Math.sin(t * 29.3 + 1) * 0.005) * Math.min(1, R.v / 2) : 0;
+          M.visible = true; M.position.set(bx, B.y + bump, bz); M.rotation.set(Math.sin(t * 0.9) * 0.02 * Math.min(1, R.v), Math.atan2(-dir[2], dir[0]), 0);
+          M.userData.wheels.forEach((w) => { w.rotation.z = -R.dist / 0.32; });
+          M.userData.front.rotation.y = Math.sin(t * 0.7) * 0.06;
+          M.userData.puffs.forEach((pf, pi) => { const u = (t * 1.4 + pi / 7) % 1; pf.visible = riding && R.v > 0.3; pf.position.set(-0.95 - u * 0.9, 0.34 + u * 0.25, -0.22); pf.scale.setScalar(0.6 + u * 2.2); pf.material.opacity = 0.35 * (1 - u); });
+          const fx = dir[0], fz = dir[2];   // world forward
+          if (riding) {
+            U.pose = {sit: true};
+            c.position.set(bx - 0.22 * sc2 * fx, B.y + bump + (0.98 - 0.72) * sc2 + 0.04 * sc2, bz - 0.22 * sc2 * fz + 0.02);
+            const lean = -sgn * (0.07 + R.acc * 0.05);   // lean into the ride; leans back on throttle, forward on brake
+            U.body.rotation.z = lean; U.head.rotation.z = -sgn * 0.06 + Math.sin(t * 1.1) * 0.03;
+            U.armR.rotation.z = sgn * 1.2 + Math.sin(t * 2.3) * 0.03; U.armL.rotation.z = sgn * 1.32 + Math.sin(t * 2.1 + 1) * 0.03;
+          } else {   // pushing the bike on foot: walking cycle beside it, hands on the handlebar
+            U.pose = {walk: 0.4};
+            c.position.set(bx + 0.42 * sc2 * fx, B.y, bz + 0.5 * sc2 * (fz === 0 ? 1 : 0)); c.position.y += Math.abs(Math.sin(t * 7.6)) * 0.02;
+            U.body.rotation.z = -sgn * 0.12; U.armR.rotation.z = sgn * 1.25; U.armL.rotation.z = sgn * 1.45; U.sweat.visible = true;
+          }
+          if (U.passenger) {
+            const Pp = U.passenger, PU = Pp.userData; Pp.visible = true; PU.pose = {sit: true}; PU.body.rotation.z = 0; PU.update(t, camera.position, 0);
+            Pp.position.set(bx - 0.66 * sc2 * fx, B.y + bump + (1.0 - 0.72) * sc2 + 0.05 * sc2, bz - 0.66 * sc2 * fz - 0.04);
+            const pa = sc.people && sc.people.action;
+            PU.armR.rotation.z = sgn * 1.05; PU.armL.rotation.z = sgn * 1.2;    // holding on to Dimas
+            if (pa === 'tidur') { PU.setFace('tidur'); PU.head.rotation.z = -sgn * 0.45 + Math.sin(t * 1.2) * 0.05; PU.body.rotation.z = -sgn * 0.12; PU.armR.rotation.z = sgn * 0.5; PU.armL.rotation.z = sgn * 0.6; }
+            else if (pa === 'kesal') PU.setFace('kesal'); else if (pa === 'ketawa') PU.setFace('senang'); else if (pa === 'panik') { PU.setFace('kaget'); PU.armR.rotation.z = 2.6; }
+            else if (pa === 'bicara') PU.talk = 1;
+            PU.head.rotation.z += sgn * Math.min(0.15, R.acc * 0.1);
+          }
         }
       }
       D.bubbles.forEach((b) => {
@@ -362,10 +393,25 @@ export function shakeAt(t) { let a = 0; for (const e of getWorld().SHAKE) { cons
 export function flashAt(t) { let f = 0; for (const e of getWorld().FLASH) { const d = t - e.t; if (d >= 0 && d < 0.5) f = Math.max(f, e.f * (1 - d / 0.5)); } return f; }
 export function zoomAt(t) { let z = 0; for (const e of getWorld().ZOOM) if (t >= e.t && t < e.end) { const a = Math.min(1, (t - e.t) / 0.18); const b = Math.min(1, (e.end - t) / 0.35); z = Math.max(z, Math.min(a, b)); } return z; }
 export function dimAt(t) { let f = 0; for (const e of getWorld().DIM) if (t >= e.t && t < e.end) f = Math.max(f, 0.42 * Math.min(1, (t - e.t) / 0.6)); return f; }
+// deterministic ride along the spot's run direction: speeds up, brakes on 'kaget'/'jatuh', then rolls on
+const RIDE_ACTS = ['motor', 'bonceng', 'antar_makanan', 'dorong_motor'];
+export function rideAt(k, t) {
+  const sc = SHOTCFG[k]; const act = sc && sc.dimas && sc.dimas.action;
+  const dir0 = (sc && sc._rideDir) || [1, 0, 0];
+  if (!act || !RIDE_ACTS.includes(act)) return {dx: 0, dz: 0, dist: 0, v: 0, acc: 0, dir: dir0};
+  const [a] = shotSpan(k); const vmax = act === 'dorong_motor' ? 0.9 : (act === 'antar_makanan' ? 3.4 : 3.0);
+  const brakes = (sc.events || []).filter((e) => e.type === 'kaget' || e.type === 'jatuh' || e.type === 'zoom').map((e) => wordT(k, e.at ?? 0));
+  const vAt = (x) => { let v = vmax * Math.min(1, Math.max(0, x - a + 0.4) / 1.3); for (const b of brakes) { if (x >= b && x < b + 1.6) v *= x < b + 0.35 ? 1 - 0.75 * (x - b) / 0.35 : 0.25 + 0.75 * Math.min(1, (x - b - 0.35) / 1.25); } return v; };
+  let dist = 0; const dt = 1 / 30; for (let x = a - 0.4; x < t; x += dt) dist += vAt(x) * dt;
+  const v = vAt(t), acc = (vAt(t + 0.1) - vAt(t - 0.1)) / 0.2 / Math.max(1, vmax);
+  return {dx: dir0[0] * dist, dz: dir0[2] * dist, dist, v, acc, dir: dir0};
+}
 export function cameraAt(t) {
   const W = getWorld(); const k = shotAt(t); const C = W.CURVES[k];
   const u = warpU(C.T, t);
   const pos = C.p.getPointAt(u), look = C.l.getPointAt(u);
+  const R = rideAt(k, t);   // tracking shot: the camera travels with the bike
+  if (R.dist) { pos.x += R.dx; pos.z += R.dz; look.x += R.dx; look.z += R.dz; }
   const sh = shakeAt(t);
   if (sh > 0) { const d = pos.distanceTo(look) / 8; pos.x += Math.sin(t * 61) * sh * d; pos.y += Math.sin(t * 47 + 1) * sh * 0.8 * d; look.x += Math.sin(t * 53 + 2) * sh * 2 * d; look.y += Math.sin(t * 37) * sh * 2 * d; }
   return {key: k, pos, look, anchor: W.PLAN[k].anchor};

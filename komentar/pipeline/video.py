@@ -57,6 +57,7 @@ def prepare(a):
     run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-ac', '1', '-ar', '48000', os.path.join(W, 'in', 'raw.wav')])
     run([PY, os.path.join(ROOT, 'pipeline', 'prepare_voice.py'), os.path.join(W, 'in', 'raw.wav'), os.path.join(W, 'SHOTS.txt'), W, '--wpm', str(cfg('wpm', 150))])
     os.replace(os.path.join(W, 'voiceover.wav'), os.path.join(W, 'voice_only.wav'))
+    run([PY, os.path.join(ROOT, 'pipeline', 'align.py'), os.path.join(W, 'voice_only.wav'), W])   # word-exact shot + caption timing
     run([PY, os.path.join(ROOT, 'pipeline', 'audio.py'), W])
     run(['npx', 'remotion', 'bundle', 'src/index.jsx', '--out-dir', 'build'], cwd=W)
     t = json.load(open(os.path.join(W, 'src', 'timing.json')))

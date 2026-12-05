@@ -74,8 +74,14 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
   // legs (thin tapered sticks) + feet
-  body.add(stick(-0.09, 0.72, -0.1, 0.05, 0.03, 0.022), stick(0.09, 0.72, 0.1, 0.05, 0.03, 0.022));
-  body.add(flat(circlePts(-0.13, 0.04, 0.09, 0.045), INK, 0.0, 0.004, seed + 1), flat(circlePts(0.13, 0.04, 0.09, 0.045), INK, 0.0, 0.004, seed + 2));
+  // each leg pivots at the hip so we can walk, run, sit on a motorbike
+  const legs = [-1, 1].map((sd) => {
+    const lg = new THREE.Group(); lg.position.set(0.09 * sd, 0.72, 0);
+    lg.add(stick(0, 0, 0.01 * sd, -0.67, 0.03, 0.022));
+    lg.add(flat(circlePts(0.04 * sd, -0.68, 0.09, 0.045), INK, 0.0, 0.004, seed + (sd > 0 ? 2 : 1)));
+    body.add(lg); return lg;
+  });
+  const [legL, legR] = legs;
   if (gamis) {
     const dress = [[-0.2, 1.24], [0.2, 1.24], [0.3, 0.6], [0.34, 0.1], [-0.34, 0.1], [-0.3, 0.6]];
     body.add(flat(dress, P.jacket2, 0.006, 0.022, seed + 19));
@@ -125,7 +131,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     head.add(flat(fringe.reverse(), P.hair, 0.01, 0.012, seed + 11));
   }
   // faces: normal (calm half-lidded eyes + tiny smile), kaget, kesal, senang, malu (normal + blush)
-  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group()};
+  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group()};
   const line = (g, pts, w = 0.008) => { for (let i = 0; i < pts.length - 1; i++) { const q = stick(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w); q.position.z = 0.025; g.add(q); } };
   for (const ex of [-0.11, 0.11]) {
     for (const g of [F.normal, F.kesal]) {
@@ -138,14 +144,20 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     line(F.kesal, [[ex + 0.07 * Math.sign(ex), 0.12], [ex - 0.06 * Math.sign(ex), 0.06]], 0.013);
   }
   line(F.normal, circlePts(0, -0.11, 0.06, 0.035, 10, Math.PI * 1.15, Math.PI * 1.85));
+  for (const ex of [-0.11, 0.11]) { line(F.tidur, circlePts(ex, 0.0, 0.055, 0.03, 9, Math.PI * 1.1, Math.PI * 1.9), 0.012); line(F.nangis, circlePts(ex, 0.02, 0.055, 0.03, 9, Math.PI * 1.1, Math.PI * 1.9), 0.012); F.nangis.add(flat([[ex - 0.02, -0.04], [ex + 0.02, -0.04], [ex + 0.03, -0.16], [ex, -0.2], [ex - 0.03, -0.16]], '#8fd3ff', 0.03, 0.006, seed + 80)); }
+  F.tidur.add(flat(circlePts(0.02, -0.13, 0.03, 0.02, 10), '#7a2f35', 0.03, 0.006, seed + 81));
+  line(F.nangis, circlePts(0, -0.17, 0.06, 0.035, 10, Math.PI * 0.15, Math.PI * 0.85));
   line(F.kesal, [[-0.06, -0.13], [0.06, -0.13]], 0.009);
   F.kaget.add(flat(circlePts(0, -0.15, 0.04, 0.055, 16), '#7a2f35', 0.03, 0.01, seed + 52));
   F.senang.add(flat([[-0.09, -0.08], [0.09, -0.08], ...circlePts(0, -0.08, 0.09, 0.09, 12, Math.PI * 2, Math.PI)], '#7a2f35', 0.03, 0.01, seed + 53));
   const blushG = new THREE.Group(); for (const ex of [-0.2, 0.2]) blushG.add(flat(circlePts(ex, -0.08, 0.06, 0.035, 14), '#f08a8a', 0.021, 0.0, seed + 54));
   const sweat = flat([[0, 0.09], [0.045, -0.01], ...circlePts(0, -0.02, 0.045, 0.045, 10, 0, -Math.PI)], '#8fd3ff', 0.04, 0.01, seed + 55); sweat.position.set(0.33, 0.12, 0);
   const mark = new THREE.Group(); mark.add(flat([[-0.03, 0.62], [0.03, 0.62], [0.018, 0.4], [-0.018, 0.4]], '#e0533d', 0.05, 0.012, seed + 56), flat(circlePts(0, 0.34, 0.028), '#e0533d', 0.05, 0.012, seed + 57));
-  for (const g of Object.values(F)) head.add(g); head.add(blushG, sweat, mark);
-  const setFace = (name = 'normal') => { const f = name === 'malu' ? 'normal' : name; for (const [k, g] of Object.entries(F)) g.visible = k === (F[f] ? f : 'normal'); blushG.visible = name === 'malu'; };
+  const zzz = new THREE.Group();   // floating Z Z Z while sleeping
+  [[0.36, 0.32, 0.07], [0.48, 0.48, 0.09], [0.62, 0.68, 0.11]].forEach(([x, y, z2], i) => { const zg = flat([[x - z2, y + z2], [x + z2, y + z2], [x + z2, y + z2 * 0.6], [x - z2 * 0.3, y - z2 * 0.6], [x + z2, y - z2 * 0.6], [x + z2, y - z2], [x - z2, y - z2], [x - z2, y - z2 * 0.6], [x + z2 * 0.3, y + z2 * 0.6], [x - z2, y + z2 * 0.6]], '#ffffff', 0.05, 0.014, seed + 90 + i); zzz.add(zg); });
+  zzz.visible = false;
+  for (const g of Object.values(F)) head.add(g); head.add(blushG, sweat, mark, zzz);
+  const setFace = (name = 'normal') => { const f = name === 'malu' ? 'normal' : name; for (const [k, g] of Object.entries(F)) g.visible = k === (F[f] ? f : 'normal'); blushG.visible = name === 'malu'; zzz.visible = name === 'tidur'; };
   setFace('normal'); sweat.visible = false; mark.visible = false;
   // talking mouth (opens with root.userData.talk)
   const mouth = flat(circlePts(0, 0, 0.055, 0.045, 16), '#7a2f35', 0.03, 0.008, seed + 22);
@@ -222,15 +234,25 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   const phase = rng(seed)() * 6;
   root.userData.update = (t, camPos, baseYaw = 0) => {
     body.position.y = Math.abs(Math.sin(t * 2.2 + phase)) * 0.015;
+    const pose = root.userData.pose || null;   // null | {walk: speed} | {sit: true}
+    if (pose && pose.walk) {   // walk/run cycle: legs swing out of phase, body bobs, arms counter-swing
+      const w = t * (6 + pose.walk * 4) + phase, amp = Math.min(0.55, 0.25 + pose.walk * 0.12);
+      legL.rotation.z = Math.sin(w) * amp; legR.rotation.z = Math.sin(w + Math.PI) * amp; legL.scale.y = legR.scale.y = 1;
+      body.position.y = Math.abs(Math.cos(w)) * (0.03 + pose.walk * 0.02);
+    } else if (pose && pose.sit) {   // astride a motorbike seat: thighs spread, shins down to the footboard
+      legL.rotation.z = -0.42; legR.rotation.z = 0.42; legL.scale.y = legR.scale.y = 0.62;
+    } else { legL.rotation.z = legR.rotation.z = 0; legL.scale.y = legR.scale.y = 1; }
     head.rotation.z = Math.sin(t * 1.3 + phase) * 0.05;
     head.position.y = 1.56 + Math.sin(t * 1.9 + phase) * 0.008;
     armL.rotation.z = Math.sin(t * 1.6 + phase) * 0.08;
     armR.rotation.z = -Math.sin(t * 1.4 + phase + 1) * 0.08;
+    if (pose && pose.walk) { const w = t * (6 + pose.walk * 4) + phase; armL.rotation.z = Math.sin(w + Math.PI) * 0.45; armR.rotation.z = Math.sin(w) * 0.45; }
     // talking: mouth flaps with a syllable-like rhythm, small head nods and a hand gesture
     const talk = root.userData.talk || 0;
     const syl = Math.max(0, Math.sin(t * 17 + phase)) * (0.55 + 0.45 * Math.sin(t * 5.3 + phase));
     mouth.scale.y = talk > 0.01 && F.normal.visible ? 0.15 + 0.85 * syl * talk : 0.001;
     sweat.position.y = 0.12 - ((t * 0.6 + phase) % 1) * 0.12;
+    if (zzz.visible) { const u = (t * 0.5 + phase) % 1; zzz.position.set(u * 0.08, u * 0.12, 0); zzz.children.forEach((zc, i) => { zc.scale.setScalar(0.8 + 0.2 * Math.sin(t * 3 + i)); }); }
     head.rotation.x = talk * Math.sin(t * 6 + phase) * 0.04;
     armL.rotation.z += talk * (0.25 + Math.sin(t * 3.1 + phase) * 0.25);
     // turn toward camera, clamped yaw
@@ -240,6 +262,6 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     yaw = Math.max(-0.7, Math.min(0.7, yaw));
     body.rotation.y = yaw + baseYaw - root.rotation.y;
   };
-  root.userData.armR = armR; root.userData.armL = armL; root.userData.head = head; root.userData.body = body; root.userData.setFace = setFace; root.userData.sweat = sweat; root.userData.mark = mark;
+  root.userData.armR = armR; root.userData.armL = armL; root.userData.legL = legL; root.userData.legR = legR; root.userData.head = head; root.userData.body = body; root.userData.setFace = setFace; root.userData.sweat = sweat; root.userData.mark = mark;
   return root;
 }

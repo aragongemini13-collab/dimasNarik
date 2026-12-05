@@ -60,7 +60,7 @@ export function build(ctx) {
     const kind = i % 5 === 0 ? P.angkot('#2f9e8f') : i % 7 === 3 ? P.bus('#2f6db3') : P.car(carCol[i % carCol.length]);
     kind.rotation.y = lane > 2 ? Math.PI : 0; add(kind, x, 0.05, lane); traffic.push({o: kind, x0: x, lane, v: (lane > 2 ? -1 : 1) * (macet ? 0.4 : 5 + r() * 3)});
   }
-  for (let i = 0; i < (macet ? 8 : 4); i++) { const m = P.motor(['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f'][i % 4]); add(m, -22 + i * 6 + r() * 2, 0.05, 2.3 + (i % 2) * 2.0); const rd = addChar({palette: ['kaos', 'ojol', 'navy', 'teal'][i % 4], hat: 'cap', seed: 2320 + i}, 0, 0.42, 0); rd.scale.setScalar(0.85); traffic.push({o: m, rider: rd, x0: m.position.x - ox, lane: m.position.z, v: macet ? 0.3 : 6}); }
+  for (let i = 0; i < (macet ? 8 : 4); i++) { const lane = 2.3 + (i % 2) * 2.0, back = lane > 3; const m = P.scooter(['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f'][i % 4]); m.scale.setScalar(0.9); m.rotation.y = back ? Math.PI : 0; add(m, -22 + i * 6 + r() * 2, 0.05, lane); m.rotation.y = back ? Math.PI : 0; const rd = addChar({palette: ['kaos', 'ojol', 'navy', 'teal'][i % 4], hat: i % 2 ? 'helm' : 'cap', seed: 2320 + i}, 0, 0.3, 0); rd.scale.setScalar(0.85); rd.userData.pose = {sit: true}; traffic.push({o: m, rider: rd, x0: m.position.x - ox, lane, v: (back ? -1 : 1) * (macet ? 0.3 : 6), moto: true}); }
   for (const x of [-16, 0.5, 16]) G.add(lampPost(ox + x, 2.6, -0.2));
   add(P.tree(1.3, 2330), -5.6, 0.2, -1.4); add(P.tree(1.2, 2331), 5.6, 0.2, -1.4); add(P.trashCan(), 3.8, 0.2, -1.0); add(P.hydrant(), -3.6, 0.2, -0.6);
   for (let i = 0; i < 4; i++) addChar({palette: ['kaos', 'teal', 'batik', 'pink'][i], hijab: i === 3 ? '#2f5d62' : null, hat: i === 2 ? 'peci' : 'none', seed: 2340 + i}, ox - 9 + i * 5.5 + r(), 0.2, -1.6 + r() * 0.6);
@@ -75,20 +75,23 @@ export function build(ctx) {
   const kucing = cat(['#d98b3a', '#2b2b2e', '#f2f0e6'][Math.floor(r() * 3)]); add(kucing, -2.2, 0.2, -1.0, 0.4);
   const jem = kampung ? jemuran(4, 2380) : null; if (jem) add(jem, -10, 0.2, -2.6);
   const stm = (key === 'warteg' || key === 'pasar') ? steam(G, ox + 0.4, 1.4, -2.6) : null;
-  const walk = sepi ? null : walkers(G, ox, -1.0, 3, 2390, {rainy: AT.rainy});
+  const walk = sepi ? null : walkers(G, ox, -2.5, 3, 2390, {rainy: AT.rainy});
   const update = (t, key2, o) => {
     const kl = since('klakson', t); const jolt = kl !== null && t - kl < 0.6 ? Math.sin((t - kl) * 40) * 0.05 : 0;
     const red = since('lampu_merah', t) !== null || macet;
     lamps.forEach((l, i) => { l.visible = red ? i === 0 : i === 2; });
-    for (const q of traffic) { let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.1, 0.45 + jolt, q.lane); }
+    const camZ = o && o.cam ? o.cam.position.z : 99;
+    for (const q of traffic) {
+      // never let a car/bus drive between the camera and the people when filming the shop side
+      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 0.6); if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
     AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
     kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
   };
   const focus = {
     luas: {p: [ox + 4, 4.5, 15.5], l: [ox, 2, -3]},
-    jalan: {p: [ox + 1.0, 1.85, 9.4], l: [ox + 0.3, 1.25, 5.6]},
-    motor: {p: [ox + 0.9, 1.6, 8.9], l: [ox + 0.6, 1.25, 5.8]},
+    jalan: {p: [ox - 0.2, 1.95, 10.2], l: [ox + 0.2, 1.3, 5.8]},
+    motor: {p: [ox - 0.1, 1.65, 9.9], l: [ox + 0.15, 1.35, 5.8]},
     toko: {p: [ox + 1.0, 2.0, 4.6], l: [ox, 1.8, -3]},
     trotoar: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},
     orang: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},

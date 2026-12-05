@@ -14,7 +14,15 @@ export const CUTS = KEYS.map((k, i) => {
   if (late != null) return S[k].start + (S[k].end - S[k].start) * late / Math.max(1, S[k].words);
   return (SHOTS[i - 1].end + SHOTS[i].start) / 2;
 });
-export const wordT = (key, idx) => { const s = S[key]; if (!s) return 1e9; const i = Math.max(0, Math.min(s.words, Number(idx) || 0)); return s.start + (s.end - s.start) * i / Math.max(1, s.words); };
+export const wordT = (key, idx) => {
+  const s = S[key]; if (!s) return 1e9; const x = Math.max(0, Math.min(s.words, Number(idx) || 0));
+  if (s.wt && s.wt.length) {   // exact spoken word times from align.py
+    const i = Math.floor(x), f = x - i;
+    if (i >= s.wt.length) return s.wt[s.wt.length - 1][1];
+    return s.wt[i][0] + (f ? (s.wt[i][1] - s.wt[i][0]) * f : 0);
+  }
+  return s.start + (s.end - s.start) * x / Math.max(1, s.words);
+};
 export const shotIndexAt = (t) => { let i = 0; while (i + 1 < CUTS.length && t >= CUTS[i + 1]) i++; return i; };
 export const shotAt = (t) => KEYS[shotIndexAt(t)];
 export const shotSpan = (k) => { const i = KEYS.indexOf(k); return [CUTS[i], i + 1 < KEYS.length ? CUTS[i + 1] : END + 1.5]; };
