@@ -38,7 +38,7 @@ def clean_episode(ep, n):
         if s.get('focus2') in cat['focus']: c['focus2'] = s['focus2']; c['travel_at'] = at_ok(s.get('travel_at', nw / 2))
         if c['motion'] == 'travel' and 'focus2' not in c: c['motion'] = 'push'
         allowed = set(cat.get('events', [])) | set(CATALOG['global_events'])
-        c['events'] = [{'type': e['type'], 'at': at_ok(e.get('at', 0))} for e in (s.get('events') or []) if isinstance(e, dict) and e.get('type') in allowed][:8]
+        c['events'] = [{'type': e['type'], 'at': at_ok(e.get('at', 0)), **({'text': str(e.get('text') or '').strip()[:44]} if e['type'] == 'freeze' else {})} for e in (s.get('events') or []) if isinstance(e, dict) and e.get('type') in allowed][:8]
         c['signs'] = [{'text': str(g.get('text'))[:18], 'sub': str(g.get('sub') or '')[:34], 'at': at_ok(g.get('at', 0))} for g in (s.get('signs') or []) if isinstance(g, dict) and g.get('text')][:2]
         p = s.get('people') or {}
         rider = isinstance(s.get('dimas'), dict) and s['dimas'].get('action') == 'bonceng'   # passenger on the bike: count 0 but the type matters
@@ -100,8 +100,10 @@ def clean_episode(ep, n):
                  (re.compile(r'\bselfie', re.I), 'abg_selfie'), (re.compile(r'\b(bule|turis asing|backpacker)', re.I), 'bule'), (re.compile(r'\b(telat kuliah|telat kelas|mahasiswa telat|kuliah pagi)', re.I), 'mahasiswa_telat'),
                  (re.compile(r'\b(anak sekolah|seragam sekolah|telat sekolah)', re.I), 'anak_sekolah'), (re.compile(r'\b(mbak kantoran|karyawati|meeting)', re.I), 'mbak_kantoran'),
                  (re.compile(r'\b(kakek|aki-aki|mbah kakung|opa)\b', re.I), 'kakek'), (re.compile(r'\b(nenek|mbah putri|oma)\b', re.I), 'nenek'), (re.compile(r'\b(ibu-ibu|emak-emak|emak)\b', re.I), 'emak'),
-                 (re.compile(r'\b(mahasiswa|mahasiswi)\b', re.I), 'mahasiswa'), (re.compile(r'\b(pelajar|siswa)\b', re.I), 'pelajar'), (re.compile(r'\b(turis|wisatawan)\b', re.I), 'turis'), (re.compile(r'\b(dokter|perawat)\b', re.I), 'dokter')]
-    NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo')
+                 (re.compile(r'\b(mahasiswa|mahasiswi)\b', re.I), 'mahasiswa'), (re.compile(r'\b(pelajar|siswa)\b', re.I), 'pelajar'), (re.compile(r'\b(turis|wisatawan)\b', re.I), 'turis'), (re.compile(r'\b(dokter|perawat)\b', re.I), 'dokter'),
+                 (re.compile(r'\b(vlogger|ngevlog|ngonten|konten kreator|tongsis)', re.I), 'vlogger'), (re.compile(r'\b(pengantin|akad|calon istri)', re.I), 'pengantin'), (re.compile(r'\b(ustadz|ustad|pengajian)\b', re.I), 'ustadz'),
+                 (re.compile(r'\b(pelari|maraton|fun run|lomba lari)', re.I), 'pelari'), (re.compile(r'\b(gendong bayi|bawa bayi|bayinya)', re.I), 'ibu_bayi'), (re.compile(r'\b(pedagang sayur|keranjang sayur)', re.I), 'pedagang_sayur'), (re.compile(r'\b(cosplay|cosplayer|wig)', re.I), 'cosplayer')]
+    NOT_PASSENGER = ('opang', 'satpam', 'parkir', 'kasir', 'petugas_spbu', 'pak_rt', 'pedagang', 'pengamen', 'ondel_ondel', 'ojol', 'bang_jarwo', 'raka')
     RIDE = re.compile(r'\b(bonceng|membonceng|mengantar|antar|melaju|ngebut|narik|jalan pelan|putar balik|kebablasan)', re.I)
     last_pt = None
     for c in clean:

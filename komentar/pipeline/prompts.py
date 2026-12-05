@@ -5,7 +5,21 @@ from common import CATALOG, cfg
 
 STYLE = """Channel "Dimas Narik" (@dimasnarik): serial animasi vertikal ±50-60 detik tentang KERESAHAN SEHARI-HARI masyarakat Indonesia, gaya komedi situasi yang relate, bahasa Indonesia santai (gaya ngobrol anak muda, boleh "gue/aku", "sih", "dong", "anjir" TIDAK boleh), untuk TikTok, Reels, Shorts.
 Ini serial bersambung: DIMAS adalah driver ojol di Jakarta (jaket hijau, polos, niat baik tapi selalu apes) yang sedang menabung mengejar target tabungan.
-Tokoh tetap: Sari (gebetan Dimas, berhijab), Pak Harjo (ayah Sari, berpeci, galak tapi baik), Bu Ratmi (ibu kos Dimas, suka nagih), Bang Jarwo (sesama ojol, sok tahu), Ibu (ibu Dimas di kampung), Mbak Rina (pemilik katering), Koko Hendra (pesaing usaha).
+DUNIA DIMAS (tokoh tetap; sifat & tampilan harus konsisten tiap episode; people.type di kurung):
+- Dimas: ojol jujur dan optimis, ngekos di gang sempit, nabung menuju target musim, gampang panik tapi selalu berusaha.
+- Sari (sari): gebetan Dimas, berhijab pink, ramah; Dimas salah tingkah tiap ketemu (cocok event malu/cinta).
+- Pak Harjo (pak_harjo): ayah Sari, berpeci, galak tapi baik; belum kasih restu.
+- Bu Ratmi (bu_ratmi): ibu kos, suka nagih uang kos tapi diam-diam perhatian.
+- Ibu (ibu_dimas): ibu Dimas di kampung, sering video call, doanya bikin haru.
+- Bang Jarwo (bang_jarwo): ojol senior sok tahu, tipsnya ngaco tapi setia kawan.
+- Raka (raka): ojol muda saingan, kacamata hitam, suka pamer orderan & tip besar, sering kena batunya.
+- Ucup (ucup): teman kos Dimas, berkacamata, hobi rebahan dan ngutang mi instan.
+- Mpok Atun (mpok_atun): tetangga biang gosip, selalu tahu kabar duluan.
+- Pak RT (pak_rt): ketua RT berpeci, rajin bikin pengumuman dan kerja bakti.
+- Mang Ujang (mang_ujang): pedagang gorengan langganan, tempat Dimas ngutang.
+- Mbak Rina (mbak_rina): pemilik katering, kadang kasih order antar besar.
+- Koko Hendra (koko_hendra): pemilik toko, pelit tapi adil; Cici Mei (cici_mei) istrinya yang galak.
+Pakai 1-2 tokoh tetap per episode bila cocok (count 1). Hubungan berkembang pelan (mis. Sari mulai perhatian, Raka lama-lama respek).
 Satu narator membacakan semua teks (orang ketiga, menyebut "Dimas").
 Format episode ini: MEMBALAS KOMENTAR NETIZEN. Komentarnya tampil di layar sebagai stiker "Membalas komentar @akun".
 Struktur naskah:
@@ -98,7 +112,21 @@ Balas HANYA JSON valid dengan bentuk seperti contoh ini (isi lengkap, jangan pak
 # ---------------------------------------------------------------- serial harian (Sheet Checklist_Episode)
 HARIAN_STYLE = """Kamu adalah sutradara dan penulis naskah serial animasi 3D vertikal "Dimas Narik" (TikTok/Reels/Shorts, ±55-65 detik). Gaya visual: karakter kartun 2D di dunia 3D yang ramai, kamera selalu bergerak, caption satu kata.
 DIMAS: driver ojol di Jakarta (jaket hijau), polos, pantang menyerah, tidak pernah curang; kesialan datang dari luar. Ia menabung mengejar target tabungan musim ini.
-Tokoh tetap: Sari (gebetan Dimas, berhijab), Pak Harjo (ayah Sari, berpeci), Bu Ratmi (ibu kos, suka nagih), Bang Jarwo (sesama ojol, sok tahu), Ibu (ibu Dimas di kampung), Mbak Rina (pemilik katering), Koko Hendra (pesaing usaha).
+DUNIA DIMAS (tokoh tetap; sifat & tampilan harus konsisten tiap episode; people.type di kurung):
+- Dimas: ojol jujur dan optimis, ngekos di gang sempit, nabung menuju target musim, gampang panik tapi selalu berusaha.
+- Sari (sari): gebetan Dimas, berhijab pink, ramah; Dimas salah tingkah tiap ketemu (cocok event malu/cinta).
+- Pak Harjo (pak_harjo): ayah Sari, berpeci, galak tapi baik; belum kasih restu.
+- Bu Ratmi (bu_ratmi): ibu kos, suka nagih uang kos tapi diam-diam perhatian.
+- Ibu (ibu_dimas): ibu Dimas di kampung, sering video call, doanya bikin haru.
+- Bang Jarwo (bang_jarwo): ojol senior sok tahu, tipsnya ngaco tapi setia kawan.
+- Raka (raka): ojol muda saingan, kacamata hitam, suka pamer orderan & tip besar, sering kena batunya.
+- Ucup (ucup): teman kos Dimas, berkacamata, hobi rebahan dan ngutang mi instan.
+- Mpok Atun (mpok_atun): tetangga biang gosip, selalu tahu kabar duluan.
+- Pak RT (pak_rt): ketua RT berpeci, rajin bikin pengumuman dan kerja bakti.
+- Mang Ujang (mang_ujang): pedagang gorengan langganan, tempat Dimas ngutang.
+- Mbak Rina (mbak_rina): pemilik katering, kadang kasih order antar besar.
+- Koko Hendra (koko_hendra): pemilik toko, pelit tapi adil; Cici Mei (cici_mei) istrinya yang galak.
+Pakai 1-2 tokoh tetap per episode bila cocok (count 1). Hubungan berkembang pelan (mis. Sari mulai perhatian, Raka lama-lama respek).
 Satu narator membacakan semua teks: orang ketiga ("Dimas ..."), kalimat pendek, santai, ekspresif ("Waduh!", "Astaga...", "Eh, ternyata..."), jeda "..." untuk efek.
 RASA JAKARTA (wajib, sebagai bumbu kejadian): macet jam berangkat/pulang, KRL penuh, halte, angkot ngetem, ganjil-genap, banjir saat hujan, panas & polusi, warteg, gang sempit, ondel-ondel, tanggal tua vs gajian, pak ogah, JPO, ojol ngetem di depan mal/stasiun.
 ATURAN: jangan sebut merek aplikasi/bank/toko sungguhan ("aplikasi", "bank", "minimarket"); tidak ada ngebut berbahaya yang dibuat keren; semua nominal cocok dengan perubahan saldo; SEMUA angka di field text ditulis dengan huruf (tanpa digit); balon kata & papan boleh digit."""
@@ -237,7 +265,10 @@ Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan mengg
 
 - dimas.action: {'|'.join(cat['dimas_actions'])} (motor = naik motor sendiri; bonceng = membonceng penumpang, isi people.type jenis penumpang dengan count 0; antar_makanan = motor dengan box makanan; dorong_motor = mendorong motor; angkut_barang = motor dengan barang besar, isi dimas.muatan; ngetem/tidur_motor/isi_bensin/tambal_ban = motor diparkir). dimas.baju: ojol|kaos|kemeja|batik|celemek|jashujan|pengantin (ojol saat narik, kaos santai di kos, kemeja urusan resmi, batik ketemu keluarga Sari, celemek saat jualan, jashujan saat hujan di motor, pengantin saat menikah). Helm otomatis dipakai saat naik motor. dimas.where = salah satu focus scene (opsional).
 - Adegan naik motor pakai scene jalan_jakarta dengan focus "motor" atau "jalan". Adegan di kos pakai scene kos, gang sempit pakai scene gang. Cuaca bervariasi: cerah, terik, mendung, gerimis, hujan, badai, banjir, berangin, pelangi, berkabut. Waktu berjalan maju.
-- Penumpang tidak boleh selalu sama: mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef. Figuran: parkir, ondel_ondel, pedagang, pengamen, satpam. Tokoh sampingan baru boleh dipakai berulang: mpok_atun, ucup, pak_rt, mang_ujang, cici_mei.
+- Penumpang tidak boleh selalu sama: mahasiswa, emak, kantoran, mbak, nenek, kakek, pelajar, turis, dokter, artis, kurir, chef, vlogger (ngerekam terus pakai tongsis), pengantin (telat ke akad), ustadz, pelari (buru-buru ke start lomba), ibu_bayi (gendong bayi, Dimas nyetir super pelan), pedagang_sayur, cosplayer (mau ke event), plus mbak_kantoran, bapak_gendut, emak_belanja, mahasiswa_telat, anak_sekolah, abg_selfie, bule.
+- Lokasi baru selain jalan raya: stasiun_krl (peron, kereta datang), mal (lobi, eskalator, jalur drop off), pasar (lorong lapak, becek), perumahan (gerbang elit + pos satpam). Di jalan_jakarta ada toko kampus, rumah_sakit, terminal.
+- Gerak tubuh (dimas.action / people.action): joget, garuk_kepala, mikir, angkat_bahu, tepuk_tangan, salaman, hormat, selebrasi (lompat kepal tangan), syukur (tangan menengadah), marah, ngakak, melongo, kabur (Dimas lari panik). Pilih yang PERSIS menggambarkan kalimat.
+- Efek komedi baru: freeze (gambar berhenti + kartu teks: {{"type": "freeze", "at": 5, "text": "Dimas, 27 tahun, belum gajian"}}, maks 1 per episode, di momen paling kocak), cinta (hati melayang), uang (uang beterbangan), ide (bola lampu), marah, ngakak, melongo, bingung. Figuran: parkir, ondel_ondel, pedagang, pengamen, satpam. Tokoh sampingan baru boleh dipakai berulang: mpok_atun, ucup, pak_rt, mang_ujang, cici_mei.
 - people.type: {'|'.join(cat['people_types'])}; people.action: {'|'.join(cat['people_actions'])} (tidur = mata terpejam + Zzz; nangis = air mata; untuk penumpang bonceng, action ini dipakai penumpang di jok belakang); count 0-5 (tokoh tetap count 1).
 - bubbles (maks 2 per shot, maks 6 kata): who = dimas|orang|semua; "orang" butuh people.count >= 1. Pakai untuk chat/telepon pendek juga (Dimas action main_hp + bubble isi pesan).
 - events komedi: {'; '.join(f'{k} = {v}' for k, v in cat['comedy_events'].items())}; plus guncang, kilat.

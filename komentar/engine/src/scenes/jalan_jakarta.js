@@ -10,7 +10,8 @@ import {atmos, lightWeather, cat, jemuran, kabel, steam, walkers} from './atmos.
 
 const SHOPS = {minimarket: ['MINIMARKET 24 JAM', '#2f6db3', '#c43d32'], warteg: ['WARTEG BAHARI', '#4f8a4a', '#f2c12e'], pasar: ['PASAR', '#c4793d', '#fff4dc'], stasiun: ['STASIUN', '#c43d32', '#fff4dc'],
   halte: ['HALTE', '#2f6db3', '#fff4dc'], spbu: ['SPBU', '#c43d32', '#fff4dc'], bengkel: ['BENGKEL MOTOR', '#2b2b2e', '#f2c12e'], apotek: ['APOTEK', '#2f9e4f', '#fff4dc'], klinik: ['KLINIK', '#2f8f8a', '#fff4dc'], sekolah: ['SEKOLAH', '#c43d32', '#fff4dc'], mal: ['MAL', '#7a4f73', '#fff4dc'], pangkalan: ['PANGKALAN OJOL', '#2f9e4f', '#fff4dc'], ruko: ['RUKO SENTOSA', '#c4793d', '#fff4dc'], kios: ['KIOS PULSA', '#e0533d', '#fff4dc'],
-  resto: ['AYAM GEPREK JUARA', '#e0533d', '#fff4dc'], boba: ['BOBA KEKINIAN', '#7a4f73', '#fff4dc'], masjid: ['MASJID AL-IKHLAS', '#2f9e4f', '#fff4dc'], tambal_ban: ['TAMBAL BAN 24 JAM', '#2b2b2e', '#f2c12e']};
+  resto: ['AYAM GEPREK JUARA', '#e0533d', '#fff4dc'], boba: ['BOBA KEKINIAN', '#7a4f73', '#fff4dc'], masjid: ['MASJID AL-IKHLAS', '#2f9e4f', '#fff4dc'], tambal_ban: ['TAMBAL BAN 24 JAM', '#2b2b2e', '#f2c12e'],
+  kampus: ['UNIVERSITAS NUSANTARA', '#2f5d9e', '#fff4dc'], rumah_sakit: ['RUMAH SAKIT SEHAT', '#f2f0e6', '#c43d32'], terminal: ['TERMINAL BUS', '#4f8a4a', '#fff4dc']};
 
 export function build(ctx) {
   const {ox, params, G, since, addChar} = ctx;
@@ -43,6 +44,9 @@ export function build(ctx) {
     for (let i = 0; i < 3; i++) { add(P.scooter(['#2f9e4f', '#2f9e4f', '#2b2b2e'][i]), -3.4 + i * 1.4, 0.2, -2.2 + (i % 2) * 0.25, 0.25); }
     for (let i = 0; i < 4; i++) { const c = addChar({palette: 'ojol', hat: i % 2 ? 'helm' : 'cap', mustache: i === 2, glasses: i === 3, seed: 2365 + i}, ox + 1.0 + i * 0.75, 0.2, -2.05 - (i % 2) * 0.25); c.scale.setScalar(0.95); if (i % 2 === 0) { const ph = O.selfiePhone(); ph.position.set(0.085, -0.45, 0.05); c.userData.armR.add(ph); c.userData.armR.rotation.z = 1.2; } }
   }
+  if (key === 'rumah_sakit') { add(box(1.6, 1.6, 0.12, '#f2f0e6', {thick: 0.006}), -3.2, 3.6, -2.9); add(box(0.4, 1.2, 0.14, '#c43d32', {thick: 0.002, edges: false}), -3.2, 3.6, -2.82); add(box(1.2, 0.4, 0.14, '#c43d32', {thick: 0.002, edges: false}), -3.2, 3.6, -2.82); add(sign('IGD 24 JAM', 1.8, 0.45, {bg: '#c43d32', fg: '#fff6dc', w: 500, h: 120, font: 'bold 80px Arial'}), 2.6, 2.6, -2.9); }
+  if (key === 'kampus') { add(box(0.7, 3.2, 0.7, '#c9b79a', {thick: 0.01}), -3.6, 1.6, -1.6); add(box(0.7, 3.2, 0.7, '#c9b79a', {thick: 0.01}), 3.6, 1.6, -1.6); for (let i = 0; i < 3; i++) { const c = addChar({palette: ['kaos', 'pink', 'teal'][i], hat: i === 0 ? 'cap' : 'none', hijab: i === 1 ? '#2f5d62' : undefined, seed: 2390 + i}, ox - 2 + i * 1.4, 0.2, -2.2); O.dress(c, {ransel: ['#2f5d9e', '#c43d32', '#4f8a4a'][i]}); } }
+  if (key === 'terminal') { add(P.bus(), 9.5, 0.05, -1.6); add(sign('JALUR 3 - BOGOR', 2.2, 0.4, {bg: '#2b2b2e', fg: '#f2c12e', w: 600, h: 110, font: 'bold 70px Arial', border: false}), -2.6, 2.4, -2.9); }
   if (key === 'masjid') {   // terrace with a dome: drivers rest and shelter from rain here
     add(box(9.4, 0.2, 2.6, '#2f9e4f', {thick: 0.01}), 0, 3.0, -1.9); for (const x of [-4, -1.4, 1.4, 4]) add(cyl(0.14, 0.14, 2.8, '#f2f0e6', {seg: 10, thick: 0.005}), x, 1.6, -0.9);
     add(box(9, 0.12, 2.4, '#e6dcc4', {thick: 0.004, edges: false}), 0, 0.24, -2.0); const dome = new THREE.Mesh(new THREE.SphereGeometry(1.6, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon('#2f9e4f')); dome.position.set(ox, 4.2, -5.8); G.add(dome);

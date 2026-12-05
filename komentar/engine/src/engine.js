@@ -96,6 +96,14 @@ const LOOKS = {
   opang: [{palette: 'kaos', outfit: 'rompi', hat: 'cap', mustache: true, skin: '#a8774e'}, {palette: 'navy', outfit: 'rompi', hat: 'cap', skin: '#a8774e'}],
   kasir: [{palette: 'putih', outfit: 'celemek', hat: 'cap', skin: '#e8c39e'}, {palette: 'red', outfit: 'celemek', hijab: '#2b2b2e'}],
   petugas_spbu: [{palette: 'red', hat: 'cap', skin: '#c99a6e'}],
+  vlogger: [{palette: 'teal', hat: 'cap', sunglasses: true, tongsis: true, skin: '#e8c39e'}, {palette: 'pink', hijab: '#7a4f73', tongsis: true}],
+  pengantin: [{palette: 'putih', hijab: '#fbf7ee', outfit: 'gaun', hat: 'mahkota'}, {palette: 'putih', outfit: 'gaun', hat: 'mahkota', skin: '#e8c39e'}],
+  ustadz: [{palette: 'putih', hat: 'peci', beard: true, glasses: true}, {palette: 'koko', hat: 'peci', beard: true}],
+  pelari: [{palette: 'teal', outfit: 'olahraga', hat: 'ikat_kepala', skin: '#c99a6e'}, {palette: 'pink', outfit: 'olahraga', hijab: '#2f86d6'}],
+  ibu_bayi: [{palette: 'gamis', hijab: '#e88fb0', gamis: true, bayi: '#9fd3ef'}, {palette: 'hijau', hijab: '#c4793d', bayi: '#f2c12e'}],
+  pedagang_sayur: [{palette: 'batik', pattern: true, hijab: '#4f8a4a', keranjang: true}, {palette: 'kaos', hat: 'cap', mustache: true, keranjang: true, skin: '#a8774e'}],
+  cosplayer: [{palette: 'red', hat: 'wig', skin: '#f4ecdc'}, {palette: 'navy', hat: 'wig', sunglasses: true}],
+  raka: [{palette: 'ojol', hat: 'helm', sunglasses: true, skin: '#e8c39e'}],
   mpok_atun: [{palette: 'gamis', hijab: '#e0533d', gamis: true, skin: '#e8c39e'}],
   ucup: [{palette: 'kaos', hat: 'cap', glasses: true, skin: '#c99a6e'}],
   pak_rt: [{palette: 'batik', pattern: true, hat: 'peci', mustache: true, beard: true}],
@@ -198,7 +206,8 @@ function buildAll() {
         if (act === 'hitung_uang') { U0.held.push(H(O.money(4), 'armR', 0.06)); U0.held.push(H(O.money(3), 'armL', -0.1)); }
         if (act === 'ngelap_keringat') U0.held.push(H(O.tissue(), 'armR', 0.085));
         if (act === 'makan') { U0.held.push(H(O.plate(), 'armL', -0.06)); U0.held.push(H(O.spoon(), 'armR', 0.085)); const st = O.stool(); st.scale.setScalar(spot.scale || 1); st.position.copy(dm.position); st.visible = false; inst.group.add(st); const tb = O.tableWarteg(); tb.scale.setScalar(spot.scale || 1); tb.position.set(dm.position.x + 0.85 * (spot.scale || 1), dm.position.y, dm.position.z - 0.45); tb.visible = false; inst.group.add(tb); U0.props = [st, tb]; }
-        if (act === 'nyari_alamat') { const q = O.question(); q.visible = false; inst.group.add(q); U0.q = q; }
+        if (act === 'nyari_alamat' || act === 'garuk_kepala' || act === 'mikir') { const q = O.question(); q.visible = false; inst.group.add(q); U0.q = q; }
+        { const fx = O.fxIcons(); inst.group.add(fx.G); U0.fx = fx; }
         if (MOTOR_ACTS.includes(act)) {
           const mt = P.scooter('#2f9e4f', {box: act === 'antar_makanan'}); mt.scale.setScalar(spot.scale || 1); mt.visible = false; inst.group.add(mt); dm.userData.motor = mt;
           if (act === 'angkut_barang') { const cg = O.cargo(s.dimas.muatan); cg.position.set(-0.62, 0.98, 0); mt.add(cg); mt.userData.cargo = cg; }
@@ -281,7 +290,9 @@ function buildAll() {
         c.userData.update(t, camera.position, c.userData.baseYaw || 0);
         const B = c.userData.base; const ph = t * 9 + i * 1.3;
         c.userData.talk = 0; c.position.copy(B);
-        if (cr.action === 'bicara' || cr.action === 'bernyanyi') { c.userData.talk = i % 2 === 0 ? 1 : 0.3; c.userData.armR.rotation.z = 0.5 + Math.sin(t * 2 + i) * 0.2; }
+        const gf = gesture(c.userData, c, cr.action, t, i);
+        if (gf) { if (c.userData.setFace) c.userData.setFace(gf); }
+        else if (cr.action === 'bicara' || cr.action === 'bernyanyi') { c.userData.talk = i % 2 === 0 ? 1 : 0.3; c.userData.armR.rotation.z = 0.5 + Math.sin(t * 2 + i) * 0.2; }
         else if (cr.action === 'menunjuk') { c.userData.armR.rotation.z = 2.2 + Math.sin(t * 2 + i) * 0.05; }
         else if (cr.action === 'panik') { c.userData.armR.rotation.z = 2.4 + Math.sin(ph) * 0.3; c.userData.armL.rotation.z = -2.4 - Math.sin(ph + 1) * 0.3; c.position.x += Math.sin(t * 5 + i) * 0.08; }
         else if (cr.action === 'sorak') { c.userData.armR.rotation.z = 2.7 + Math.sin(ph) * 0.2; c.userData.armL.rotation.z = -2.7 - Math.sin(ph) * 0.2; c.position.y += Math.abs(Math.sin(ph * 0.9)) * 0.12 * (cr.spot.scale || 1); }
@@ -300,17 +311,18 @@ function buildAll() {
     // Dimas + bubbles
     for (const [k, D] of Object.entries(DIMAS)) {
       const on = k === key;
-      if (D.dm) { D.dm.visible = on; if (D.dm.userData.motor) D.dm.userData.motor.visible = false; if (D.dm.userData.passenger) D.dm.userData.passenger.visible = false; (D.dm.userData.props || []).forEach((o) => { o.visible = on; }); if (D.dm.userData.q) D.dm.userData.q.visible = false; }
+      if (D.dm) { D.dm.visible = on; if (D.dm.userData.motor) D.dm.userData.motor.visible = false; if (D.dm.userData.passenger) D.dm.userData.passenger.visible = false; (D.dm.userData.props || []).forEach((o) => { o.visible = on; }); if (D.dm.userData.q) D.dm.userData.q.visible = false; if (D.dm.userData.fx) D.dm.userData.fx.G.visible = false; }
       D.bubbles.forEach((b) => { b.m.visible = false; });
       if (!on) continue;
       const [a] = shotSpan(k); const sc = SHOTCFG[k];
       if (D.dm) {
         const c = D.dm, U = c.userData, act = sc.dimas.action, B = U.base;
-        U.pose = U.motor ? (act === 'dorong_motor' ? {walk: 0.4} : (act === 'isi_bensin' || act === 'tambal_ban' || act === 'tidur_motor' ? null : {sit: true})) : (act === 'lari' ? {walk: 1.6} : act === 'nyari_alamat' ? {walk: 0.25} : act === 'makan' ? {sit: true} : null); U.body.rotation.z = 0; U.body.position.x = 0;
+        U.pose = U.motor ? (act === 'dorong_motor' ? {walk: 0.4} : (act === 'isi_bensin' || act === 'tambal_ban' || act === 'tidur_motor' ? null : {sit: true})) : (act === 'lari' ? {walk: 1.6} : act === 'kabur' ? {walk: 2.1} : act === 'joget' ? {walk: 0.5} : act === 'nyari_alamat' ? {walk: 0.25} : act === 'makan' ? {sit: true} : null); U.body.rotation.z = 0; U.body.position.x = 0;
         U.update(t, camera.position, 0); c.position.copy(B); c.rotation.z = 0; U.talk = 0; U.sweat.visible = false; U.mark.visible = false;
         const evAt = (type) => { let best = null; for (const e of sc.events) if (e.type === type) { const et = wordT(k, e.at ?? 0); if (et <= t && (best === null || et > best)) best = et; } return best; };
-        let face = {kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis', tidur_motor: 'tidur', hitung_uang: 'senang', tambal_ban: 'kesal', ngelap_keringat: 'kesal', serah_makanan: 'senang'}[act] || 'normal';
-        let lastT = -1; for (const [type, f] of [['kaget', 'kaget'], ['ketawa', 'senang'], ['kesal', 'kesal'], ['malu', 'malu'], ['jatuh', 'kaget']]) { const et = evAt(type); if (et !== null && et > lastT) { lastT = et; face = f; } }
+        const gface = gesture(U, c, act, t);
+        let face = gface || {kabur: 'kaget', kaget: 'kaget', kesal: 'kesal', senang: 'senang', malu: 'malu', panik: 'kaget', jatuh: 'kaget', nunggu: 'kesal', tepok_jidat: 'kesal', tidur: 'tidur', nangis: 'nangis', tidur_motor: 'tidur', hitung_uang: 'senang', tambal_ban: 'kesal', ngelap_keringat: 'kesal', serah_makanan: 'senang'}[act] || 'normal';
+        let lastT = -1; for (const [type, f] of [['kaget', 'kaget'], ['ketawa', 'senang'], ['kesal', 'kesal'], ['malu', 'malu'], ['jatuh', 'kaget'], ['marah', 'marah'], ['ngakak', 'ngakak'], ['melongo', 'melongo'], ['bingung', 'bingung']]) { const et = evAt(type); if (et !== null && et > lastT) { lastT = et; face = f; } }
         U.setFace(face);
         const ph = t * 9;
         if (act === 'bicara') U.talk = 1;
@@ -331,7 +343,16 @@ function buildAll() {
         if (act === 'hitung_uang') { const f = Math.floor(t * 3) % 2; U.armR.rotation.z = 0.9 + f * 0.12; U.armL.rotation.z = -0.95; U.head.rotation.z = -0.18; U.held.forEach((h, hi) => { h.rotation.z = hi === 0 ? Math.sin(t * 9) * 0.15 : 0; }); }
         if (act === 'ngelap_keringat') { U.armR.rotation.z = 2.65 + Math.sin(t * 5) * 0.22; U.head.rotation.z = -0.12; U.sweat.visible = true; }
         if (act === 'makan') { const bite = Math.max(0, Math.sin(t * 2.6)); U.armL.rotation.z = -1.0; U.armR.rotation.z = 0.9 + bite * 1.75; U.talk = bite > 0.85 ? 0.6 : 0; }
-        if (act === 'lari') { const dir = (U.spot && U.spot.run) || [1, 0, 0]; const el = Math.max(0, t - a); c.position.x += dir[0] * el * 2.2; c.position.z += dir[2] * el * 2.2; c.position.y += Math.abs(Math.sin(ph * 1.2)) * 0.08; U.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; U.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
+        if (act === 'kabur') U.sweat.visible = true;
+        if ((act === 'garuk_kepala' || act === 'mikir') && U.q) { U.q.visible = true; const hp = new THREE.Vector3(); c.getWorldPosition(hp); U.q.position.set(hp.x + 0.38 * c.scale.x, hp.y + (2.2 + Math.sin(t * 4) * 0.04) * c.scale.x, hp.z + 0.1); U.q.scale.setScalar(c.scale.x * 0.85); U.q.quaternion.copy(camera.quaternion); }
+        if (U.fx) {   // comedy icons over Dimas: cinta (hearts), ide (bulb), uang (cash flying)
+          const hp = new THREE.Vector3(); U.head.getWorldPosition(hp); const s2 = c.scale.x, fx = U.fx; fx.G.visible = on;
+          const ci = evAt('cinta'), id = evAt('ide'), ua = evAt('uang');
+          fx.hearts.forEach((h, hi) => { const u = ci !== null ? (t - ci - hi * 0.18) / 1.6 : -1; h.visible = u >= 0 && u < 1; if (h.visible) { h.position.set(hp.x + (hi - 1) * 0.28 * s2 + Math.sin(u * 6 + hi) * 0.05, hp.y + (0.35 + u * 0.7) * s2, hp.z + 0.3); h.scale.setScalar(s2 * (0.8 + 0.3 * Math.sin(u * 18) ** 2) * (u < 0.85 ? 1 : (1 - u) / 0.15)); h.quaternion.copy(camera.quaternion); } });
+          { const u = id !== null ? (t - id) / 1.6 : -1; fx.bulb.visible = u >= 0 && u < 1; if (fx.bulb.visible) { fx.bulb.position.set(hp.x + 0.05 * s2, hp.y + 0.55 * s2, hp.z + 0.3); fx.bulb.scale.setScalar(s2 * Math.min(1, u * 6) * (1 + 0.08 * Math.sin(u * 30))); fx.bulb.quaternion.copy(camera.quaternion); } }
+          fx.cash.forEach((m, mi) => { const u = ua !== null ? (t - ua - mi * 0.08) / 1.4 : -1; m.visible = u >= 0 && u < 1; if (m.visible) { const ang = mi * 1.05; m.position.set(hp.x + Math.cos(ang) * u * 0.7 * s2, hp.y + (0.2 + Math.sin(u * Math.PI) * 0.6 + u * 0.2) * s2, hp.z + 0.3 + Math.sin(ang) * 0.1); m.scale.setScalar(s2); m.quaternion.copy(camera.quaternion); m.rotateZ(u * 6 + mi); } });
+        }
+        if (act === 'lari' || act === 'kabur') { const dir = (U.spot && U.spot.run) || [1, 0, 0]; const el = Math.max(0, t - a), sp = act === 'kabur' ? 1.6 : 2.2; c.position.x += dir[0] * el * sp; c.position.z += dir[2] * el * sp; c.position.y += Math.abs(Math.sin(ph * 1.2)) * 0.08; U.armR.rotation.z = 0.8 + Math.sin(ph * 1.2) * 0.6; U.armL.rotation.z = -0.8 + Math.sin(ph * 1.2 + 3) * 0.6; }
         const kg = evAt('kaget') ?? (act === 'kaget' ? a + 0.3 : null);
         if (kg !== null && t - kg < 0.6) { c.position.y += Math.sin(Math.min(1, (t - kg) / 0.45) * Math.PI) * 0.35; U.armR.rotation.z = 2.6; U.armL.rotation.z = -2.6; }
         if (kg !== null && t - kg < 1.4) U.mark.visible = true;
@@ -394,6 +415,7 @@ function buildAll() {
             PU.armR.rotation.z = sgn * 1.05; PU.armL.rotation.z = sgn * 1.2;    // holding on to Dimas
             if (ex.kresek) { PU.armR.rotation.z = 0.2 + Math.sin(t * 3) * 0.08; PU.armL.rotation.z = -0.2 - Math.sin(t * 3 + 1) * 0.08; }
             if (ex.hp || pa === 'main_hp') { PU.armR.rotation.z = 1.35 + Math.sin(t * 1.2) * 0.04; PU.head.rotation.z = -0.15; }
+            if (ex.tongsis) { PU.armR.rotation.z = 2.75 + Math.sin(t * 1.5) * 0.05; PU.setFace('senang'); }
             if (ex.selfie || pa === 'selfie') { PU.armR.rotation.z = 2.55 + Math.sin(t * 2) * 0.05; PU.setFace('senang'); }
             if (pa === 'tidur') { PU.setFace('tidur'); PU.head.rotation.z = -sgn * 0.45 + Math.sin(t * 1.2) * 0.05; PU.body.rotation.z = -sgn * 0.12; PU.armR.rotation.z = sgn * 0.5; PU.armL.rotation.z = sgn * 0.6; }
             else if (pa === 'kesal') PU.setFace('kesal'); else if (pa === 'ketawa') PU.setFace('senang'); else if (pa === 'panik') { PU.setFace('kaget'); PU.armR.rotation.z = 2.6; }
@@ -455,6 +477,28 @@ export function flashAt(t) { let f = 0; for (const e of getWorld().FLASH) { cons
 export function zoomAt(t) { let z = 0; for (const e of getWorld().ZOOM) if (t >= e.t && t < e.end) { const a = Math.min(1, (t - e.t) / 0.18); const b = Math.min(1, (e.end - t) / 0.35); z = Math.max(z, Math.min(a, b)); } return z; }
 export function dimAt(t) { let f = 0; for (const e of getWorld().DIM) if (t >= e.t && t < e.end) f = Math.max(f, 0.42 * Math.min(1, (t - e.t) / 0.6)); return f; }
 // deterministic ride along the spot's run direction: speeds up, brakes on 'kaget'/'jatuh', then rolls on
+
+// Shared body language for Dimas and side characters. Sets arms/pose/offsets for this frame, returns a face (or null).
+export const GESTURES = ['joget', 'garuk_kepala', 'mikir', 'angkat_bahu', 'tepuk_tangan', 'salaman', 'hormat', 'selebrasi', 'syukur', 'marah', 'ngakak', 'melongo'];
+function gesture(U, c, act, t, i = 0) {
+  const s = c.scale.x;
+  switch (act) {
+    case 'joget': { const w = Math.sin(t * 5 + i); U.pose = {walk: 0.5}; U.body.rotation.z = w * 0.12; c.position.x += w * 0.06 * s; c.position.y += Math.abs(Math.sin(t * 10 + i)) * 0.05 * s; U.armR.rotation.z = 1.6 + w * 0.9; U.armL.rotation.z = -1.6 + w * 0.9; U.head.rotation.z = Math.sin(t * 5 + i + 1) * 0.15; return 'senang'; }
+    case 'garuk_kepala': U.armR.rotation.z = 2.85 + Math.sin(t * 14 + i) * 0.08; U.head.rotation.z = -0.18; return 'bingung';
+    case 'mikir': U.armR.rotation.z = 2.25; U.armL.rotation.z = -0.7; U.head.rotation.z = 0.15 + Math.sin(t * 0.8) * 0.05; return 'bingung';
+    case 'angkat_bahu': { const u = Math.max(0, Math.sin(t * 2.2 + i)); U.armR.rotation.z = 0.9 + u * 0.3; U.armL.rotation.z = -0.9 - u * 0.3; c.position.y += u * 0.03 * s; U.head.rotation.z = u * 0.12; return 'bingung'; }
+    case 'tepuk_tangan': { const u = Math.sin(t * 12 + i); U.armR.rotation.z = 1.0 + u * 0.25; U.armL.rotation.z = -1.0 - u * 0.25; c.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.02 * s; return 'senang'; }
+    case 'salaman': U.armR.rotation.z = 1.25 + Math.sin(t * 7 + i) * 0.12; U.talk = 0.5; return 'senang';
+    case 'hormat': U.armR.rotation.z = 2.7; U.armL.rotation.z = -0.08; return 'normal';
+    case 'selebrasi': { const j = Math.abs(Math.sin(t * 5 + i)); c.position.y += j * 0.28 * s; U.armR.rotation.z = 2.95; U.armL.rotation.z = -1.2 - j * 1.2; return 'ngakak'; }
+    case 'syukur': { const u = (Math.sin(t * 1.6 + i) + 1) / 2; U.armR.rotation.z = 2.6 * u + 0.3; U.armL.rotation.z = -(2.6 * u + 0.3); c.position.y += u * 0.03 * s; return 'senang'; }
+    case 'marah': { const u = Math.abs(Math.sin(t * 8 + i)); U.armR.rotation.z = 0.35 + u * 0.5; U.armL.rotation.z = -0.35 - Math.abs(Math.sin(t * 8 + i + 0.5)) * 0.5; c.position.y += u * 0.03 * s; U.talk = 1; return 'marah'; }
+    case 'ngakak': U.armR.rotation.z = -0.35; U.armL.rotation.z = 0.35; U.body.rotation.z = Math.sin(t * 14 + i) * 0.05; c.position.y += Math.abs(Math.sin(t * 11 + i)) * 0.04 * s; return 'ngakak';
+    case 'melongo': U.armR.rotation.z = 0.08; U.armL.rotation.z = -0.08; U.head.rotation.z = Math.sin(t * 0.6) * 0.03; return 'melongo';
+    default: return null;
+  }
+}
+
 const RIDE_ACTS = ['motor', 'bonceng', 'antar_makanan', 'dorong_motor', 'angkut_barang'];
 const PARK_ACTS = ['ngetem', 'tidur_motor', 'isi_bensin', 'tambal_ban', 'berhenti'];
 const MOTOR_ACTS = [...RIDE_ACTS, ...PARK_ACTS];

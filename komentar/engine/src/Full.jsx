@@ -14,7 +14,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import timing from './timing.json';
 import {getWorld, cameraAt, dipAt, flashAt, dimAt, zoomAt, SHOTCFG} from './engine.js';
-import {CUTS, shotAt, EPISODE} from './time.js';
+import {CUTS, shotAt, EPISODE, holdT, freezeAt, FREEZE_D} from './time.js';
 import {SerialOverlays} from './overlays.jsx';
 
 const Vignette = {
@@ -79,7 +79,7 @@ const Scene = ({frame, fps}) => {
 
   const tRef = useRef(t); tRef.current = t;
   useFrame(() => {
-    const tt = tRef.current;
+    const tt = holdT(tRef.current);
     const cam = cameraAt(tt);
     camera.fov = 80 - 22 * zoomAt(tt); camera.near = 0.1; camera.far = 900; camera.updateProjectionMatrix();
     camera.position.copy(cam.pos); camera.lookAt(cam.look);
@@ -160,6 +160,19 @@ const CommentCard = ({t}) => {
   );
 };
 const T_END = timing.shots[timing.shots.length - 1].end + 0.35;
+// freeze-frame caption: washed-out still + a hand-placed label, like a sitcom freeze
+const Freeze = ({t}) => {
+  const f = freezeAt(t); if (!f) return null;
+  const u = (t - f.t) / FREEZE_D, k = Math.min(1, (t - f.t) / 0.15), out = Math.min(1, (f.t + FREEZE_D - t) / 0.15);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', opacity: Math.min(k, out)}}>
+      <AbsoluteFill style={{backgroundColor: '#8a8a8a', mixBlendMode: 'saturation', opacity: 0.85}} />
+      <AbsoluteFill style={{border: '18px solid #fff6dc', boxSizing: 'border-box'}} />
+      {f.text && <div style={{position: 'absolute', left: '7%', right: '12%', top: '24%', transform: `rotate(-4deg) scale(${0.9 + 0.1 * k})`, background: '#fff6dc', border: '6px solid #1a1414', borderRadius: 10, padding: '14px 22px', fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: 44, lineHeight: 1.1, color: '#1a1414', boxShadow: '8px 8px 0 #1a1414'}}>{f.text}</div>}
+      <div style={{position: 'absolute', right: '8%', top: '17%', fontFamily: '"Arial Black", Arial', fontSize: 26, color: '#fff6dc', background: '#e0533d', padding: '4px 12px', borderRadius: 8, transform: `rotate(6deg)`, opacity: u < 0.9 ? 1 : 0}}>II PAUSE</div>
+    </AbsoluteFill>
+  );
+};
 const KONF = EPISODE.konflik && !EPISODE.konflik.selesai ? EPISODE.konflik : null;
 const EndCard = ({t}) => {
   if (t < T_END) return null;
@@ -209,6 +222,7 @@ export const Full = () => {
       <AbsoluteFill style={{backgroundColor: '#140e10', opacity: dimAt(frame / fps)}} />
       <AbsoluteFill style={{backgroundColor: '#f6ecd6', opacity: dip}} />
       <AbsoluteFill style={{backgroundColor: '#fffaf0', opacity: flashAt(frame / fps)}} />
+      {!CLEAN && <Freeze t={frame / fps} />}
       {!CLEAN && <Overlay t={frame / fps} />}
       {!CLEAN && <SerialOverlays t={frame / fps} />}
       {!CLEAN && <CommentCard t={frame / fps} />}

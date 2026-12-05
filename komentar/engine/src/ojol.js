@@ -70,8 +70,28 @@ export function dress(c, look = {}) {
   if (look.ransel) { const r = ransel(look.ransel); U.body.add(r); out.ransel = r; }
   if (look.tas) { const h = handbag(look.tas); h.position.set(-0.085, -0.45, 0.04); U.armL.add(h); out.tas = h; }
   if (look.kresek) { const k = kresek('#e0533d'); k.position.set(0.085, -0.45, 0.04); U.armR.add(k); out.kresek = k; if (look.kresek > 1) { const k2 = kresek('#f2f0e6', 0.9); k2.position.set(-0.085, -0.45, 0.04); U.armL.add(k2); } }
-  if (look.hp || look.selfie) { const p = selfiePhone(); p.position.set(0.085, -0.45, 0.05); U.armR.add(p); out.hp = p; }
+  if ((look.hp || look.selfie) && !look.tongsis) { const p = selfiePhone(); p.position.set(0.085, -0.45, 0.05); U.armR.add(p); out.hp = p; }
+  if (look.tongsis) { const t = new THREE.Group(); t.add(box(0.035, 0.9, 0.035, '#2b2b2e', {y: -0.42, thick: 0.002, edges: false}), box(0.18, 0.3, 0.035, '#2b2b2e', {y: -0.92, thick: 0.006})); /* extends beyond the hand, so a raised arm holds it up */ t.position.set(0.085, -0.45, 0.05); U.armR.add(t); out.tongsis = t; }
+  if (look.bayi) { const b = new THREE.Group(); const bl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), toon(look.bayi)); bl.scale.set(1.2, 0.9, 0.6); b.add(bl); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), toon('#f4dcc4')); hd.position.set(0.1, 0.1, 0.06); b.add(hd); b.position.set(0, 0.98, 0.12); U.body.add(b); out.bayi = b; }
+  if (look.keranjang) { const k = new THREE.Group(); k.add(cyl(0.2, 0.15, 0.24, '#c4793d', {y: -0.28, seg: 12, thick: 0.006})); for (let i = 0; i < 4; i++) { const v = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), toon(['#4f8a4a', '#e0533d', '#f08a5d', '#6aa84f'][i])); v.position.set(-0.1 + i * 0.07, -0.13, 0.02); k.add(v); } k.position.set(-0.085, -0.45, 0.04); U.armL.add(k); out.keranjang = k; }
   if (look.berat) { U.body.scale.x = look.berat; }
   U.extras = {...look, ...out};
   return out;
+}
+
+// floating comedy icons over a character's head: hearts (cinta), light bulb (ide), flying cash (uang)
+const flatMat = (c) => new THREE.MeshBasicMaterial({color: c, depthTest: false, transparent: true, toneMapped: false});
+function heartShape(s = 0.12) {
+  const h = new THREE.Shape(); h.moveTo(0, -s); h.bezierCurveTo(-s * 1.6, s * 0.2, -s * 0.8, s * 1.4, 0, s * 0.55); h.bezierCurveTo(s * 0.8, s * 1.4, s * 1.6, s * 0.2, 0, -s); return h;
+}
+export function fxIcons() {
+  const G = new THREE.Group(); G.renderOrder = 19;
+  const hearts = [0, 1, 2].map((i) => { const g = new THREE.Group(); const o = new THREE.Mesh(new THREE.ShapeGeometry(heartShape(0.15)), flatMat('#1a1414')); const m = new THREE.Mesh(new THREE.ShapeGeometry(heartShape(0.12)), flatMat('#e0533d')); m.position.z = 0.002; o.renderOrder = 19; m.renderOrder = 20; g.add(o, m); g.visible = false; G.add(g); return g; });
+  const bulb = new THREE.Group();
+  const b0 = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20), flatMat('#1a1414')), b1 = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), flatMat('#ffd84d')); b1.position.z = 0.002;
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.12), flatMat('#7d8a8f')); base.position.set(0, -0.22, 0.002);
+  bulb.add(b0, b1, base); for (let k = 0; k < 7; k++) { const a = Math.PI * (0.05 + k / 6 * 0.9); const r = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.025), flatMat('#ffd84d')); r.position.set(Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.002); r.rotation.z = a; bulb.add(r); }
+  bulb.children.forEach((m) => { m.renderOrder = 20; }); bulb.visible = false; G.add(bulb);
+  const cash = [0, 1, 2, 3, 4, 5].map((i) => { const c = sign('Rp', 0.26, 0.13, {bg: i % 2 ? '#8fbf8a' : '#c9a3c9', fg: '#1a1414', w: 160, h: 80, font: 'bold 56px Arial'}); c.traverse((o) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 20; } }); c.visible = false; G.add(c); return c; });
+  return {G, hearts, bulb, cash};
 }

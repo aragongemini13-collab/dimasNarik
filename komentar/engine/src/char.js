@@ -131,7 +131,7 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     head.add(flat(fringe.reverse(), P.hair, 0.01, 0.012, seed + 11));
   }
   // faces: normal (calm half-lidded eyes + tiny smile), kaget, kesal, senang, malu (normal + blush)
-  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group()};
+  const F = {normal: new THREE.Group(), kaget: new THREE.Group(), kesal: new THREE.Group(), senang: new THREE.Group(), tidur: new THREE.Group(), nangis: new THREE.Group(), bingung: new THREE.Group(), marah: new THREE.Group(), ngakak: new THREE.Group(), melongo: new THREE.Group()};
   const line = (g, pts, w = 0.008) => { for (let i = 0; i < pts.length - 1; i++) { const q = stick(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w); q.position.z = 0.025; g.add(q); } };
   for (const ex of [-0.11, 0.11]) {
     for (const g of [F.normal, F.kesal]) {
@@ -150,6 +150,22 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
   line(F.kesal, [[-0.06, -0.13], [0.06, -0.13]], 0.009);
   F.kaget.add(flat(circlePts(0, -0.15, 0.04, 0.055, 16), '#7a2f35', 0.03, 0.01, seed + 52));
   F.senang.add(flat([[-0.09, -0.08], [0.09, -0.08], ...circlePts(0, -0.08, 0.09, 0.09, 12, Math.PI * 2, Math.PI)], '#7a2f35', 0.03, 0.01, seed + 53));
+  // bingung: one calm eye, one wide eye under a raised brow, wavy mouth
+  F.bingung.add(flat(circlePts(-0.11, -0.01, 0.055, 0.05, 14, Math.PI, Math.PI * 2), INK, 0.02, 0.0, seed + 60));
+  F.bingung.add(flat(circlePts(0.11, 0.0, 0.06, 0.065, 16), '#ffffff', 0.02, 0.012, seed + 61), flat(circlePts(0.11, -0.005, 0.026, 0.028, 10), INK, 0.026, 0.0, seed + 62));
+  line(F.bingung, [[0.04, 0.13], [0.11, 0.16], [0.18, 0.13]], 0.011); line(F.bingung, [[-0.17, 0.08], [-0.05, 0.08]], 0.01);
+  line(F.bingung, [[-0.07, -0.13], [-0.03, -0.11], [0.01, -0.14], [0.05, -0.12], [0.08, -0.13]], 0.009);
+  // marah: slanted brows, gritted open mouth, anger vein on the forehead
+  for (const ex of [-0.11, 0.11]) { F.marah.add(flat(circlePts(ex, -0.02, 0.05, 0.04, 12, Math.PI, Math.PI * 2), INK, 0.02, 0.0, seed + 63)); line(F.marah, [[ex + 0.08 * Math.sign(ex), 0.1], [ex - 0.05 * Math.sign(ex), 0.03]], 0.016); }
+  F.marah.add(flat([[-0.08, -0.1], [0.08, -0.1], [0.07, -0.18], [-0.07, -0.18]], '#ffffff', 0.03, 0.01, seed + 64)); line(F.marah, [[-0.075, -0.14], [0.075, -0.14]], 0.006);
+  for (const [a, b] of [[[0.15, 0.27], [0.23, 0.19]], [[0.15, 0.19], [0.23, 0.27]]]) { const v = stick(a[0], a[1], b[0], b[1], 0.018, 0.018); v.material = v.material.clone(); v.material.color.set('#e0533d'); v.position.z = 0.03; F.marah.add(v); }
+  // ngakak: squeezed shut eyes (><), huge open mouth, tears of laughter
+  for (const ex of [-0.11, 0.11]) { const sx = Math.sign(ex); line(F.ngakak, [[ex - 0.05 * sx, 0.04], [ex + 0.04 * sx, 0.0], [ex - 0.05 * sx, -0.04]], 0.012); F.ngakak.add(flat(circlePts(ex + 0.1 * sx, -0.02, 0.025, 0.03, 8), '#8fd3ff', 0.03, 0.004, seed + 65)); }
+  F.ngakak.add(flat([[-0.12, -0.07], [0.12, -0.07], ...circlePts(0, -0.07, 0.12, 0.13, 14, Math.PI * 2, Math.PI)], '#7a2f35', 0.03, 0.012, seed + 66));
+  F.ngakak.add(flat(circlePts(0, -0.16, 0.06, 0.03, 10), '#e06a6a', 0.032, 0.0, seed + 67));
+  // melongo: tiny dot eyes, long dropped jaw
+  for (const ex of [-0.11, 0.11]) F.melongo.add(flat(circlePts(ex, 0.0, 0.022, 0.022, 10), INK, 0.026, 0.0, seed + 68));
+  F.melongo.add(flat(circlePts(0, -0.17, 0.035, 0.08, 14), '#7a2f35', 0.03, 0.01, seed + 69));
   const blushG = new THREE.Group(); for (const ex of [-0.2, 0.2]) blushG.add(flat(circlePts(ex, -0.08, 0.06, 0.035, 14), '#f08a8a', 0.021, 0.0, seed + 54));
   const sweat = flat([[0, 0.09], [0.045, -0.01], ...circlePts(0, -0.02, 0.045, 0.045, 10, 0, -Math.PI)], '#8fd3ff', 0.04, 0.01, seed + 55); sweat.position.set(0.33, 0.12, 0);
   const mark = new THREE.Group(); mark.add(flat([[-0.03, 0.62], [0.03, 0.62], [0.018, 0.4], [-0.018, 0.4]], '#e0533d', 0.05, 0.012, seed + 56), flat(circlePts(0, 0.34, 0.028), '#e0533d', 0.05, 0.012, seed + 57));
@@ -193,6 +209,14 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     for (let i = 0; i < 5; i++) head.add(flat(circlePts(-0.2 + i * 0.1, 0.22, 0.025), '#d9a441', 0.037, 0.0, seed + 33 + i));
   } else if (hat === 'sanggul') {
     head.add(flat(circlePts(0, 0.36, 0.13, 0.11, 16), P.hair, -0.005, 0.016, seed + 38));
+  } else if (hat === 'ikat_kepala') {   // runner's sweatband
+    head.add(flat([[-0.31, 0.2], [0.31, 0.2], [0.31, 0.12], [-0.31, 0.12]], '#e0533d', 0.037, 0.008, seed + 84), flat([[0.28, 0.17], [0.44, 0.1], [0.42, 0.04], [0.28, 0.12]], '#e0533d', 0.037, 0.006, seed + 85));
+  } else if (hat === 'wig') {   // cosplayer: bright spiky anime hair
+    const spikes = [[-0.36, 0.05], [-0.42, 0.3], [-0.24, 0.24], [-0.22, 0.52], [-0.06, 0.34], [0.06, 0.6], [0.14, 0.34], [0.32, 0.5], [0.3, 0.24], [0.46, 0.28], [0.36, 0.04], [0.3, 0.16], [-0.3, 0.16]];
+    head.add(flat(spikes, '#5fb6e8', -0.004, 0.02, seed + 86));
+  } else if (hat === 'mahkota') {   // bridal siger: gold crown with points
+    head.add(flat([[-0.3, 0.2], [-0.24, 0.42], [-0.12, 0.3], [0, 0.5], [0.12, 0.3], [0.24, 0.42], [0.3, 0.2]], '#d9a441', 0.036, 0.016, seed + 87));
+    for (const x of [-0.14, 0, 0.14]) head.add(flat(circlePts(x, 0.27, 0.025), '#e0533d', 0.038, 0.0, seed + 88));
   } else if (hat === 'ondel') {   // ondel-ondel: big painted face + crown of flowers
     head.add(flat(circlePts(0, -0.02, 0.4, 0.42, 30), outfit === 'ondel_putih' ? '#f6efe2' : '#c43d32', 0.032, 0.022, seed + 39));
     for (let i = 0; i < 7; i++) head.add(flat(circlePts(-0.36 + i * 0.12, 0.42 + Math.sin(i) * 0.04, 0.07), ['#f2c12e', '#2f9e4f', '#e88fb0', '#2f86d6'][i % 4], 0.034, 0.012, seed + 40 + i));
@@ -223,6 +247,11 @@ export function character({palette = 'engineer', hat = 'none', glasses = false, 
     body.add(flat([[-0.3, 0.72], [0.3, 0.72], [0.34, 0.1], [-0.34, 0.1]], '#7a4b2a', 0.005, 0.02, seed + 77));
   } else if (outfit === 'seragam') {   // school uniform: white shirt, red/grey bottom
     body.add(flat([[-0.26, 1.24], [0.26, 1.24], [0.28, 0.82], [-0.28, 0.82]], '#fbf7ee', 0.031, 0.016, seed + 78));
+  } else if (outfit === 'olahraga') {   // running singlet with a number bib
+    body.add(flat([[-0.2, 1.24], [0.2, 1.24], [0.27, 0.74], [-0.27, 0.74]], '#2f86d6', 0.031, 0.016, seed + 89), flat([[-0.12, 1.06], [0.12, 1.06], [0.12, 0.88], [-0.12, 0.88]], '#fbf7ee', 0.034, 0.006, seed + 90));
+  } else if (outfit === 'gaun') {   // white kebaya / wedding dress down to the feet
+    body.add(flat([[-0.24, 1.26], [0.24, 1.26], [0.42, 0.1], [-0.42, 0.1]], '#fbf7ee', 0.031, 0.02, seed + 91));
+    for (let i = 0; i < 5; i++) body.add(flat(circlePts(-0.16 + i * 0.08, 1.12, 0.018), '#d9a441', 0.034, 0.0, seed + 92 + i));
   } else if (outfit === 'kurir') {
     body.add(flat([[-0.3, 1.1], [-0.18, 1.18], [0.3, 0.8], [0.22, 0.72]], '#5a3a22', 0.034, 0.008, seed + 79));
   }
