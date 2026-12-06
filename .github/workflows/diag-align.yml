@@ -1,0 +1,12 @@
+name: Diagnosa align (sementara)
+on:
+  push:
+    branches: [diag/align]
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-komentar
+      - run: python3 komentar/tests/diag_align.py "$(ls komentar/episodes_harian/ep012/*.mp3 | head -1)"
