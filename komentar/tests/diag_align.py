@@ -1,15 +1,15 @@
-"""Diagnose word recognition on a real episode recording with several decoder settings (run on the CI runner)."""
-import sys, os, subprocess, json, time
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pipeline'))
-import align
-from faster_whisper import WhisperModel
-mp3 = sys.argv[1]
-wav = '/tmp/diag.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp3, '-ac', '2', '-ar', '44100', '-c:a', 'pcm_s16le', wav], check=True)
-script = ' '.join(l.split('|', 1)[1].strip() for l in open(os.path.join(os.path.dirname(mp3), 'SHOTS.txt')) if '|' in l)
-a = align.load16k(wav); print('load16k:', a.dtype, a.shape, 'peak', float(abs(a).max()), 'dur', len(a) / 16000)
-for name in ('small', 'medium'):
-    m = WhisperModel(name, device='cpu', compute_type='int8')
-    for label, kw in [('prompt+nocond', dict(condition_on_previous_text=False, initial_prompt=script[:800])), ('noprompt', dict()), ('noprompt+vad', dict(vad_filter=True))]:
-        t0 = time.time(); segs, info = m.transcribe(a, language='id', word_timestamps=True, beam_size=5, **kw)
-        words = [w.word for s in segs for w in (s.words or [])]
-        print(f'{name:6s} {label:14s} words={len(words):4d} t={time.time()-t0:5.1f}s :: {" ".join(words)[:220]}')
+"""Run the real prepare path (ffmpeg -> prepare_voice -> align) on a committed episode recording and report the match."""
+import sys, os, subprocess, shutil, json
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ep = sys.argv[1]; d = os.path.join(ROOT, 'episodes_harian', ep)
+mp3 = next(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(('.mp3', '.wav', '.m4a')))
+W = '/tmp/w'; shutil.rmtree(W, ignore_errors=True); os.makedirs(W + '/in'); os.makedirs(W + '/src')
+shutil.copy(os.path.join(d, 'SHOTS.txt'), W + '/SHOTS.txt')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp3, '-ac', '1', '-ar', '48000', W + '/in/raw.wav'], check=True)
+subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'prepare_voice.py'), W + '/in/raw.wav', W + '/SHOTS.txt', W, '--wpm', '150'], check=True)
+before = json.load(open(W + '/src/timing.json'))
+subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'align.py'), W + '/voiceover.wav', W], check=True)
+after = json.load(open(W + '/src/timing.json'))
+print('aligned:', after.get('aligned'))
+for b, a in zip(before['shots'], after['shots']):
+    print(f"{a['key']:14s} jeda-lama {b['start']:6.2f}-{b['end']:6.2f}  whisper {a['start']:6.2f}-{a['end']:6.2f}  {a['text'][:50]}")
