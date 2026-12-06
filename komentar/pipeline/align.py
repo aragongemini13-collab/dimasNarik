@@ -89,7 +89,7 @@ def main():
     model = WhisperModel(os.environ.get('WHISPER_MODEL', 'medium'), device='cpu', compute_type='int8')
     script = ' '.join(s['text'] for s in T['shots'])
     audio = load16k(voice)   # decode ourselves: newer PyAV dropped args faster-whisper passes to av.open
-    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=False, beam_size=5, condition_on_previous_text=False, initial_prompt=script[:800])
+    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=False, beam_size=5)   # no initial_prompt: with the script as a prompt whisper skipped/reordered (Ep 12: 11/127 words)
     rec = []   # (word, start, end)
     for sg in segs:
         for w in (sg.words or []):
