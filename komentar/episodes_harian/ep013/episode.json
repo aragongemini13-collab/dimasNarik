@@ -27,6 +27,10 @@
     {
      "type": "kaget",
      "at": 3.0
+    },
+    {
+     "type": "keringat",
+     "at": 1
     }
    ],
    "signs": [],
@@ -42,7 +46,7 @@
     "peran": "opang perbatasan"
    },
    "dimas": {
-    "action": "panik",
+    "action": "berhenti",
     "where": null,
     "baju": "ojol",
     "muatan": "kardus"
@@ -55,8 +59,7 @@
      "text": "Ampun bang!",
      "at": 14.0
     }
-   ],
-   "badge": "Episode 13 · Part 2"
+   ]
   },
   {
    "key": "awal",
@@ -224,6 +227,12 @@
    ],
    "events": [],
    "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "diam",
+    "where": null
+   },
    "dimas": {
     "action": "bonceng",
     "where": null,
@@ -231,11 +240,7 @@
     "muatan": "kardus"
    },
    "headline": "TARIK GAS IRIT",
-   "bubbles": [],
-   "people": {
-    "type": "mbak_kantoran",
-    "count": 0
-   }
+   "bubbles": []
   },
   {
    "key": "puncak",
@@ -309,6 +314,12 @@
    ],
    "events": [],
    "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "nangis",
+    "where": null
+   },
    "dimas": {
     "action": "bonceng",
     "where": null,
@@ -318,13 +329,7 @@
    "headline": "UNTUNG TERCUKUR BENSIN",
    "place": "Warteg Barokah",
    "money": "+ Rp 38.000",
-   "bubbles": [],
-   "people": {
-    "type": "mbak_kantoran",
-    "count": 0,
-    "action": "nangis",
-    "where": null
-   }
+   "bubbles": []
   },
   {
    "key": "tabungan",
@@ -383,7 +388,7 @@
     },
     {
      "type": "tepuk",
-     "at": 16
+     "at": 16.0
     }
    ],
    "signs": [],
