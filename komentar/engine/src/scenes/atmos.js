@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {toon, box, cyl, rng, ink} from '../kit.js';
 import {character} from '../char.js';
 import {weatherFx, clouds} from './common.js';
+import {EPISODE} from '../time.js';
 
 export const WEATHERS = ['cerah', 'terik', 'mendung', 'gerimis', 'hujan', 'badai', 'banjir', 'berangin', 'pelangi', 'berkabut'];
 export const lightWeather = (w) => ({gerimis: 'mendung', banjir: 'hujan', berkabut: 'mendung', terik: 'cerah', pelangi: 'cerah', berangin: 'cerah'}[w] || w);
@@ -84,6 +85,29 @@ export function kabel(G, ox, x0, x1, z, h = 6) {
   for (let k = 0; k < 4; k++) {
     const pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20; pts.push(new THREE.Vector3(ox + x0 + (x1 - x0) * u, h - 0.3 - k * 0.25 - Math.sin(u * Math.PI) * (0.6 + k * 0.15), z)); }
     G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: '#2b2b2e'})));
+    if (k === 0) festoon(G, pts, (EPISODE && EPISODE.momen) || null);
+  }
+}
+// seasonal decorations hung along the overhead wire: agustusan flags, Ramadan/Lebaran ketupat + lanterns,
+// red lanterns for new year / Imlek, coloured bulbs for Christmas. Driven by EPISODE.momen (set by the pipeline from the calendar).
+function festoon(G, pts, momen) {
+  if (!momen) return;
+  const glowM = (c) => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], alt = i % 2;
+    let o;
+    if (momen === 'agustusan') {
+      const tri = new THREE.Shape([new THREE.Vector2(-0.18, 0), new THREE.Vector2(0.18, 0), new THREE.Vector2(0, -0.34)]);
+      o = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({color: alt ? '#d92b2b' : '#f6f4ee', side: THREE.DoubleSide})); ink(o, 0.008, false);
+    } else if (momen === 'ramadan' || momen === 'lebaran') {
+      if (alt) { o = box(0.22, 0.22, 0.08, momen === 'lebaran' ? '#6aa84f' : '#d9a441', {thick: 0.004}); o.rotation.z = Math.PI / 4; o.position.y = -0.2; const g0 = new THREE.Group(); g0.add(o); o = g0; }
+      else { o = new THREE.Group(); const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), glowM(i % 4 === 0 ? '#ffd27a' : '#9ff0b0')); l.scale.y = 1.3; l.position.y = -0.22; o.add(l); }
+    } else if (momen === 'tahun_baru' || momen === 'imlek') {
+      o = new THREE.Group(); const l = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), glowM('#e8382f')); l.scale.y = 1.15; l.position.y = -0.24; o.add(l, box(0.12, 0.05, 0.12, '#d9a441', {y: -0.08, thick: 0.002, edges: false}), box(0.12, 0.05, 0.12, '#d9a441', {y: -0.41, thick: 0.002, edges: false}));
+    } else if (momen === 'natal') {
+      o = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), glowM(['#ff4b4b', '#4bff7a', '#ffd84b', '#4bb8ff'][i % 4])); o.position.y = -0.06; const g0 = new THREE.Group(); g0.add(o); o = g0;
+    } else return;
+    o.position.x = p.x; o.position.y += p.y; o.position.z = p.z + 0.02; G.add(o);
   }
 }
 export function steam(G, x, y, z) {
