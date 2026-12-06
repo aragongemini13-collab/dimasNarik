@@ -1,0 +1,125 @@
+{
+ "episode": {
+  "ep": 1,
+  "title": "uji",
+  "shots": [
+   {
+    "motion": "static",
+    "mood": "lucu",
+    "sfx": [],
+    "signs": [],
+    "bubbles": [],
+    "events": [],
+    "key": "bonceng",
+    "scene": "jalan_jakarta",
+    "params": {
+     "time": "siang",
+     "weather": "cerah",
+     "lingkungan": "kota",
+     "toko": "minimarket",
+     "ikon": "none",
+     "macet": false
+    },
+    "focus": "motor",
+    "dimas": {
+     "action": "bonceng"
+    },
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget",
+    "people": {
+     "type": "kakek",
+     "count": 0
+    }
+   },
+   {
+    "motion": "static",
+    "mood": "lucu",
+    "sfx": [],
+    "signs": [],
+    "bubbles": [],
+    "events": [
+     {
+      "type": "uang",
+      "at": 2
+     }
+    ],
+    "key": "pasar",
+    "scene": "pasar",
+    "params": {
+     "nama": "PASAR UJI"
+    },
+    "focus": "orang",
+    "dimas": {
+     "action": "tepuk_tangan"
+    },
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget",
+    "people": {
+     "type": "pedagang_sayur",
+     "count": 1,
+     "action": "ngakak"
+    }
+   },
+   {
+    "motion": "static",
+    "mood": "lucu",
+    "sfx": [],
+    "signs": [],
+    "bubbles": [],
+    "events": [
+     {
+      "type": "freeze",
+      "at": 3,
+      "text": "Uji freeze frame"
+     }
+    ],
+    "key": "kos",
+    "scene": "kos",
+    "params": {
+     "time": "malam"
+    },
+    "focus": "kamar",
+    "dimas": {
+     "action": "hitung_uang",
+     "baju": "kaos"
+    },
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget"
+   }
+  ],
+  "savings": {
+   "awal": 100000,
+   "akhir": 150000,
+   "target": 5000000
+  }
+ },
+ "timing": {
+  "fps": 30,
+  "duration": 10.6,
+  "shots": [
+   {
+    "key": "bonceng",
+    "start": 0.15,
+    "end": 3.15,
+    "words": 11,
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget"
+   },
+   {
+    "key": "pasar",
+    "start": 3.3,
+    "end": 6.3,
+    "words": 11,
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget"
+   },
+   {
+    "key": "kos",
+    "start": 6.45,
+    "end": 9.45,
+    "words": 11,
+    "text": "Dimas narik hari ini sambil senyum walau orderan sepi banget"
+   }
+  ]
+ },
+ "frames": [
+  49,
+  144,
+  238
+ ]
+}

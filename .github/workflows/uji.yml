@@ -1,0 +1,63 @@
+name: Uji Template (otomatis)
+
+# Runs on every pull request, weekly, and on demand: validator regression tests, offline pipeline mocks,
+# and a 3-frame render of a fixture episode. A failed weekly check opens an Issue so breakage (an upstream
+# library, Chrome, fonts, runner image) is noticed before a daily episode fails.
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 1'   # Senin 09:17 WIB
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  uji:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-komentar
+      - name: Aturan naskah -> adegan
+        run: python3 komentar/tests/test_validate.py
+      - name: Simulasi pipeline (tanpa Gemini)
+        run: |
+          python3 komentar/tests/mock_naskah.py
+          python3 komentar/tests/mock_harian.py
+      - name: Render 3 cuplikan
+        working-directory: komentar/engine
+        run: |
+          python3 - <<'PY'
+          import json
+          f = json.load(open('../tests/fixtures/uji_render.json'))
+          json.dump(f['episode'], open('src/episode.json', 'w')); json.dump(f['timing'], open('src/timing.json', 'w'))
+          open('/tmp/frames', 'w').write(' '.join(map(str, f['frames'])))
+          PY
+          npx remotion bundle src/index.jsx --out-dir build
+          mkdir -p ../../uji_out
+          for fr in $(cat /tmp/frames); do npx remotion still build Story ../../uji_out/frame_$fr.png --frame=$fr --scale=0.5 --gl=swangle; done
+          python3 - <<'PY'
+          import glob, sys
+          from PIL import Image, ImageStat
+          files = sorted(glob.glob('../../uji_out/*.png')); bad = []
+          for p in files:
+              st = ImageStat.Stat(Image.open(p).convert('L'))
+              if st.mean[0] < 25 or st.stddev[0] < 12: bad.append(f'{p}: gelap/kosong (mean {st.mean[0]:.0f}, sd {st.stddev[0]:.0f})')
+          if len(files) != 3: bad.append(f'hanya {len(files)} cuplikan')
+          print('\n'.join(bad) or 'cuplikan OK'); sys.exit(1 if bad else 0)
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cuplikan-uji
+          path: uji_out/
+          if-no-files-found: ignore
+      - name: Laporkan kalau cek mingguan gagal
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" --title "Cek mingguan template GAGAL ($(date +%F))" \
+            --body "Uji otomatis mingguan gagal: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Episode harian kemungkinan ikut gagal sampai ini diperbaiki."
