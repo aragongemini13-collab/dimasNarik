@@ -1,0 +1,442 @@
+{
+ "ep": 14,
+ "title": "APLIKASI ERROR",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode empat belas. Pas jam pulang kerja yang super ramai di stasiun, mendadak aplikasi Ojol mati total.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "klakson",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "APLIKASI ERROR",
+   "place": "Stasiun Sudirman",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, error pas ramai!",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 14 · Part 1"
+  },
+  {
+   "key": "masalah",
+   "text": "Layar ponselnya cuma hitam memutar, padahal puluhan calon penumpang sibuk mencari tumpangan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "orang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 2,
+    "action": "main_hp",
+    "where": null
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LAYAR GELAP GULITA",
+   "place": "Stasiun Sudirman",
+   "bubbles": []
+  },
+  {
+   "key": "senior",
+   "text": "Bang Jarwo mendatangi Dimas sambil tertawa nakal dan menawarkan jurus restart ponsel buatan sendiri.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "orang",
+   "motion": "orbit",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "BANG JARWO",
+    "peran": "ojol senior sok tahu"
+   },
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "WEJANGAN SENIOR",
+   "place": "Stasiun Sudirman",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Restart sepuluh kali, beres Dim!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "hujan",
+   "text": "Bukannya sembuh, gerimis keburu turun deras. Dimas pasrah berteduh di bawah halte stasiun.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "trotoar",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "hujan",
+    "angin"
+   ],
+   "events": [
+    {
+     "type": "hujan",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "warga",
+    "count": 2,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "nunggu",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "DIPUKUL HUJAN DERAS",
+   "place": "Halte Sudirman",
+   "bubbles": []
+  },
+  {
+   "key": "menolong",
+   "text": "Melihat seorang nenek kehujanan tanpa ongkos, Dimas ikhlas memboncengnya pulang tanpa bayaran.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "hujan",
+    "mesin"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "nenek",
+    "count": 0,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "BANTU NEK DENGAN TULUS",
+   "place": "Jalan Mawar",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Pegangan erat ya, Nek!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "twist",
+   "text": "Eh, ternyata nenek itu memberi kue hias manis dan uang tunai tiga puluh dua ribu rupiah!",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "nama": "Gang Harapan"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "cinta",
+     "at": 4.0
+    },
+    {
+     "type": "uang",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "nenek",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "REZEKI TAK TERDUGA",
+   "place": "Gang Harapan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih ya nak jujur!",
+     "at": 4.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Aplikasi memang mati, tapi kebaikan Dimas membuahkan tiga puluh dua ribu rupiah secara tunai.",
+   "scene": "warung",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "warna": "kuning",
+    "nama": "Warung Mang Ujang"
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mang_ujang",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "HASTAGAH SYUKUR",
+   "place": "Warung Mang Ujang",
+   "money": "+ Rp 32.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas bertambah jadi dua ratus delapan puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 280.000",
+    "board": "TARGET MUSIM"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN MERANGKAP",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Tiba-tiba ponselnya menyala sendiri dan menerima pesan ancaman dari nomor tidak dikenal... Part dua besok: Siapa yang mengancam Dimas?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 280.000",
+    "board": "TARGET MUSIM"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 7.0
+    },
+    {
+     "type": "tepuk",
+     "at": 12
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "PESAN MISTERIUS",
+   "place": "Kamar Kos",
+   "hp": {
+    "dari": "Nomor Misterius",
+    "mode": "chat",
+    "pesan": "Jangan narik di Sudirman lagi!",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Aplikasi error pas jam ramai, tapi niat baik Dimas selalu nemu jalan! Besok ketemu Pak Harjo? #DimasNarik Episode 14",
+  "instagram": "Aplikasi mati total pas lagi ramai-ramainya! Tapi pertolongan tulus Dimas malah bawa rezeki tak terduga. #DimasNarik #Animation3D",
+  "youtube_title": "Aplikasi Error Pas Jam Ramai! #shorts",
+  "youtube_description": "Serial animasi 3D vertikal Dimas Narik Episode 14. Niat baik ojol selalu ada balasannya!"
+ },
+ "thumbnail": {
+  "shot": "hook",
+  "title": "APLIKASI|ERROR|TOTAL",
+  "hl": 2,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Ancaman Ojol Misterius",
+  "lawan": "Nomor Tanpa Nama",
+  "selesai": false,
+  "cliff": "Siapa yang mengancam Dimas?",
+  "part": 1
+ },
+ "note": "aplikasi error, antar nenek dapat 32 ribu",
+ "sheet": {
+  "row": 15,
+  "episode": 14
+ },
+ "savings": {
+  "awal": 248000,
+  "akhir": 280000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
