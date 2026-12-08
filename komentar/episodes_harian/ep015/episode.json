@@ -1,0 +1,422 @@
+{
+ "ep": 15,
+ "title": "KETEMU PAK HARJO",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode lima belas. Teror pesan misterius kemarin ternyata ulah Raka yang iseng, tapi hari ini ujian sesungguhnya datang.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Gang Kelinci"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "ketawa",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KETEMU PAK HARJO",
+   "place": "Gang Kelinci",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Raka jahil banget!",
+     "at": 7.0
+    }
+   ],
+   "badge": "Episode 15 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Dimas dapat orderan makanan ke rumah Sari, gebetannya yang bikin dada selalu berdebar.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "antar_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN SARI",
+   "place": "Jalan Raya",
+   "order": {
+    "jemput": "Warung Martabak",
+    "tujuan": "Rumah Sari",
+    "ongkos": "Rp 15.000",
+    "catatan": "Antar ke rumah ya Bang Dimas",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Pas sampai di depan pintu, bukannya Sari yang keluar, tapi Pak Harjo yang berwajah galak.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Rumah Sari"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pak_harjo",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PAK HARJO",
+    "peran": "ayah Sari, galak"
+   },
+   "dimas": {
+    "action": "serah_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MERTUA MENDATANGI",
+   "place": "Depan Rumah Sari",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Cari siapa kamu?",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Melihat jaket hijau Dimas, Pak Harjo memicingkan mata curiga dan bertanya sangat ketus.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Rumah Sari"
+   },
+   "focus": "orang",
+   "motion": "orbit",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pak_harjo",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DRIVER OJOL",
+   "place": "Depan Rumah Sari",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Kamu driver ojol?",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Dimas cuma tersenyum sopan sambil menyerahkan kembalian uang pesanan dengan dua tangan.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Rumah Sari"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "pak_harjo",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "JUJUR DAN SOPAN",
+   "place": "Depan Rumah Sari",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Kembaliannya Pak...",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Melihat kejujuran Dimas, Pak Harjo mendadak tersenyum dan malah memberinya uang tip besar.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Rumah Sari"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 10.0
+    },
+    {
+     "type": "cinta",
+     "at": 13
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pak_harjo",
+    "count": 1,
+    "action": "ketawa",
+    "where": null
+   },
+   "dimas": {
+    "action": "malu",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LUMER JUGA",
+   "place": "Depan Rumah Sari",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jujur kamu ya!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Dimas dapat tambahan ongkos dan tip sebesar lima puluh ribu rupiah sore ini.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "rise",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "selebrasi",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DAPAT TIP BESAR",
+   "place": "Jalan Raya",
+   "money": "+ Rp 50.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas malam ini jadi tiga ratus tiga puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 330.000",
+    "board": "TARGET MUSIM 1"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Target musim lima juta baru tercapai enam koma enam persen. Besok, Dimas malah diomeli penumpang galak! Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 330.000",
+    "board": "TARGET MUSIM 1"
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 11.0
+    },
+    {
+     "type": "tepuk",
+     "at": 16
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "DIOMELI PENUMPANG",
+   "place": "Kamar Kos",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Pertama kali ketemu ayahnya Sari langsung deg-degan... kira-kira direstui nggak ya? #DimasNarik Episode 15",
+  "instagram": "Ketemu Pak Harjo ternyata gemetaran juga! Untung kejujuran Dimas bikin adem. Besok malah diomeli penumpang galak! #DimasNarik",
+  "youtube_title": "Ketemu Ayah Gebetan Bikin Gemetar #shorts",
+  "youtube_description": "Episode 15 serial animasi 3D Dimas Narik. Pertemuan pertama Dimas dengan Pak Harjo, ayah Sari."
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "KETEMU|PAK HARJO|MERTUA?",
+  "hl": 2,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Ancaman Ojol Misterius",
+  "lawan": "Raka",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "pertemuan pak harjo saldo tiga ratus tiga puluh ribu",
+ "sheet": {
+  "row": 16,
+  "episode": 15
+ },
+ "savings": {
+  "awal": 280000,
+  "akhir": 330000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
