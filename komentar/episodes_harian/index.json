@@ -49,14 +49,16 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-013"
   },
   "14": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "local",
    "note": "aplikasi error, antar nenek dapat 32 ribu",
    "title": "APLIKASI ERROR",
    "sheet_row": 15,
-   "updated": "2026-12-08 04:12:09",
+   "updated": "2026-12-08 04:36:53",
    "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/24",
-   "voice_file_id": null
+   "voice_file_id": null,
+   "video": "Dimas_Narik_Ep014_APLIKASI_ERROR.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-014"
   }
  }
 }
