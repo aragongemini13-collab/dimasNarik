@@ -36,6 +36,7 @@ on:
         options: [otomatis, biasa, montase, pov, mundur, kuis, komentar]
         default: otomatis
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
+      posting: {description: 'Setelah jadi: kirim ke Telegram / posting Instagram (kalau secret-nya diisi). Pilih tidak untuk render ulang', type: choice, options: [ya, tidak], default: ya}
 permissions:
   contents: write
   issues: write
@@ -139,6 +140,8 @@ jobs:
   finish:
     needs: [prepare, render]
     if: ${{ !cancelled() && needs.prepare.outputs.ready == 'true' }}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -152,6 +155,8 @@ jobs:
       - name: "Gabung, cek, thumbnail, caption, Sheet, Release"
         working-directory: komentar
         run: python3 pipeline/video.py finish --ep ${{ needs.prepare.outputs.ep }}
+      - id: tag
+        run: printf 'tag=harian-%03d\n' '${{ needs.prepare.outputs.ep }}' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v6
         with:
           name: hasil-harian-${{ needs.prepare.outputs.dir }}
@@ -159,6 +164,14 @@ jobs:
           retention-days: 14
       - working-directory: komentar
         run: 'bash pipeline/commit.sh "harian: video episode ${{ needs.prepare.outputs.ep }} selesai"'
+
+
+  upload:   # Telegram (video + caption to the phone) and/or Instagram Reels; platforms without secrets are skipped
+    needs: [finish]
+    if: ${{ !cancelled() && needs.finish.result == 'success' && inputs.posting != 'tidak' }}
+    uses: ./.github/workflows/upload.yml
+    with: {tag: '${{ needs.finish.outputs.tag }}'}
+    secrets: inherit
 
   lapor_gagal:   # any failed step -> an Issue with the run link, so a broken daily episode is never silent
     needs: [naskah, prepare, render, finish]

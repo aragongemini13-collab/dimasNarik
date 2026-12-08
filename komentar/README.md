@@ -70,3 +70,22 @@ Semua fitur template HTML lama ikut dipindahkan ke versi 3D:
 - **Struktur:** 9 adegan, sekitar 60 detik.
 
 Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan dan tidak dipanggil lagi.
+
+## Upload otomatis (workflow "Upload Otomatis")
+Setiap video selesai, workflow ini jalan sendiri. Platform yang secret-nya kosong dilewati.
+Di workflow generate ada pilihan **posting: tidak** untuk render ulang tanpa posting lagi.
+Manual: Actions → *Dimas Narik: Upload Otomatis* → Run workflow → isi tag (mis. `harian-012`).
+
+**Telegram (video + caption ke HP, lalu upload sendiri ke TikTok/YouTube)**
+1. Di Telegram chat **@BotFather** → `/newbot` → salin token.
+2. Chat bot barumu, kirim `/start`.
+3. Buka `https://api.telegram.org/bot<TOKEN>/getUpdates` → salin angka `chat.id`.
+4. GitHub → Settings → Secrets and variables → Actions → isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`.
+
+**Instagram Reels (terbit langsung)**
+1. Ubah akun Instagram jadi **Professional** (Creator/Business).
+2. developers.facebook.com → buat app → tambahkan produk *Instagram* (API setup with Instagram login) → hubungkan akunmu → generate access token (izin `instagram_business_basic`, `instagram_business_content_publish`).
+3. Isi secret `IG_USER_ID` (ID akun Instagram di halaman itu) dan `IG_ACCESS_TOKEN`.
+4. Token berlaku ±60 hari. Kalau upload gagal, workflow membuat Issue → generate token baru dan ganti secret-nya.
+
+TikTok & YouTube belum bisa publik otomatis lewat API tanpa audit dari mereka, jadi pakai jalur Telegram.
