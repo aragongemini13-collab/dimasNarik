@@ -44,8 +44,7 @@
      "text": "Aduh, error pas ramai!",
      "at": 10.0
     }
-   ],
-   "badge": "Episode 14 · Part 1"
+   ]
   },
   {
    "key": "masalah",
@@ -376,7 +375,7 @@
     },
     {
      "type": "tepuk",
-     "at": 12
+     "at": 12.0
     }
    ],
    "signs": [],
