@@ -1,0 +1,48 @@
+name: "Dimas Narik: Upload Otomatis"
+# Setelah video jadi (dipanggil otomatis dari workflow generate) atau manual (Run workflow + isi tag Release):
+#  - Telegram : kirim video + caption ke HP-mu -> tinggal upload ke TikTok / YouTube (secret TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+#  - Instagram: langsung terbit sebagai Reels (secret IG_USER_ID, IG_ACCESS_TOKEN)
+# Platform yang secret-nya kosong dilewati tanpa error.
+on:
+  workflow_call:
+    inputs:
+      tag: {type: string, required: true}
+  workflow_dispatch:
+    inputs:
+      tag: {description: 'Tag Release, mis. harian-012 atau komentar-005', required: true}
+      telegram: {description: 'Kirim ke Telegram', type: boolean, default: true}
+      instagram: {description: 'Posting ke Instagram Reels', type: boolean, default: true}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: komentar/pipeline/upload.py, sparse-checkout-cone-mode: false}
+      - name: Kirim / posting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          TAG: ${{ inputs.tag }}
+          NO_TG: ${{ github.event_name == 'workflow_dispatch' && !inputs.telegram }}
+          NO_IG: ${{ github.event_name == 'workflow_dispatch' && !inputs.instagram }}
+        run: |
+          args=(--tag "$TAG")
+          [ "$NO_TG" = "true" ] && args+=(--tanpa-telegram)
+          [ "$NO_IG" = "true" ] && args+=(--tanpa-instagram)
+          python3 komentar/pipeline/upload.py "${args[@]}"
+      - name: Buat issue kalau gagal
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Upload GAGAL: ${{ inputs.tag }}" \
+            --body "Video sudah ada di Releases, tapi upload gagal: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Penyebab umum: token Instagram kedaluwarsa (60 hari) atau bot Telegram belum di-/start. Setelah diperbaiki, jalankan workflow 'Upload Otomatis' dengan tag ${{ inputs.tag }}."
