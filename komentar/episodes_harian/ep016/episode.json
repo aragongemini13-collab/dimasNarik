@@ -1,0 +1,474 @@
+{
+ "ep": 16,
+ "title": "PENUMPANG GALAK",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Episode enam belas. Dimas kena semprot bapak berdasi karena terjebak macet parah di jam sibuk.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "kesal",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PAK DRAJAT",
+    "peran": "penumpang galak perfeksionis"
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PENUMPANG GALAK",
+   "place": "Jalan Rasuna Said",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Bisa nyetir nggak sih?!",
+     "at": 4.0
+    }
+   ],
+   "badge": "Episode 16 · Part 1"
+  },
+  {
+   "key": "awal",
+   "text": "Padahal Dimas cuma taat ikuti rute peta digital biar terhindar dari aturan ganjil genap.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "mal",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "marah",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "IKUTI PETA DIGITAL",
+   "place": "Sudirman",
+   "order": {
+    "jemput": "Lobi Menara",
+    "tujuan": "Kawasan Elit",
+    "ongkos": "Rp 80.000",
+    "catatan": "Ikut peta jangan muter!",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Apesnya, peta malah menyuruh belok masuk ke gang buntu tempat jemuran warga melintang!",
+   "scene": "gang",
+   "params": {
+    "time": "siang",
+    "weather": "mendung",
+    "nama": "Gang Damai"
+   },
+   "focus": "gang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 6.0
+    },
+    {
+     "type": "kesal",
+     "at": 0
+    },
+    {
+     "type": "keringat",
+     "at": 2
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "marah",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "NYASAR GANG BUNTU",
+   "place": "Gang Damai",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh buntu, Pak!",
+     "at": 1.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Pak Drajat mengamuk hebat dan bersumpah akan memberi bintang satu yang merusak akun Dimas.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 10.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "menunjuk",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ANCAMAN BINTANG SATU",
+   "place": "Depan Minimarket",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Akun kamu saya laporin!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Sore itu badai mendadak datang, memaksa motor Dimas menepi di bawah kolong jalan layang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "minimarket",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "hujan",
+    "petir"
+   ],
+   "events": [
+    {
+     "type": "hujan",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "menunjuk",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BADAI KOLONG FLYOVER",
+   "place": "Kolong Flyover Casablanc",
+   "bubbles": []
+  },
+  {
+   "key": "puncak",
+   "text": "Melihat penumpangnya menggigil kebasahan, Dimas spontan memakaikan jas hujannya sendiri dengan senyum tulus.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "minimarket",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 6.0
+    },
+    {
+     "type": "ketawa",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "melongo",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "JAS HUJAN TULUS",
+   "place": "Kolong Flyover Casablanc",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Pakai aja, Pak.",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Tersentuh, Pak Drajat membayar ongkos delapan puluh ribu rupiah meski gengsinya masih setinggi langit.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "ONGKOS DELAPAN PULUH",
+   "place": "Gedung Perkantoran",
+   "money": "+ Rp 80.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Besok antar paket saya!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas jadi empat ratus sepuluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "hijau",
+    "tabungan": "Rp 410.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "CELENGAN TERISI",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Target musim terkumpul delapan koma dua persen, tapi kenapa Pak Drajat mendadak menitipkan amplop misterius? Part dua besok: Ada apa di balik amplop itu?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "hijau",
+    "tabungan": "Rp 410.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "kamar",
+   "motion": "pull",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 11.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "AMPLOP MISTERIUS",
+   "place": "Kamar Kos",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Isinya apaan ya?",
+     "at": 13.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Diomeli habis-habisan padahal ikut peta... tapi kebaikan selalu dibalas kebaikan! #DimasNarik Episode 16",
+  "instagram": "Niatnya ikut peta biar nggak ganjil genap, malah nyasar ke gang buntu. Untung hati Dimas tetap dingin di tengah hujan deras! #DimasNarik",
+  "youtube_title": "Diomeli Penumpang Galak Soal Rute #shorts",
+  "youtube_description": "Episode 16: Dimas kena semprot penumpang galak gara-gara peta nyasar ke gang buntu. Tapi ketulusan Dimas saat neduh di flyover bikin luluh! Tonton terus perjuangan Dimas mengejar target tabungan."
+ },
+ "thumbnail": {
+  "shot": "buka",
+  "title": "PENUMPANG|GALAK|MENGAMUK",
+  "hl": 1,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Tuntutan Paket Pak Drajat",
+  "lawan": "Pak Drajat (penumpang galak)",
+  "selesai": false,
+  "cliff": "Ada apa di balik amplop itu?",
+  "part": 1
+ },
+ "note": "diomeli penumpang galak, tip delapan puluh ribu",
+ "sheet": {
+  "row": 17,
+  "episode": 16
+ },
+ "savings": {
+  "awal": 330000,
+  "akhir": 410000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}

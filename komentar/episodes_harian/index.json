@@ -71,6 +71,15 @@
    "voice_file_id": null,
    "video": "Dimas_Narik_Ep015_KETEMU_PAK_HARJO.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-015"
+  },
+  "16": {
+   "status": "menunggu_suara",
+   "voice_mode": "drive",
+   "note": "diomeli penumpang galak, tip delapan puluh ribu",
+   "title": "PENUMPANG GALAK",
+   "sheet_row": 17,
+   "updated": "2026-12-09 10:24:51",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/27"
   }
  }
 }
