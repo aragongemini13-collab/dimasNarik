@@ -61,13 +61,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-014"
   },
   "15": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "local",
    "note": "pertemuan pak harjo saldo tiga ratus tiga puluh ribu",
    "title": "KETEMU PAK HARJO",
    "sheet_row": 16,
-   "updated": "2026-12-09 05:21:22",
-   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/25"
+   "updated": "2026-12-09 07:15:02",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/25",
+   "voice_file_id": null
   }
  }
 }
