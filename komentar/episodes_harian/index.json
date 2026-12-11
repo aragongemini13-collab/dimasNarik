@@ -73,14 +73,16 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-015"
   },
   "16": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "local",
    "note": "diomeli penumpang galak, tip delapan puluh ribu",
    "title": "PENUMPANG GALAK",
    "sheet_row": 17,
-   "updated": "2026-12-11 02:35:23",
+   "updated": "2026-12-11 02:58:27",
    "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/27",
-   "voice_file_id": null
+   "voice_file_id": null,
+   "video": "Dimas_Narik_Ep016_PENUMPANG_GALAK.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-016"
   }
  }
 }
