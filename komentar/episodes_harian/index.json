@@ -83,6 +83,15 @@
    "voice_file_id": null,
    "video": "Dimas_Narik_Ep016_PENUMPANG_GALAK.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-016"
+  },
+  "17": {
+   "status": "menunggu_suara",
+   "voice_mode": "drive",
+   "note": "antar paket salah alamat, tip lima puluh lima ribu",
+   "title": "PAKET SALAH ALAMAT",
+   "sheet_row": 18,
+   "updated": "2026-12-11 10:15:13",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/30"
   }
  }
 }

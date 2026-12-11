@@ -1,0 +1,461 @@
+{
+ "ep": 17,
+ "title": "PAKET SALAH ALAMAT",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode tujuh belas. Kemarin Dimas kena semprot Pak Drajat gara-gara amplop misterius yang tertinggal di jok motor.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "flyover",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "AMPLOP MISTERIUS TERBONGKAR",
+   "place": "Kolong Flyover",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Itu paket penting saya!",
+     "at": 8.0
+    }
+   ],
+   "badge": "Episode 17 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Eh, ternyata amplop itu berisi instruksi pengiriman paket baju pesanan khusus Pak Drajat.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "antar_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DAPAT ORDER PAKET",
+   "place": "Jalan Rawa Belong",
+   "order": {
+    "jemput": "Ruko Permata",
+    "tujuan": "Gang Kelinci Nomor 12",
+    "ongkos": "Rp 15.000",
+    "catatan": "Jangan sampai salah rumah ya bang!",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Dimas langsung masuk ke gang sempit sambil celingukan mencari pagar rumah yang pas.",
+   "scene": "gang",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "nama": "Gang Kelinci"
+   },
+   "focus": "orang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mpok_atun",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "MPOK ATUN",
+    "peran": "biang gosip gang"
+   },
+   "dimas": {
+    "action": "nyari_alamat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "NYARI ALAMAT GANG",
+   "place": "Gang Kelinci",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Nomor dua belas mana ya?",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Tanpa ragu, Dimas menyerahkan paket itu ke seorang bapak berkacamata di teras rumah.",
+   "scene": "gang",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "nama": "Rumah No 12"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bapak_bapak",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "serah_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PAKET BERPINDAH TANGAN",
+   "place": "Teras Rumah Warga",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih ya mas ojol!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Astaga... HP Dimas mendadak berdering, Pak Drajat berteriak kalau alamatnya salah gang!",
+   "scene": "gang",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "nama": "Gang Kelinci"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "telepon",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SALAH ALAMAT PARAH",
+   "place": "Ujung Gang",
+   "hp": {
+    "dari": "Sari",
+    "mode": "phone",
+    "pesan": "Dimas! Harusnya Gang Kelinci Dua, bukan Kelinci Satu!",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh! Salah gang Pak?!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Waduh! Pas Dimas balik, paketnya sudah dibuka dan ternyata isinya daster bergambar dinosaurus!",
+   "scene": "gang",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "nama": "Rumah No 12"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tawa",
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 9.0,
+     "text": "Pak Drajat, 45 tahun, hobi koleksi daster"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "ngakak",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PAK DRAJAT",
+    "peran": "penumpang galak"
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BAJU DINOSAURUS PINK",
+   "place": "Teras Rumah Warga",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Hahaha! Itu titipan istri saya!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Pak Drajat malah tertawa terbahak-bahak, batal memberi bintang satu, dan memberikan tip besar.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kampung",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BINTANG LIMA DAN TIP",
+   "place": "Depan Gang",
+   "money": "+ Rp 55.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Terima kasih banyak Pak!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Saldo Dimas hari ini mencapai empat ratus enam puluh lima ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 465.000",
+    "board": "TARGET MUSIM INI"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN MAKIN TEBAL",
+   "place": "Kosan Dimas",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Niatnya mau langsung isi bensin, tapi antrean pom bensin malam ini mengular panjang sampai jalanan! Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "luas",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "guncang",
+     "at": 10.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 3,
+    "action": "kesal",
+    "where": null
+   },
+   "dimas": {
+    "action": "ngetem",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ANTREAN SPBU MENGULAR",
+   "place": "SPBU Pertamina",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, bensin habis nih...",
+     "at": 11.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Antar paket salah alamat malah nemu rahasia Pak Drajat! Besok bisa dapat bensin gak ya? #DimasNarik Episode 17",
+  "instagram": "Niat hati tanggung jawab antar paket salah alamat, eh malah ketahuan rahasia Pak Drajat! #DimasNarik Ep 17",
+  "youtube_title": "Paket Salah Alamat Bikin Kaget! #shorts",
+  "youtube_description": "Dimas keliru antar paket baju ke rumah salah gang, ternyata isinya baju daster dinosaurus milik Pak Drajat!"
+ },
+ "thumbnail": {
+  "shot": "puncak",
+  "title": "PAKET|SALAH|ALAMAT",
+  "hl": 1,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Tuntutan Paket Pak Drajat",
+  "lawan": "Pak Drajat",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "antar paket salah alamat, tip lima puluh lima ribu",
+ "sheet": {
+  "row": 18,
+  "episode": 17
+ },
+ "savings": {
+  "awal": 410000,
+  "akhir": 465000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
