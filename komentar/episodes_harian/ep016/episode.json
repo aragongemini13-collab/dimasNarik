@@ -54,8 +54,7 @@
      "text": "Bisa nyetir nggak sih?!",
      "at": 4.0
     }
-   ],
-   "badge": "Episode 16 · Part 1"
+   ]
   },
   {
    "key": "awal",
@@ -128,7 +127,7 @@
     },
     {
      "type": "keringat",
-     "at": 2
+     "at": 2.0
     }
    ],
    "signs": [],
@@ -231,17 +230,21 @@
     {
      "type": "hujan",
      "at": 3.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
     }
    ],
    "signs": [],
    "people": {
-    "type": "kantoran",
-    "count": 0,
-    "action": "menunjuk",
+    "type": "warga",
+    "count": 1,
+    "action": "kesal",
     "where": null
    },
    "dimas": {
-    "action": "bonceng",
+    "action": "berhenti",
     "where": null,
     "baju": "ojol",
     "muatan": "kardus"
@@ -281,13 +284,13 @@
    ],
    "signs": [],
    "people": {
-    "type": "kantoran",
-    "count": 0,
-    "action": "melongo",
+    "type": "warga",
+    "count": 1,
+    "action": "kesal",
     "where": null
    },
    "dimas": {
-    "action": "bonceng",
+    "action": "berhenti",
     "where": null,
     "baju": "kaos",
     "muatan": "kardus"
@@ -329,13 +332,13 @@
    ],
    "signs": [],
    "people": {
-    "type": "kantoran",
-    "count": 0,
-    "action": "bicara",
+    "type": "warga",
+    "count": 1,
+    "action": "kesal",
     "where": null
    },
    "dimas": {
-    "action": "bonceng",
+    "action": "berhenti",
     "where": null,
     "baju": "kaos",
     "muatan": "kardus"
@@ -409,7 +412,7 @@
     },
     {
      "type": "tepuk",
-     "at": 15
+     "at": 15.0
     }
    ],
    "signs": [],
