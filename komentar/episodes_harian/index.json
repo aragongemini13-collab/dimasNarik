@@ -95,6 +95,15 @@
    "voice_file_id": null,
    "video": "Dimas_Narik_Ep017_PAKET_SALAH_ALAMAT.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-017"
+  },
+  "18": {
+   "status": "menunggu_suara",
+   "voice_mode": "drive",
+   "note": "antre bensin haru bantu kakek tip lima puluh lima ribu",
+   "title": "ANTRE BENSIN",
+   "sheet_row": 19,
+   "updated": "2026-12-13 10:00:31",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/31"
   }
  }
 }
