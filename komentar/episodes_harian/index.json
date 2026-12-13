@@ -85,13 +85,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-016"
   },
   "17": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "local",
    "note": "antar paket salah alamat, tip lima puluh lima ribu",
    "title": "PAKET SALAH ALAMAT",
    "sheet_row": 18,
-   "updated": "2026-12-13 02:33:11",
-   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/30"
+   "updated": "2026-12-13 05:44:05",
+   "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/30",
+   "voice_file_id": null
   }
  }
 }

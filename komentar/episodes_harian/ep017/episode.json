@@ -50,8 +50,7 @@
      "text": "Itu paket penting saya!",
      "at": 8.0
     }
-   ],
-   "badge": "Episode 17 · Part 2"
+   ]
   },
   {
    "key": "awal",
@@ -391,7 +390,7 @@
     },
     {
      "type": "tepuk",
-     "at": 15
+     "at": 15.0
     }
    ],
    "signs": [],
