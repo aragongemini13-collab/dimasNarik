@@ -219,7 +219,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 - Musim/Arc: {ep['arc'] or '-'}
 - Lanjutan langsung dari episode sebelumnya (WAJIB nyambung di shot 1): {ep['prev_teaser'] or 'Episode pembuka seri.'}
 - Judul target: {ep['judul'] or 'buat sendiri, maksimal 3 kata'}
-- Inti cerita / keresahan: {ep['tema'] or '-'}
+- Inti cerita / keresahan: {ep['tema'] or 'BEBAS: pilih sendiri satu keresahan ojol / warga Jakarta yang segar dan belum pernah dipakai'}
 - Saldo awal: {ep['awal_rp']} | Saldo akhir: {ep['akhir_rp']} (selisih {ep['selisih_rp']}) | Target musim: {ep['target_rp']} ({ep['pct']}%)
 - Teaser besok: {ep['teaser'] or '-'}
 - Posisi cerita: {arc['phase']}

@@ -74,6 +74,7 @@ Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan 
 ## Otomatis penuh: naskah → suara AI → video → posting
 - **Jadwal 2x sehari** (15.30 & 20.00 WIB) mengambil baris Sheet berstatus *Ready* atau *Draft* yang sudah jatuh tempo.
 - **Suara:** mode `otomatis` (default). Kalau kamu sempat upload MP3 rekaman, itu yang dipakai; kalau tidak, langsung pakai **suara AI Gemini** (natural & ekspresif, 2 suara kalau ada tokoh perempuan). Tidak lagi menunggu rekaman. Gratis memakai `GEMINI_API_KEY` yang sama; kuota gratis TTS terbatas per hari, cukup untuk 2 episode/hari. Suara narator bisa diganti lewat variable `TTS_VOICE` (mis. Puck, Charon, Fenrir).
+- **Sheet terisi sendiri**: kalau episode yang direncanakan (Draft/Ready) tinggal kurang dari 5, baris baru ditambahkan otomatis (1 episode per hari, tema & judul dipilih AI). Isi kolom tema/judul sendiri kalau mau mengarahkan cerita. Matikan dengan variable `AUTO_ISI_SHEET=0`.
 - Kalau suara AI gagal (kuota habis), workflow gagal + Issue, dan jadwal berikutnya mencoba lagi. Suara robot edge tidak dipakai lagi kecuali variable `AB_TTS_FALLBACK_EDGE=true`.
 
 ## Upload otomatis (workflow "Upload Otomatis")

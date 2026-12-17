@@ -75,6 +75,7 @@ jobs:
           TARGET_EPISODE: ${{ inputs.episode_number }}
           PIPELINE_MODE: ${{ vars.PIPELINE_MODE || 'otomatis' }}   # jadwal: tidak lagi menunggu rekaman manual
           IN_SUARA: ${{ inputs.suara }}
+          AUTO_ISI_SHEET: ${{ vars.AUTO_ISI_SHEET || '1' }}
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
           IN_BERSAMBUNG: ${{ inputs.bersambung }}

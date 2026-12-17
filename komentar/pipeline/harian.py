@@ -37,6 +37,13 @@ def stop(msg, **out):
 rows = serial.rows()
 if not rows: stop('Sheet kosong / tidak terbaca')
 today = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600))
+if not WANT and os.environ.get('AUTO_ISI_SHEET', '1') != '0':   # keep ~5 upcoming episodes in the Sheet -> the daily schedule never runs dry
+    add = serial.plan_rows(rows, today)
+    if add:
+        try:
+            serial.append(add); rows = rows + add
+            log(f'Sheet: {len(add)} baris episode baru ditambahkan otomatis ({add[0][COL["tanggal"]]} s/d {add[-1][COL["tanggal"]]})')
+        except Exception as e: log('Tambah baris Sheet gagal:', e)
 def due(r):
     if WANT: return _num(g(r, 'episode')) == _num(WANT)
     st, tg = g(r, 'status'), g(r, 'tanggal')
