@@ -3,7 +3,7 @@
   "handle": "@dimasnarik",
   "language": "id",
   "voice_mode": "tts",
-  "tts_provider": "edge",
+  "tts_provider": "gemini",
   "edge_voice": "id-ID-ArdiNeural",
   "edge_rate": "+8%",
   "gemini_tts_voice": "Puck",

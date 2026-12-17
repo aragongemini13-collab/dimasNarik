@@ -1,7 +1,8 @@
 name: "Dimas Narik: Upload Otomatis"
 # Setelah video jadi (dipanggil otomatis dari workflow generate) atau manual (Run workflow + isi tag Release):
 #  - Telegram : kirim video + caption ke HP-mu -> tinggal upload ke TikTok / YouTube (secret TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
-#  - Instagram: langsung terbit sebagai Reels (secret IG_USER_ID, IG_ACCESS_TOKEN)
+#  - Zernio   : posting PUBLIK ke TikTok / Instagram / YouTube yang dihubungkan di zernio.com (secret ZERNIO_API_KEY, gratis 2 akun)
+#  - Instagram: langsung terbit sebagai Reels via Meta (secret IG_USER_ID, IG_ACCESS_TOKEN), kalau IG tidak lewat Zernio
 # Platform yang secret-nya kosong dilewati tanpa error.
 on:
   workflow_call:
@@ -11,7 +12,8 @@ on:
     inputs:
       tag: {description: 'Tag Release, mis. harian-012 atau komentar-005', required: true}
       telegram: {description: 'Kirim ke Telegram', type: boolean, default: true}
-      instagram: {description: 'Posting ke Instagram Reels', type: boolean, default: true}
+      instagram: {description: 'Posting ke Instagram Reels (via Meta)', type: boolean, default: true}
+      zernio: {description: 'Posting ke TikTok/IG/YouTube via Zernio', type: boolean, default: true}
 permissions:
   contents: read
   issues: write
@@ -27,16 +29,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
           TAG: ${{ inputs.tag }}
           NO_TG: ${{ github.event_name == 'workflow_dispatch' && !inputs.telegram }}
           NO_IG: ${{ github.event_name == 'workflow_dispatch' && !inputs.instagram }}
+          NO_ZR: ${{ github.event_name == 'workflow_dispatch' && !inputs.zernio }}
         run: |
           args=(--tag "$TAG")
           [ "$NO_TG" = "true" ] && args+=(--tanpa-telegram)
           [ "$NO_IG" = "true" ] && args+=(--tanpa-instagram)
+          [ "$NO_ZR" = "true" ] && args+=(--tanpa-zernio)
           python3 komentar/pipeline/upload.py "${args[@]}"
       - name: Buat issue kalau gagal
         if: failure()
@@ -45,4 +51,4 @@ jobs:
         run: |
           gh issue create --repo "${{ github.repository }}" \
             --title "Upload GAGAL: ${{ inputs.tag }}" \
-            --body "Video sudah ada di Releases, tapi upload gagal: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Penyebab umum: token Instagram kedaluwarsa (60 hari) atau bot Telegram belum di-/start. Setelah diperbaiki, jalankan workflow 'Upload Otomatis' dengan tag ${{ inputs.tag }}."
+            --body "Video sudah ada di Releases, tapi upload gagal: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Penyebab umum: akun TikTok/IG perlu dihubungkan ulang di zernio.com, token Instagram kedaluwarsa (60 hari) atau bot Telegram belum di-/start. Setelah diperbaiki, jalankan workflow 'Upload Otomatis' dengan tag ${{ inputs.tag }}."

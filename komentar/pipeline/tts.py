@@ -1,6 +1,6 @@
 """Voice-over by TTS (fallback when no MP3 is uploaded to Drive).
-providers: edge (free, Microsoft Edge voices), gemini (Gemini TTS), elevenlabs (needs ELEVENLABS_API_KEY)."""
-import base64, os, re, subprocess, requests, wave
+providers: gemini (default: natural, expressive AI voice, free tier), edge (robotic, opt-in), elevenlabs (needs ELEVENLABS_API_KEY)."""
+import base64, os, re, subprocess, requests, time, wave
 from common import cfg, log, run
 
 def script_text(ep):
@@ -12,26 +12,51 @@ def edge(text, out_mp3, voice=None):
     run(['edge-tts', '--voice', voice, f"--rate={cfg('edge_rate', '+0%')}", '--text', text, '--write-media', out_mp3])
     return out_mp3
 
-def gemini(text, out_wav):
-    key = os.environ['GEMINI_API_KEY']
-    models = [m for m in [os.environ.get('GEMINI_TTS_MODEL', '')] if m] + ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts']
+def _gemini_models(key):
+    """newest TTS models first (old preview names get retired), flash before pro"""
+    found = []
     try:
         r = requests.get('https://generativelanguage.googleapis.com/v1beta/models', params={'key': key, 'pageSize': 200}, timeout=60)
-        models += sorted([m['name'].split('/')[-1] for m in r.json().get('models', []) if 'tts' in m['name']], reverse=True)
+        found = [m['name'].split('/')[-1] for m in r.json().get('models', []) if 'tts' in m['name']]
     except Exception: pass
-    voice = os.environ.get('TTS_VOICE') or cfg('gemini_tts_voice', 'Charon')
-    prompt = 'Bacakan dengan gaya narator dokumenter yang hangat, jelas, tempo sedang, dalam bahasa Indonesia:\n\n' + text
+    ver = lambda m: tuple(int(x) for x in re.findall(r'\d+', m.split('-tts')[0])[:2])
+    found.sort(key=lambda m: (ver(m), 'flash' in m, 'preview' not in m), reverse=True)
+    env = [m for m in [os.environ.get('GEMINI_TTS_MODEL', '')] if m]
+    return list(dict.fromkeys(env + found + ['gemini-2.5-flash-preview-tts']))
+
+GAYA = ('Ini sulih suara serial animasi komedi "Dimas Narik" tentang driver ojol di Jakarta. Bacakan dengan bahasa Indonesia '
+        'santai ala anak Jakarta, ekspresif dan hidup seperti pengisi suara kartun: lucu saat bagian kocak, tegang saat konflik, '
+        'hangat saat haru. Tempo agak cepat tapi jelas, jeda wajar antar paragraf. Jangan menambah atau mengubah kata.')
+
+def gemini(text, out_wav, ep=None):
+    key = os.environ['GEMINI_API_KEY']
+    voice = os.environ.get('TTS_VOICE') or cfg('gemini_tts_voice', 'Puck')
+    female = os.environ.get('TTS_VOICE_FEMALE') or cfg('gemini_tts_voice_female', 'Kore')
+    shots = (ep or {}).get('shots') or []
+    duo = any(s.get('suara') == 'perempuan' for s in shots)
+    if duo:   # two voices: narrator + woman (multi-speaker), labels are not spoken
+        body = '\n'.join(f"{'Wanita' if s.get('suara') == 'perempuan' else 'Narator'}: {s['text']}" for s in shots)
+        speech = {'multiSpeakerVoiceConfig': {'speakerVoiceConfigs': [
+            {'speaker': 'Narator', 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}},
+            {'speaker': 'Wanita', 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': female}}}]}}
+    else:
+        body, speech = text, {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}
     last = None
-    for m in dict.fromkeys(models):
-        r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', params={'key': key}, timeout=600,
-                          json={'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}}})
-        if r.status_code != 200: last = f'{m}: {r.status_code} {r.text[:200]}'; log('tts gagal', last); continue
-        try:
-            part = r.json()['candidates'][0]['content']['parts'][0]['inlineData']
-            pcm = base64.b64decode(part['data']); rate = int(re.search(r'rate=(\d+)', part.get('mimeType', '') or '').group(1)) if 'rate=' in part.get('mimeType', '') else 24000
-        except Exception as e: last = f'{m}: {e}'; continue
-        with wave.open(out_wav, 'wb') as wf: wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(rate); wf.writeframes(pcm)
-        log('gemini tts ok:', m); return out_wav
+    for attempt in range(2):
+        for m in _gemini_models(key):
+            r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', params={'key': key}, timeout=600,
+                              json={'contents': [{'parts': [{'text': GAYA + '\n\n' + body}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': speech}})
+            if r.status_code != 200: last = f'{m}: {r.status_code} {r.text[:200]}'; log('tts gagal', last); continue
+            try:
+                part = r.json()['candidates'][0]['content']['parts'][0]['inlineData']
+                pcm = base64.b64decode(part['data']); mt = part.get('mimeType', '') or ''
+                rate = int(re.search(r'rate=(\d+)', mt).group(1)) if 'rate=' in mt else 24000
+            except Exception as e: last = f'{m}: {e}'; continue
+            if len(pcm) < rate * 2 * len(text.split()) * 0.15: last = f'{m}: audio terlalu pendek'; log('tts gagal', last); continue
+            with wave.open(out_wav, 'wb') as wf: wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(rate); wf.writeframes(pcm)
+            log('gemini tts ok:', m, '(2 suara)' if duo else ''); return out_wav
+        if attempt == 0 and last and ' 429 ' in f' {last} ': log('kuota per menit penuh, tunggu 65 detik'); time.sleep(65)
+        else: break
     raise SystemExit(f'Gemini TTS gagal: {last}')
 
 def elevenlabs(text, out_mp3):
@@ -59,11 +84,12 @@ def synth(ep, out_dir, provider=None):
     if provider == 'edge' and any(s.get('suara') == 'perempuan' for s in ep['shots']):
         try: return edge_two_voices(ep, out_dir)
         except (SystemExit, Exception) as e: log('TTS dua suara gagal, pakai satu suara:', e)
-    order = [provider] + [p for p in ('edge', 'gemini') if p != provider]
+    # no robotic edge voice unless asked (config tts_fallback_edge / AB_TTS_FALLBACK_EDGE=true)
+    order = [provider] + [p for p in (['elevenlabs'] if os.environ.get('ELEVENLABS_API_KEY') else []) + (['edge'] if cfg('tts_fallback_edge', False) in (True, 'true', '1') else []) if p != provider]
     for p in order:
         try:
             if p == 'edge': return edge(text, os.path.join(out_dir, 'tts.mp3'))
-            if p == 'gemini': return gemini(text, os.path.join(out_dir, 'tts.wav'))
+            if p == 'gemini': return gemini(text, os.path.join(out_dir, 'tts.wav'), ep)
             if p == 'elevenlabs': return elevenlabs(text, os.path.join(out_dir, 'tts.mp3'))
         except SystemExit as e: log(f'TTS {p} gagal: {e}; coba berikutnya')
         except Exception as e: log(f'TTS {p} error: {e}; coba berikutnya')

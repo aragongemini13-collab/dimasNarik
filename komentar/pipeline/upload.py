@@ -3,7 +3,9 @@
 
 Dipakai oleh .github/workflows/upload.yml. Tiap platform hanya jalan kalau secret-nya diisi:
   Telegram : TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
-  Instagram: IG_USER_ID, IG_ACCESS_TOKEN  (akun Instagram Professional; token dari Meta for Developers)
+  Zernio   : ZERNIO_API_KEY -> posting publik ke semua akun yang kamu hubungkan di zernio.com (TikTok, Instagram, YouTube...)
+             gratis untuk 2 akun; TikTok lewat app Zernio yang sudah lolos audit, jadi langsung publik
+  Instagram: IG_USER_ID, IG_ACCESS_TOKEN  (langsung via Meta; dilewati kalau Instagram sudah lewat Zernio)
 Contoh: python3 upload.py --tag harian-012 [--tanpa-instagram] [--tanpa-telegram]
 """
 import argparse, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
@@ -81,6 +83,53 @@ def telegram(video, thumb, caps, title, rel_url):
     return True
 
 
+# ---------------------------------------------------------------- Zernio (TikTok / Instagram / YouTube, public)
+ZAPI = 'https://zernio.com/api/v1'
+
+
+def zernio_accounts(key):
+    r = http(ZAPI + '/accounts', headers={'Authorization': 'Bearer ' + key})
+    accs = r.get('accounts', r.get('data', r)) if isinstance(r, dict) else r
+    return [a for a in (accs or []) if isinstance(a, dict)]
+
+
+def zernio(video_url, caps, title):
+    key = os.environ.get('ZERNIO_API_KEY')
+    if not key:
+        log('Zernio dilewati: secret ZERNIO_API_KEY belum diisi.')
+        return {}
+    yt = caps.get('youtube', '')
+    m = re.match(r'\s*Judul:\s*(.+)', yt)
+    yt_title = (m.group(1).strip() if m else title)[:100]
+    yt_desc = yt[m.end():].strip() if m else yt
+    done = {}
+    for a in zernio_accounts(key):
+        plat, aid = (a.get('platform') or '').lower(), a.get('_id') or a.get('id')
+        if not aid or plat not in ('tiktok', 'instagram', 'youtube', 'facebook', 'threads'):
+            continue
+        cap = {'tiktok': caps.get('tiktok'), 'instagram': caps.get('instagram'), 'youtube': yt_desc}.get(plat) or caps.get('instagram') or caps.get('tiktok', '')
+        target = {'platform': plat, 'accountId': aid}
+        if plat == 'youtube':
+            target['platformSpecificData'] = {'title': yt_title, 'visibility': 'public', 'madeForKids': False}
+        body = {'content': cap[:2200], 'mediaItems': [{'type': 'video', 'url': video_url}], 'platforms': [target], 'publishNow': True}
+        if plat == 'tiktok':
+            body['tiktokSettings'] = {'privacy_level': os.environ.get('TIKTOK_PRIVACY', 'PUBLIC_TO_EVERYONE'), 'allow_comment': True,
+                                      'allow_duet': True, 'allow_stitch': True, 'content_preview_confirmed': True, 'express_consent_given': True}
+        try:
+            r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+            post = r.get('post', r)
+            st = ((post.get('platforms') or [{}])[0]).get('status') or post.get('status', 'terkirim')
+            url = ((post.get('platforms') or [{}])[0]).get('platformPostUrl', '')
+            done[plat] = f'{st} {url}'.strip()
+            log(f'Zernio {plat} (@{a.get("username", "")}): {done[plat]}')
+        except Exception as e:
+            done[plat] = 'GAGAL'
+            raise RuntimeError(f'Zernio {plat}: {e}')
+    if not done:
+        log('Zernio: belum ada akun terhubung. Hubungkan TikTok/Instagram/YouTube di dashboard zernio.com.')
+    return done
+
+
 # ---------------------------------------------------------------- Instagram Reels
 def instagram(video_url, caption):
     uid, tok = os.environ.get('IG_USER_ID'), os.environ.get('IG_ACCESS_TOKEN')
@@ -119,6 +168,7 @@ def main():
     ap.add_argument('--tag', required=True)
     ap.add_argument('--tanpa-telegram', action='store_true')
     ap.add_argument('--tanpa-instagram', action='store_true')
+    ap.add_argument('--tanpa-zernio', action='store_true')
     a = ap.parse_args()
 
     rel = release(a.tag)
@@ -143,7 +193,16 @@ def main():
             telegram(video, thumb, caps, rel.get('name', a.tag), rel.get('html_url', ''))
         except Exception as e:
             errors.append(f'Telegram: {e}')
-    if not a.tanpa_instagram:
+    posted = {}
+    if not a.tanpa_zernio:
+        try:
+            posted = zernio(assets[mp4], caps, rel.get('name', a.tag))   # permanent link: Zernio may fetch later if queued
+        except Exception as e:
+            errors.append(str(e))
+        if posted and os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
+            http(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
+                 {'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': '✅ Diposting otomatis:\n' + '\n'.join(f'{k}: {v}' for k, v in posted.items())})
+    if not a.tanpa_instagram and 'instagram' not in posted:
         try:
             link = instagram(final_url(assets[mp4]), caps.get('instagram') or caps.get('tiktok', ''))
             if link and os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):

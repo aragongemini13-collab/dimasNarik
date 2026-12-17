@@ -3,7 +3,8 @@ name: Auto Generate Episode Dimas Narik
 # Alur interaktif: tiap episode ditutup 'Besok Dimas cari orderan di mana? Komen!'. Komentar terpilih (akun + isi)
 # diinput di Run workflow (kolom akun & komentar) -> tampil di awal video & jadi tujuan Dimas.
 # Cek otomatis 2x sehari (15.30 & 20.00 WIB), baca Sheet Checklist_Episode:
-#  - suara tts -> langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
+#  - suara otomatis (default, juga untuk jadwal) -> suara AI Gemini, langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
+#  - setelah jadi -> workflow Upload Otomatis (TikTok/IG/YouTube lewat Zernio, Telegram, Instagram)
 #  - hasil (video, thumbnail, caption) -> GitHub Releases + artifact; Sheet = Generated (link Release)
 on:
   schedule:
@@ -18,11 +19,11 @@ on:
         description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft jatuh tempo)'
         required: false
       suara:
-        description: 'Suara narator: tts = otomatis langsung jadi video | upload_mp3 = naskah dulu, lalu upload MP3 rekamanmu ke GitHub'
+        description: 'Suara narator: otomatis = pakai MP3 rekamanmu kalau sudah ada, kalau belum suara AI (tidak menunggu) | tts = selalu suara AI | upload_mp3 = naskah dulu, tunggu MP3 rekamanmu'
         required: false
-        default: 'tts'
+        default: 'otomatis'
         type: choice
-        options: [tts, upload_mp3]
+        options: [otomatis, tts, upload_mp3]
       akun: {description: 'Akun yang komen (tanpa @)', required: false, default: ''}
       komentar: {description: 'Komentar yang dipilih (tempat narik berikutnya). Kosong = tanpa komentar', required: false, default: ''}
       bersambung:
@@ -72,7 +73,7 @@ jobs:
         name: "Baca Sheet, tulis naskah 3D / cek suara di Drive"
         env:
           TARGET_EPISODE: ${{ inputs.episode_number }}
-          PIPELINE_MODE: auto
+          PIPELINE_MODE: ${{ vars.PIPELINE_MODE || 'otomatis' }}   # jadwal: tidak lagi menunggu rekaman manual
           IN_SUARA: ${{ inputs.suara }}
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
