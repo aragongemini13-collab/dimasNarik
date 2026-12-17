@@ -47,8 +47,7 @@
      "text": "Raka jahil banget!",
      "at": 7.0
     }
-   ],
-   "badge": "Episode 15 · Part 2"
+   ]
   },
   {
    "key": "awal",
@@ -364,7 +363,7 @@
     },
     {
      "type": "tepuk",
-     "at": 16
+     "at": 16.0
     }
    ],
    "signs": [],

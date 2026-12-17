@@ -1,0 +1,483 @@
+{
+ "ep": 18,
+ "title": "ANTRE BENSIN",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Episode delapan belas. Antrean pom bensin mengular panjang sampai meluber ke jalan raya.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 3,
+    "action": "kesal",
+    "where": null
+   },
+   "dimas": {
+    "action": "ngetem",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ANTRE BENSIN",
+   "place": "SPBU Jalan Panjang",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Panjang banget!",
+     "at": 2.0
+    }
+   ],
+   "badge": "Episode 18 · Part 1"
+  },
+  {
+   "key": "awal",
+   "text": "Tiba-tiba orderan lumayan masuk, tapi jarum bensin Dimas sudah merah kedip-kedip.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 2,
+    "action": "main_hp",
+    "where": null
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN MASUK",
+   "place": "SPBU Jalan Panjang",
+   "order": {
+    "jemput": "SPBU Panjang",
+    "tujuan": "Apartemen Melati",
+    "ongkos": "Rp 35.000",
+    "catatan": "Buru-buru bang mau ujian",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, ngenes!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Hujan gerimis mulai turun, lalu seorang kakek renta terlihat mendorong motor tuanya yang mogok.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "hujan",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MOTOR MOGOK",
+   "place": "SPBU Jalan Panjang",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Habis bensin, nak...",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Kakek itu cuma bawa uang receh basah lima ribu rupiah, padahal antrean di belakang terus mengklakson.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "trotoar",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 14.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "petugas_spbu",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "diam",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "UANG TIDAK CUKUP",
+   "place": "SPBU Jalan Panjang",
+   "bubbles": [
+    {
+     "who": "semua",
+     "text": "Woy maju woy!",
+     "at": 15.0
+    }
+   ]
+  },
+  {
+   "key": "tebak",
+   "text": "Menurut kalian, Dimas harus isi bensin sendiri demi orderan, atau bantu si kakek dulu?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "static",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 0,
+     "text": "A: Bantu Kakek | B: Lanjut Orderan"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "TEBAK DULU",
+   "place": "SPBU Jalan Panjang",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Gimana ya?",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Dimas memilih bayarin bensin si kakek sampai penuh hingga sang kakek menangis haru memeluknya.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kakek",
+    "count": 1,
+    "action": "nangis",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PRIA MISTERI",
+    "peran": "pengendara jaket hitam"
+   },
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "HATI YANG TULUS",
+   "place": "SPBU Jalan Panjang",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Terima kasih anak baik...",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Ajaibnya, pelanggan apartemen justru kagum dan memberi tip besar karena Dimas jujur bercerita.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mahasiswa",
+    "count": 1,
+    "action": "tepuk_tangan",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP LUAR BIASA",
+   "place": "Apartemen Melati",
+   "money": "+ Rp 55.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Buat abang hebat!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Pemasukan bersih hari ini lima puluh lima ribu rupiah. Tabungan Dimas bertambah jadi lima ratus dua puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 520.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 14.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN MELEJIT",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah ya Allah!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "tutup",
+   "text": "Target musim tercapai sepuluh koma empat persen, tapi di luar gang, pria berjaket hitam tampak memotret motor Dimas. Part dua besok: Kenapa motor Dimas terus difoto?",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Gang Melati"
+   },
+   "focus": "gang",
+   "motion": "pull",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 17.0
+    },
+    {
+     "type": "tepuk",
+     "at": 18
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mata_elang",
+    "count": 1,
+    "action": "mengendap",
+    "where": null
+   },
+   "tone": "tegang",
+   "jam": "21.45",
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "MATA MENGINTAI",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Niat nolong kakek malah dapet rezeki tak terduga, tapi siapa yang ngintip motor Dimas? Komen tebakan kalian! #DimasNarik Episode 18",
+  "instagram": "Ketulusan Dimas dibalas kontan saat antre bensin, tapi bayangan misterius mulai mengintai di balik gang. #DimasNarik Episode 18",
+  "youtube_title": "Dimas Rela Bensin Habis Demi Kakek Tua #shorts",
+  "youtube_description": "Episode 18 Dimas Narik: Antrean pom bensin mengular panjang, tapi Dimas memilih mengalah demi kakek yang motornya mogok. Siapa pria misterius yang memotret motor Dimas?"
+ },
+ "thumbnail": {
+  "shot": "puncak",
+  "title": "ANTRE|BENSIN|HARU",
+  "hl": 2,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Penguntit Motor Dimas",
+  "lawan": "Pria Jaket Hitam",
+  "selesai": false,
+  "cliff": "Kenapa motor Dimas terus difoto?",
+  "part": 1
+ },
+ "note": "antre bensin haru bantu kakek tip lima puluh lima ribu",
+ "sheet": {
+  "row": 19,
+  "episode": 18
+ },
+ "savings": {
+  "awal": 465000,
+  "akhir": 520000,
+  "target": 5000000
+ },
+ "format": "kuis",
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
