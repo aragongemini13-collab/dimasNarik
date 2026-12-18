@@ -217,10 +217,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tag', default='')
     ap.add_argument('--cek', action='store_true', help='hanya cek API key Zernio + akun yang terhubung, tanpa posting')
+    ap.add_argument('--uji-email', action='store_true', help='kirim email notifikasi uji, tanpa posting')
     ap.add_argument('--tanpa-telegram', action='store_true')
     ap.add_argument('--tanpa-instagram', action='store_true')
     ap.add_argument('--tanpa-zernio', action='store_true')
     a = ap.parse_args()
+    if a.uji_email:
+        notify('Uji notifikasi email Dimas Narik', 'Kalau email ini masuk, notifikasi "sudah tayang" dan "upload gagal" Dimas Narik juga akan masuk ke alamat ini.')
+        return
     if a.cek:
         keys = [(n, os.environ.get(n)) for n in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY') if os.environ.get(n)]
         if not keys:

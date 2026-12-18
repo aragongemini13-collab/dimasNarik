@@ -11,7 +11,7 @@ on:
       tag: {type: string, required: true}
   workflow_dispatch:
     inputs:
-      tag: {description: 'Tag Release, mis. harian-012 atau komentar-005 (isi "cek" untuk hanya mengecek API key Zernio)', required: true}
+      tag: {description: 'Tag Release, mis. harian-012 atau komentar-005 (isi "cek" untuk mengecek API key Zernio, "uji-email" untuk kirim email uji)', required: true}
       telegram: {description: 'Kirim ke Telegram', type: boolean, default: true}
       instagram: {description: 'Posting ke Instagram Reels (via Meta)', type: boolean, default: true}
       zernio: {description: 'Posting ke TikTok/IG/YouTube via Zernio', type: boolean, default: true}
@@ -46,6 +46,7 @@ jobs:
           NO_ZR: ${{ github.event_name == 'workflow_dispatch' && !inputs.zernio }}
         run: |
           if [ "$TAG" = "cek" ]; then python3 komentar/pipeline/upload.py --cek; exit; fi
+          if [ "$TAG" = "uji-email" ]; then python3 komentar/pipeline/upload.py --uji-email; exit; fi
           args=(--tag "$TAG")
           [ "$NO_TG" = "true" ] && args+=(--tanpa-telegram)
           [ "$NO_IG" = "true" ] && args+=(--tanpa-instagram)
