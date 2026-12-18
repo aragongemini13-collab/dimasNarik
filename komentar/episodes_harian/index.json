@@ -97,12 +97,12 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-017"
   },
   "18": {
-   "status": "menunggu_suara",
-   "voice_mode": "drive",
+   "status": "siap_video",
+   "voice_mode": "tts",
    "note": "antre bensin haru bantu kakek tip lima puluh lima ribu",
    "title": "ANTRE BENSIN",
    "sheet_row": 19,
-   "updated": "2026-12-17 13:53:07",
+   "updated": "2026-12-18 09:02:41",
    "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/31"
   }
  }
