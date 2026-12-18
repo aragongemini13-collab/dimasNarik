@@ -61,6 +61,34 @@ def final_url(url):
     return r.stdout.strip() or url
 
 
+# ---------------------------------------------------------------- email notification
+def notify(subject, body):
+    """email the result: own SMTP (Gmail app password) when set, otherwise a closed GitHub Issue that @mentions the
+    repo owner, so GitHub emails it (no setup needed)"""
+    user, pw = os.environ.get('SMTP_USER'), os.environ.get('SMTP_PASS')
+    if user and pw:
+        import smtplib, ssl
+        from email.message import EmailMessage
+        m = EmailMessage(); m['Subject'] = subject; m['From'] = user; m['To'] = os.environ.get('EMAIL_TO') or user; m.set_content(body)
+        try:
+            with smtplib.SMTP_SSL(os.environ.get('SMTP_HOST') or 'smtp.gmail.com', int(os.environ.get('SMTP_PORT') or 465), context=ssl.create_default_context(), timeout=60) as s:
+                s.login(user, pw); s.send_message(m)
+            log('Email terkirim ke', m['To']); return
+        except Exception as e:
+            log('Email SMTP gagal, pakai notifikasi GitHub:', e)
+    tok = os.environ.get('GH_TOKEN')
+    if not tok:
+        return
+    owner = os.environ.get('NOTIFY_GITHUB_USER') or REPO.split('/')[0]
+    h = {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
+    try:
+        iss = http(f'https://api.github.com/repos/{REPO}/issues', data=json.dumps({'title': subject, 'body': f'@{owner}\n\n{body}'}).encode(), headers=h)
+        http(iss['url'], data=json.dumps({'state': 'closed', 'state_reason': 'completed'}).encode(), headers=h, method='PATCH')
+        log('Notifikasi email lewat GitHub (issue', iss.get('number'), ')')
+    except Exception as e:
+        log('Notifikasi GitHub gagal:', e)
+
+
 # ---------------------------------------------------------------- Telegram
 def telegram(video, thumb, caps, title, rel_url):
     tok, chat = os.environ.get('TELEGRAM_BOT_TOKEN'), os.environ.get('TELEGRAM_CHAT_ID')
@@ -250,12 +278,17 @@ def main():
     if not a.tanpa_instagram and 'instagram' not in posted:
         try:
             link = instagram(final_url(assets[mp4]), caps.get('instagram') or caps.get('tiktok', ''))
+            if link:
+                posted['instagram'] = link
             if link and os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
                 http(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
                      {'chat_id': os.environ['TELEGRAM_CHAT_ID'], 'text': f'✅ Sudah tayang di Instagram Reels: {link}'})
         except Exception as e:
             errors.append(f'Instagram: {e}')
 
+    done_ok = {k: v for k, v in posted.items() if v and not str(v).startswith('GAGAL')}
+    if done_ok:
+        notify(f"✅ Dimas Narik {rel.get('name', a.tag)} sudah tayang", '\n'.join(f'- {k}: {v}' for k, v in done_ok.items()) + ''.join(f'\n- GAGAL {e}' for e in errors) + f"\n\nRelease: {rel.get('html_url', '')}")
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a') as f:

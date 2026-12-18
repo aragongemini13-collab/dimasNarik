@@ -94,6 +94,8 @@ Manual: Actions → *Dimas Narik: Upload Otomatis* → Run workflow → isi tag 
 2. Simpan key itu sebagai secret `ZERNIO_YT_API_KEY` di repo ini **dan** di repo arsip-bumi.
 3. Video Dimas Narik dan Arsip Bumi sama-sama masuk ke channel YouTube itu. `ZERNIO_API_KEY` tetap untuk TikTok + Instagram Dimas Narik (YouTube di key ini otomatis dilewati kalau `ZERNIO_YT_API_KEY` diisi).
 
+**Notifikasi email:** setiap posting berhasil, workflow membuat Issue (langsung ditutup) yang me-mention pemilik repo, jadi GitHub mengirim email ke alamat akun GitHub-mu. Upload yang gagal juga me-mention kamu. Mau email dari Gmail sendiri / ke alamat lain? Isi secret `SMTP_USER` (alamat Gmail) dan `SMTP_PASS` (App Password Gmail), opsional variable `EMAIL_TO`.
+
 **Telegram (notifikasi + video ke HP)**
 1. Di Telegram chat **@BotFather** → `/newbot` → salin token.
 2. Chat bot barumu, kirim `/start`.
