@@ -88,7 +88,13 @@ ZAPI = 'https://zernio.com/api/v1'
 
 
 def zernio_accounts(key):
-    r = http(ZAPI + '/accounts', headers={'Authorization': 'Bearer ' + key})
+    """read-only call: also verifies the API key before anything is posted"""
+    try:
+        r = http(ZAPI + '/accounts', headers={'Authorization': 'Bearer ' + key})
+    except RuntimeError as e:
+        if str(e).startswith(('401', '403')):
+            raise RuntimeError('API key Zernio ditolak (salah / dicabut). Buat key baru di zernio.com lalu ganti secret ZERNIO_API_KEY.')
+        raise
     accs = r.get('accounts', r.get('data', r)) if isinstance(r, dict) else r
     return [a for a in (accs or []) if isinstance(a, dict)]
 
@@ -165,11 +171,23 @@ def instagram(video_url, caption):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tag', required=True)
+    ap.add_argument('--tag', default='')
+    ap.add_argument('--cek', action='store_true', help='hanya cek API key Zernio + akun yang terhubung, tanpa posting')
     ap.add_argument('--tanpa-telegram', action='store_true')
     ap.add_argument('--tanpa-instagram', action='store_true')
     ap.add_argument('--tanpa-zernio', action='store_true')
     a = ap.parse_args()
+    if a.cek:
+        key = os.environ.get('ZERNIO_API_KEY')
+        if not key:
+            sys.exit('Secret ZERNIO_API_KEY belum diisi.')
+        accs = zernio_accounts(key)
+        for x in accs:
+            log(f"- {x.get('platform')}: @{x.get('username') or x.get('displayName', '')} (id {x.get('_id') or x.get('id')})")
+        log(f'API key Zernio OK, {len(accs)} akun terhubung.' if accs else 'API key OK, tapi belum ada akun terhubung di dashboard Zernio.')
+        return
+    if not a.tag:
+        sys.exit('--tag wajib diisi')
 
     rel = release(a.tag)
     assets = {x['name']: x['browser_download_url'] for x in rel.get('assets', [])}
