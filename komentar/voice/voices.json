@@ -1,0 +1,20 @@
+{
+  "_catatan": "Master database suara Dimas Narik. 'aktif' = id suara yang dipakai pipeline (mode TTS). Ganti 'aktif' untuk berganti suara; isi null untuk mematikan kloning. Episode dengan tokoh perempuan (2 suara) tidak dikloning.",
+  "aktif": "narator-dimas-narik",
+  "voices": [
+    {
+      "id": "narator-dimas-narik",
+      "nama": "Narator Dimas Narik",
+      "jenis": "laki-laki",
+      "sumber": "MiniMax Expressive Podcaster (suara AI, dari voice-over harian ep017)",
+      "metode": "OpenVoice V2 (gratis, timbre saja; intonasi tetap dari Gemini TTS)",
+      "dasar_tts": "gemini:Puck",
+      "referensi": "library/narator-dimas-narik/referensi.mp3",
+      "sampel": "library/narator-dimas-narik/sampel_klon.mp3",
+      "durasi_referensi_detik": 30,
+      "dibuat": "2026-12-18",
+      "status": "aktif",
+      "catatan": "Referensi = 30 detik pertama voice-over MiniMax ep017."
+    }
+  ]
+}

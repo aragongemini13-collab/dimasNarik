@@ -11,3 +11,6 @@ ctranslate2==4.9.2
 tokenizers==0.23.3
 huggingface_hub==2.6.0
 onnxruntime==1.29.0
+# OpenVoice V2 ONNX (kloning suara gratis)
+soundfile==0.12.1
+soxr==0.5.0.post1

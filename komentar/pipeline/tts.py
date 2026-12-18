@@ -78,7 +78,7 @@ def edge_two_voices(ep, out_dir):
     out = os.path.join(out_dir, 'tts.wav'); run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', out], cwd=out_dir)
     return out
 
-def synth(ep, out_dir, provider=None):
+def _synth_raw(ep, out_dir, provider=None):
     provider = provider or os.environ.get('TTS_PROVIDER') or cfg('tts_provider', 'edge')
     text = script_text(ep); os.makedirs(out_dir, exist_ok=True)
     if provider == 'edge' and any(s.get('suara') == 'perempuan' for s in ep['shots']):
@@ -94,3 +94,19 @@ def synth(ep, out_dir, provider=None):
         except SystemExit as e: log(f'TTS {p} gagal: {e}; coba berikutnya')
         except Exception as e: log(f'TTS {p} error: {e}; coba berikutnya')
     raise SystemExit('Semua TTS gagal')
+
+
+def synth(ep, out_dir, provider=None):
+    """TTS, then (free) OpenVoice cloning into the active voice of voice/voices.json.
+    Not for ElevenLabs, and not for two-voice episodes (the woman's lines would turn into the narrator's voice)."""
+    raw = _synth_raw(ep, out_dir, provider)
+    import clone_voice
+    duo = any(s.get('suara') == 'perempuan' for s in ep['shots'])
+    p = provider or os.environ.get('TTS_PROVIDER') or cfg('tts_provider', 'edge')
+    if duo: log('episode 2 suara: kloning dilewati'); return raw
+    if p == 'elevenlabs' or not clone_voice.reference(): return raw
+    try:
+        return clone_voice.clone(raw, os.path.join(out_dir, 'tts_klon.wav'))
+    except Exception as e: log(f'kloning suara gagal ({e}); pakai suara TTS biasa')
+    except SystemExit as e: log(f'kloning suara dilewati ({e})')
+    return raw
