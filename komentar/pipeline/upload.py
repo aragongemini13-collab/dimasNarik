@@ -140,7 +140,8 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
     yt_title = (m.group(1).strip() if m else title)[:100]
     yt_desc = yt[m.end():].strip() if m else yt
     done = {}
-    for a in zernio_accounts(key):
+    accs = zernio_accounts(key)
+    for a in accs:
         plat, aid = (a.get('platform') or '').lower(), a.get('_id') or a.get('id')
         if not aid or plat not in ('tiktok', 'instagram', 'youtube', 'facebook', 'threads'):
             continue
