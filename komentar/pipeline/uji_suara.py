@@ -16,6 +16,7 @@ try:
     raw = tts.gemini(text, os.path.join(out, '_tts.wav'), {'shots': shots})
 except (SystemExit, Exception) as e:
     log('gemini gagal, pakai edge:', e); raw = tts.edge(text, os.path.join(out, '_tts.mp3'))
+raw = tts.trim_to_script(raw, text, out)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-b:a', '160k', os.path.join(out, '1_tts_biasa.mp3')], check=True)
 ref = clone_voice.reference()
 if not ref: raise SystemExit('belum ada suara aktif di voice/voices.json')

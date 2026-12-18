@@ -27,6 +27,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }}
           IN_EP: ${{ inputs.ep }}
+          WHISPER_MODEL: small
         run: python3 pipeline/uji_suara.py ${IN_EP:+--ep "$IN_EP"}
       - name: Taruh di Release uji-suara
         env:

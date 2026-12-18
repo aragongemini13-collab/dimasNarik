@@ -24,9 +24,8 @@ def _gemini_models(key):
     env = [m for m in [os.environ.get('GEMINI_TTS_MODEL', '')] if m]
     return list(dict.fromkeys(env + found + ['gemini-2.5-flash-preview-tts']))
 
-GAYA = ('Ini sulih suara serial animasi komedi "Dimas Narik" tentang driver ojol di Jakarta. Bacakan dengan bahasa Indonesia '
-        'santai ala anak Jakarta, ekspresif dan hidup seperti pengisi suara kartun: lucu saat bagian kocak, tegang saat konflik, '
-        'hangat saat haru. Tempo agak cepat tapi jelas, jeda wajar antar paragraf. Jangan menambah atau mengubah kata.')
+# short style directive (Gemini TTS reads long instructions aloud); trim_to_script() removes anything spoken before the script anyway
+GAYA = 'Bacakan dengan santai dan ekspresif ala anak Jakarta, agak cepat tapi jelas:'
 
 def gemini(text, out_wav, ep=None):
     key = os.environ['GEMINI_API_KEY']
@@ -45,7 +44,7 @@ def gemini(text, out_wav, ep=None):
     for attempt in range(2):
         for m in _gemini_models(key):
             r = requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent', params={'key': key}, timeout=600,
-                              json={'contents': [{'parts': [{'text': GAYA + '\n\n' + body}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': speech}})
+                              json={'contents': [{'parts': [{'text': GAYA + '\n' + body}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': speech}})
             if r.status_code != 200: last = f'{m}: {r.status_code} {r.text[:200]}'; log('tts gagal', last); continue
             try:
                 part = r.json()['candidates'][0]['content']['parts'][0]['inlineData']
@@ -100,6 +99,7 @@ def synth(ep, out_dir, provider=None):
     """TTS, then (free) OpenVoice cloning into the active voice of voice/voices.json.
     Not for ElevenLabs, and not for two-voice episodes (the woman's lines would turn into the narrator's voice)."""
     raw = _synth_raw(ep, out_dir, provider)
+    raw = trim_to_script(raw, script_text(ep), out_dir)
     import clone_voice
     duo = any(s.get('suara') == 'perempuan' for s in ep['shots'])
     p = provider or os.environ.get('TTS_PROVIDER') or cfg('tts_provider', 'edge')
@@ -110,3 +110,32 @@ def synth(ep, out_dir, provider=None):
     except Exception as e: log(f'kloning suara gagal ({e}); pakai suara TTS biasa')
     except SystemExit as e: log(f'kloning suara dilewati ({e})')
     return raw
+
+
+def trim_to_script(audio, text, out_dir):
+    """Cut anything the TTS said before the first / after the last script word (e.g. the style instruction read aloud).
+    Uses faster-whisper word timestamps (same model as align.py). Returns a trimmed WAV, or the input if nothing to cut."""
+    try:
+        from faster_whisper import WhisperModel
+        import align
+        model = WhisperModel(os.environ.get('WHISPER_MODEL', 'medium'), device='cpu', compute_type='int8')
+        segs, _ = model.transcribe(align.load16k(audio), language='id', word_timestamps=True, vad_filter=False, beam_size=5)
+        rec = []
+        for sg in segs:
+            for w in (sg.words or []):
+                parts = align.expand(w.word)
+                if parts: d = (w.end - w.start) / len(parts); rec += [(p, w.start + i * d, w.start + (i + 1) * d) for i, p in enumerate(parts)]
+        words_ = [x for tok in text.split() for x in (align.expand(tok) or [])]
+        times = align.fuzzy_align(words_, rec)
+        hit = [t for t in times if t]
+        if len(hit) < 0.6 * len(words_): log('trim: terlalu sedikit kata cocok, audio dibiarkan'); return audio
+        first = next(t for t in times if t)[0]; last = hit[-1][1]
+        total = rec[-1][2] if rec else last
+        if first < 0.8 and total - last < 1.5: return audio
+        start = max(0.0, first - 0.25); end = last + 0.6
+        out = os.path.join(out_dir, 'tts_rapi.wav')
+        run(['ffmpeg', '-v', 'error', '-y', '-i', audio, '-ss', f'{start:.2f}', '-to', f'{end:.2f}', '-ac', '1', out])
+        log(f'trim: buang {start:.1f} detik di awal (bukan naskah), akhir di {end:.1f} detik')
+        return out
+    except Exception as e:
+        log('trim dilewati:', e); return audio
