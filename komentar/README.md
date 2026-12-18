@@ -89,6 +89,11 @@ Manual: Actions → *Dimas Narik: Upload Otomatis* → Run workflow → isi tag 
 4. Selesai: semua akun yang terhubung di Zernio dapat video + caption-nya masing-masing.
    Uji dulu: isi variable `TIKTOK_PRIVACY=SELF_ONLY` untuk posting pribadi, hapus kalau sudah yakin.
 
+**YouTube bersama dengan Arsip Bumi (opsional)**
+1. Buat akun Zernio terpisah yang hanya berisi 1 channel YouTube, lalu buat API key-nya.
+2. Simpan key itu sebagai secret `ZERNIO_YT_API_KEY` di repo ini **dan** di repo arsip-bumi.
+3. Video Dimas Narik dan Arsip Bumi sama-sama masuk ke channel YouTube itu. `ZERNIO_API_KEY` tetap untuk TikTok + Instagram Dimas Narik (YouTube di key ini otomatis dilewati kalau `ZERNIO_YT_API_KEY` diisi).
+
 **Telegram (notifikasi + video ke HP)**
 1. Di Telegram chat **@BotFather** → `/newbot` → salin token.
 2. Chat bot barumu, kirim `/start`.

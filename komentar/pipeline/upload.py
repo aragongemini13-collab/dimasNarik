@@ -4,6 +4,8 @@
 Dipakai oleh .github/workflows/upload.yml. Tiap platform hanya jalan kalau secret-nya diisi:
   Telegram : TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
   Zernio   : ZERNIO_API_KEY -> posting publik ke semua akun yang kamu hubungkan di zernio.com (TikTok, Instagram, YouTube...)
+             ZERNIO_YT_API_KEY (opsional) -> key akun Zernio lain berisi channel YouTube bersama (dipakai juga oleh Arsip Bumi)
+             ZERNIO_PLATFORMS (variable, opsional) -> batasi platform untuk ZERNIO_API_KEY, mis. tiktok,instagram
              gratis untuk 2 akun; TikTok lewat app Zernio yang sudah lolos audit, jadi langsung publik
   Instagram: IG_USER_ID, IG_ACCESS_TOKEN  (langsung via Meta; dilewati kalau Instagram sudah lewat Zernio)
 Contoh: python3 upload.py --tag harian-012 [--tanpa-instagram] [--tanpa-telegram]
@@ -99,8 +101,9 @@ def zernio_accounts(key):
     return [a for a in (accs or []) if isinstance(a, dict)]
 
 
-def zernio(video_url, caps, title, cover_url=None):
-    key = os.environ.get('ZERNIO_API_KEY')
+def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=()):
+    """post to every account connected to this Zernio key; only = allowed platforms, skip = platforms handled elsewhere"""
+    key = key or os.environ.get('ZERNIO_API_KEY')
     if not key:
         log('Zernio dilewati: secret ZERNIO_API_KEY belum diisi.')
         return {}
@@ -112,6 +115,9 @@ def zernio(video_url, caps, title, cover_url=None):
     for a in zernio_accounts(key):
         plat, aid = (a.get('platform') or '').lower(), a.get('_id') or a.get('id')
         if not aid or plat not in ('tiktok', 'instagram', 'youtube', 'facebook', 'threads'):
+            continue
+        if (only and plat not in only) or plat in skip:
+            log(f'Zernio: {plat} (@{a.get("username", "")}) dilewati untuk key ini.')
             continue
         cap = {'tiktok': caps.get('tiktok'), 'instagram': caps.get('instagram'), 'youtube': yt_desc}.get(plat) or caps.get('instagram') or caps.get('tiktok', '')
         target = {'platform': plat, 'accountId': aid}
@@ -140,7 +146,7 @@ def zernio(video_url, caps, title, cover_url=None):
             log(f'Zernio {plat} (@{a.get("username", "")}): {done[plat]}')
         except Exception as e:
             done[plat] = 'GAGAL'
-            raise RuntimeError(f'Zernio {plat}: {e}')
+            done.setdefault('_errors', []).append(f'Zernio {plat}: {e}')   # keep going: other platforms still get posted
     if not done:
         log('Zernio: belum ada akun terhubung. Hubungkan TikTok/Instagram/YouTube di dashboard zernio.com.')
     return done
@@ -188,13 +194,15 @@ def main():
     ap.add_argument('--tanpa-zernio', action='store_true')
     a = ap.parse_args()
     if a.cek:
-        key = os.environ.get('ZERNIO_API_KEY')
-        if not key:
-            sys.exit('Secret ZERNIO_API_KEY belum diisi.')
-        accs = zernio_accounts(key)
-        for x in accs:
-            log(f"- {x.get('platform')}: @{x.get('username') or x.get('displayName', '')} (id {x.get('_id') or x.get('id')})")
-        log(f'API key Zernio OK, {len(accs)} akun terhubung.' if accs else 'API key OK, tapi belum ada akun terhubung di dashboard Zernio.')
+        keys = [(n, os.environ.get(n)) for n in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY') if os.environ.get(n)]
+        if not keys:
+            sys.exit('Secret ZERNIO_API_KEY / ZERNIO_YT_API_KEY belum diisi.')
+        for name, key in keys:
+            accs = zernio_accounts(key)
+            log(f'{name}:')
+            for x in accs:
+                log(f"- {x.get('platform')}: @{x.get('username') or x.get('displayName', '')} (id {x.get('_id') or x.get('id')})")
+            log(f'  OK, {len(accs)} akun terhubung.' if accs else '  key OK, tapi belum ada akun terhubung di dashboard Zernio.')
         return
     if not a.tag:
         sys.exit('--tag wajib diisi')
@@ -224,7 +232,16 @@ def main():
     posted = {}
     if not a.tanpa_zernio:
         try:
-            posted = zernio(assets[mp4], caps, rel.get('name', a.tag), assets.get(thumb_name) if thumb_name else None)   # permanent link: Zernio may fetch later if queued
+            yt_key = os.environ.get('ZERNIO_YT_API_KEY')   # shared YouTube channel (also used by Arsip Bumi) in its own Zernio account
+            only = {p.strip().lower() for p in (os.environ.get('ZERNIO_PLATFORMS') or '').split(',') if p.strip()} or None
+            cover = assets.get(thumb_name) if thumb_name else None   # permanent link: Zernio may fetch later if queued
+            if os.environ.get('ZERNIO_API_KEY'):
+                posted = zernio(assets[mp4], caps, rel.get('name', a.tag), cover, only=only, skip=('youtube',) if yt_key else ())
+                errors += posted.pop('_errors', [])
+            if yt_key:
+                zr = zernio(assets[mp4], caps, rel.get('name', a.tag), cover, key=yt_key, only={'youtube'})
+                errors += [x.replace('Zernio', 'Zernio (key YouTube)') for x in zr.pop('_errors', [])]
+                posted.update(zr)
         except Exception as e:
             errors.append(str(e))
         if posted and os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
