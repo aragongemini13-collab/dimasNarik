@@ -106,6 +106,14 @@
    "issue": "https://github.com/aragongemini13-collab/dimasNarik/issues/31",
    "video": "Dimas_Narik_Ep018_ANTRE_BENSIN.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-018"
+  },
+  "20": {
+   "status": "siap_video",
+   "voice_mode": "tts",
+   "note": "orderan ramai tip bertabur, tambah seratus enam puluh ribu",
+   "title": "TANGGAL MUDA",
+   "sheet_row": 21,
+   "updated": "2026-12-18 13:50:58"
   }
  }
 }

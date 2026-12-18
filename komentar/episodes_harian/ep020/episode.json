@@ -1,0 +1,467 @@
+{
+ "ep": 20,
+ "title": "TANGGAL MUDA",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Pas mau narik, Bu Ratmi udah nunggu di depan pintu kosan nagih uang bulanan.",
+   "scene": "gang",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "nama": "Kos Bu Ratmi"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bu_ratmi",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "BU RATMI",
+    "peran": "ibu kos galak"
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TANGGAL MUDA",
+   "place": "Gang Kos Bu Ratmi",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Mana uang kos, Dimas?",
+     "at": 7.0
+    },
+    {
+     "who": "dimas",
+     "text": "Mundur seminggu ya Bu!",
+     "at": 11.0
+    }
+   ],
+   "badge": "Episode 20 · Part 1"
+  },
+  {
+   "key": "awal",
+   "text": "Untung pas tanggal muda, orang kantoran Jakarta lagi royal dan orderan langsung nyamber.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 2,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN BANJIR",
+   "place": "Sudirman",
+   "order": {
+    "jemput": "Lobi Menara Satu",
+    "tujuan": "Stasiun KRL",
+    "ongkos": "Rp 15.000",
+    "catatan": "Buruan mas abis gajian nih",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Gacor bener hari ini!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Eh, pas ngetem di stasiun, driver senior Bang Bento mendadak melotot galak.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "marah",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "BANG BENTO",
+    "peran": "ojol serobot pangkalan"
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PENGUASA PANGKALAN",
+   "place": "Stasiun Sudirman",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Ngapain lu narik di sini?",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Bang Bento nyenggol motor Dimas sambil ngeklaim semua orderan stasiun punya kelompoknya.",
+   "scene": "mal",
+   "params": {
+    "promo": "GAJIAN DISKON",
+    "weather": "cerah"
+   },
+   "focus": "dropoff",
+   "motion": "pan",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "kesal",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DIUSIR PAKSA",
+   "place": "Depan Lobi Mal",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Minggir lu anak baru!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Nggak mau ribut, Dimas pilih mengalah dan muter jemput penumpangnya lewat gang samping.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Jalan Pintas"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TETAP SENYUM",
+   "place": "Jalan Blora",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Sabar, rezeki gak tertukar.",
+     "at": 4.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Mbak kantoran yang diantar kagum sama keramahan Dimas, langsung ngasih tip tunai gede.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP BERLIPAT",
+   "place": "Halte Dukuh Atas",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih ya Mas, hati-hati!",
+     "at": 6.0
+    },
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah, terima kasih banyak!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Ongkos narik seratus dua puluh ribu plus tip empat puluh ribu, Dimas kantongi seratus enam puluh ribu.",
+   "scene": "warung",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "warna": "kuning",
+    "nama": "Warteg Barokah"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "pelanggan",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PANEN GAJIAN",
+   "money": "+ Rp 160.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas melesat jadi tujuh ratus enam puluh ribu, cicilan kosan Bu Ratmi aman.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "hijau",
+    "tabungan": "Rp 760.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Tinggal setor ke Bu Ratmi!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "gantung",
+   "text": "Tapi pas Dimas mau keluar gang, Bang Bento tampak mengintai dari balik tiang listrik. Part dua besok: Bang Bento bakal hadang Dimas?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "lingkungan": "sepi",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "semak",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 10.0
+    },
+    {
+     "type": "tepuk",
+     "at": 14
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "mengendap",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "diam",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BAYANG-BAYANG ANCAMAN",
+   "place": "Tikungan Stasiun",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Rezeki tanggal muda emang manis, tapi Bang Bento malah ngincer Dimas! #DimasNarik Episode 20",
+  "instagram": "Orderan ramai tip mengalir pas tanggal muda, tapi penguasa pangkalan mulai geram. #DimasNarik",
+  "youtube_title": "Banjir Tip Malah Diintai Preman Pangkalan #shorts",
+  "youtube_description": "Tanggal muda rezeki berlimpah buat Dimas, tapi ojol penguasa stasiun mulai mencari gara-gara."
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "TANGGAL|MUDA|DIPALAK",
+  "hl": 1,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Perseteruan Pangkalan Stasiun",
+  "lawan": "Bang Bento (ojol serobot)",
+  "selesai": false,
+  "cliff": "Bang Bento bakal hadang Dimas?",
+  "part": 1
+ },
+ "note": "orderan ramai tip bertabur, tambah seratus enam puluh ribu",
+ "sheet": {
+  "row": 21,
+  "episode": 20
+ },
+ "savings": {
+  "awal": 600000,
+  "akhir": 760000,
+  "target": 5000000
+ },
+ "subplot": {
+  "nama": "kos",
+  "tahap": 1
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
