@@ -26,7 +26,31 @@ export function build(ctx) {
   add(box(140, 0.22, 3.0, '#c9bfae', {thick: 0.01, edges: false}), 0, 0.1, 9.5);
   // main shop at the focus + row of buildings behind
   const key = sepi ? 'semak' : (SHOPS[params.toko] ? params.toko : 'minimarket');
-  if (!sepi) {
+  const spbu = key === 'spbu' && !sepi;
+  const queue = [];   // spbu: motors waiting in line (riders idle, a few creep forward)
+  if (spbu) {   // fuel station forecourt beside the road: canopy, pump islands, kiosk, and a long motor queue spilling onto the road
+    add(box(18, 0.12, 9.6, '#b9b6ae', {thick: 0.004, edges: false}), 0, 0.2, -5.0);
+    add(box(13, 0.5, 6.2, '#f2f0e6', {thick: 0.012}), 0, 4.7, -3.4); add(box(13.1, 0.42, 0.12, '#c43d32', {thick: 0.006}), 0, 4.7, -0.28);
+    add(sign('SPBU 24 JAM', 4.2, 0.4, {bg: '#c43d32', fg: '#fff4dc', w: 1000, h: 100, font: 'bold 80px Arial', border: false}), 0, 4.7, -0.2);
+    for (const x of [-5.6, 5.6]) for (const z of [-1.0, -5.8]) add(box(0.4, 4.5, 0.4, '#f2f0e6', {thick: 0.008}), x, 2.45, z);
+    for (const x of [-2.8, 2.8]) { add(box(2.6, 0.3, 0.9, '#d9d4c8', {thick: 0.006}), x, 0.35, -2.6); for (const dx of [-0.75, 0.75]) { const fp = O.fuelPump(); fp.position.set(ox + x + dx, 0.5, -2.6); G.add(fp); } }
+    add(box(6.5, 3.2, 3.2, '#f2f0e6', {thick: 0.015}), 2.5, 1.6, -8.6); add(sign('KASIR · TOILET · MUSHOLA', 5.6, 0.45, {bg: '#c43d32', fg: '#fff4dc', w: 1100, h: 90, font: 'bold 60px Arial', border: false}), 2.5, 2.7, -6.95);
+    add(box(0.25, 5.2, 0.25, '#7a7a7a', {thick: 0.004}), -7.4, 2.6, -0.6); add(sign('SPBU', 1.6, 0.9, {bg: '#c43d32', fg: '#fff4dc', w: 400, h: 220, font: 'bold 150px Arial'}), -7.4, 5.0, -0.45);
+    add(sign('BENSIN  Rp 10.000/L', 1.6, 0.9, {bg: '#163b2a', fg: '#7dff9e', w: 420, h: 220, font: 'bold 60px Arial'}), -7.4, 3.9, -0.45);
+    add(sign('ANTRE DI SINI', 1.5, 0.36, {bg: '#f2c12e', fg: '#2b2b2e', w: 500, h: 120, font: 'bold 78px Arial'}), -4.2, 1.4, 0.35);
+    addChar({palette: 'red', hat: 'cap', skin: '#c99a6e', seed: 2399}, ox + 2.8, 0.5, -1.9);   // petugas at the pump
+    addChar({palette: 'red', hat: 'cap', skin: '#b8865c', seed: 2398}, ox - 2.8, 0.5, -1.9);
+    const cols = ['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f', '#f2f0e6', '#e6c45a', '#7a4f73'];
+    const slot = (x, z, i, ry = 0, rider = true) => {
+      const m = P.scooter(cols[i % cols.length], {plate: `B ${1100 + i * 37} ${['KJT', 'TRX', 'UYD', 'PQR'][i % 4]}`}); m.scale.setScalar(0.9); add(m, x, z > -0.2 ? 0.05 : 0.26, z, ry);
+      let rd = null; if (rider) { rd = addChar({palette: ['ojol', 'kaos', 'navy', 'teal', 'ojol', 'batik', 'pink'][i % 7], hat: i % 3 ? 'helm' : 'cap', mustache: i % 4 === 1, hijab: i % 7 === 6 ? '#7a4f73' : null, seed: 2400 + i}, 0, 0.3, 0); rd.scale.setScalar(0.85); rd.userData.pose = {sit: true}; }
+      queue.push({o: m, rd, x0: x, z, ry, creep: i % 4 === 2}); };
+    let i = 0;
+    for (const x of [1.7, 0.2]) slot(x, -2.6 + 1.0, i++, 0);         // at / next to the pumps (right island)
+    for (const x of [-4.2, -5.6]) slot(x, -1.6, i++, 0);             // left island line
+    for (let x = 1.8; x > -26; x -= 1.75) { if (x < 0.9 && x > -1.6) continue; slot(x, 0.7, i++, 0); }   // the long line along the kerb, out to the road (gap = Dimas)
+  }
+  if (!sepi && !spbu) {
   const [label, c1, c2] = SHOPS[key];
   add(box(9, 4.2, 5, '#f2f0e6', {thick: 0.02}), 0, 2.1, -5.8);
   add(box(9.2, 0.9, 0.3, c1, {thick: 0.015}), 0, 3.7, -3.2);
@@ -67,7 +91,6 @@ export function build(ctx) {
     add(sign('TAMBAL BAN', 1.4, 0.5, {bg: '#f2c12e', fg: '#2b2b2e', w: 400, h: 140, font: 'bold 72px Arial'}), 3.4, 1.4, -1.5);
     addChar({palette: 'kaos', hat: 'cap', mustache: true, skin: '#a8774e', seed: 2375}, ox + 3.3, 0.2, -2.6);
   }
-  if (key === 'spbu') { add(box(8, 0.3, 4, '#c43d32', {thick: 0.01}), 0, 4.4, -1.4); for (const x of [-2, 2]) add(box(0.8, 1.7, 0.6, '#f2f0e6', {thick: 0.008}), x, 0.95, -1.4); }
   }
   if (sepi) { for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.6 + r() * 0.7, 10, 8), toon(['#4f8a4a', '#5f9e4f', '#3f7a3e'][i % 3])); b.position.set(ox - 20 + i * 1.6 + r(), 0.5, -2.2 - r() * 4); b.scale.y = 0.75; G.add(b); } for (let i = 0; i < 9; i++) add(P.tree(1.2 + r() * 0.6, 2370 + i), -24 + i * 6 + r() * 2, 0.05, -7 - r() * 6); const hill = new THREE.Mesh(new THREE.SphereGeometry(40, 20, 12), toon('#7aa86a')); hill.position.set(ox + 10, -26, -80); G.add(hill); }
   const cols = kampung ? ['#e6c45a', '#d98b6a', '#9fc0d4', '#c9b79a', '#8fbf8a'] : ['#9fb4c8', '#c9b79a', '#7e98b0', '#d9cdb8', '#a3b8a0'];
@@ -94,14 +117,14 @@ export function build(ctx) {
   const traffic = [];
   const carCol = ['#e0533d', '#f2f0e6', '#2b2b2e', '#4f86b8', '#9a9a9a', '#e6c45a'];
   for (let i = 0; i < (macet ? 14 : 7); i++) {
-    const lane = i % 2 ? 3.3 : 1.3; const x = -30 + i * (macet ? 4.6 : 9) + r() * 2;
+    const lane = (i % 2 || spbu) ? 3.3 : 1.3; const x = -30 + i * (macet ? 4.6 : 9) + r() * 2;
     const kind = i % 5 === 0 ? P.angkot('#2f9e8f') : i % 7 === 3 ? P.bus('#2f6db3') : P.car(carCol[i % carCol.length]);
     kind.rotation.y = lane > 2 ? Math.PI : 0; add(kind, x, 0.05, lane); traffic.push({o: kind, x0: x, lane, v: (lane > 2 ? -1 : 1) * (macet ? 0.4 : 5 + r() * 3)});
   }
   for (let i = 0; i < (macet ? 8 : 4); i++) { const lane = 2.3 + (i % 2) * 2.0, back = lane > 3; const m = P.scooter(['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f'][i % 4]); m.scale.setScalar(0.9); m.rotation.y = back ? Math.PI : 0; add(m, -22 + i * 6 + r() * 2, 0.05, lane); m.rotation.y = back ? Math.PI : 0; const rd = addChar({palette: ['kaos', 'ojol', 'navy', 'teal'][i % 4], hat: i % 2 ? 'helm' : 'cap', seed: 2320 + i}, 0, 0.3, 0); rd.scale.setScalar(0.85); rd.userData.pose = {sit: true}; traffic.push({o: m, rider: rd, x0: m.position.x - ox, lane, v: (back ? -1 : 1) * (macet ? 0.3 : 6), moto: true}); }
   for (const x of [-16, 0.5, 16]) G.add(lampPost(ox + x, 2.6, -0.2));
-  add(P.tree(1.3, 2330), -5.6, 0.2, -1.4); add(P.tree(1.2, 2331), 5.6, 0.2, -1.4); add(P.trashCan(), 3.8, 0.2, -1.0); add(P.hydrant(), -3.6, 0.2, -0.6);
-  for (let i = 0; i < 4; i++) addChar({palette: ['kaos', 'teal', 'batik', 'pink'][i], hijab: i === 3 ? '#2f5d62' : null, hat: i === 2 ? 'peci' : 'none', seed: 2340 + i}, ox - 9 + i * 5.5 + r(), 0.2, -1.6 + r() * 0.6);
+  if (!spbu) { add(P.tree(1.3, 2330), -5.6, 0.2, -1.4); add(P.tree(1.2, 2331), 5.6, 0.2, -1.4); add(P.trashCan(), 3.8, 0.2, -1.0); add(P.hydrant(), -3.6, 0.2, -0.6); } else { add(P.tree(1.3, 2330), -9.6, 0.2, -1.4); add(P.tree(1.2, 2331), 9.4, 0.2, -1.4); }
+  if (!spbu) for (let i = 0; i < 4; i++) addChar({palette: ['kaos', 'teal', 'batik', 'pink'][i], hijab: i === 3 ? '#2f5d62' : null, hat: i === 2 ? 'peci' : 'none', seed: 2340 + i}, ox - 9 + i * 5.5 + r(), 0.2, -1.6 + r() * 0.6);
   const light = new THREE.Group(); light.add(box(0.12, 3.2, 0.12, '#2b2b2e', {y: 1.6}), box(0.4, 1.0, 0.3, '#2b2b2e', {y: 3.4}));
   const lamps = ['#e0533d', '#f2c12e', '#2f9e4f'].map((c, i) => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({color: c, toneMapped: false})); l.position.set(0, 3.72 - i * 0.3, 0.17); light.add(l); return l; });
   add(light, 9, 0.2, 0.2);
@@ -110,7 +133,7 @@ export function build(ctx) {
   const AT = atmos(G, ox, W, {w: 46, d: 30, cz: 4, floodY: 0.28, floodW: 140, floodD: 14, since});
   // street life: power lines, cat, clothesline (kampung), steam (warteg/pasar), pedestrians (umbrellas when raining)
   if (!sepi) kabel(G, ox, -14, 14, -0.4, 6.4);
-  const kucing = cat(['#d98b3a', '#2b2b2e', '#f2f0e6'][Math.floor(r() * 3)]); add(kucing, -2.2, 0.2, -1.0, 0.4);
+  const kucing = cat(['#d98b3a', '#2b2b2e', '#f2f0e6'][Math.floor(r() * 3)]); add(kucing, spbu ? -8.6 : -2.2, 0.2, -1.0, 0.4);
   const jem = kampung ? jemuran(4, 2380) : null; if (jem) add(jem, -10, 0.2, -2.6);
   const stm = (key === 'warteg' || key === 'pasar') ? steam(G, ox + 0.4, 1.4, -2.6) : null;
   const walk = sepi ? null : walkers(G, ox, -2.5, 3, 2390, {rainy: AT.rainy});
@@ -123,6 +146,7 @@ export function build(ctx) {
     for (const q of traffic) {
       // never let a car/bus drive between the camera and the people when filming the shop side
       q.o.visible = !(camZ < 5.2 && q.lane < camZ + 2.2); /* a bus is 2.5 m wide: keep the camera out of it */ if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
+    for (const q of queue) { const dx = q.creep ? Math.min(0.5, Math.max(0, (t % 6) - 3) * 0.25) : 0; q.o.position.set(ox + q.x0 + dx, q.o.position.y, q.z); if (q.rd) { q.rd.position.set(ox + q.x0 + dx - 0.18, q.o.position.y + 0.25 + Math.sin(t * 2 + q.x0) * 0.004, q.z + 0.02); q.rd.visible = !(camZ < q.z + 0.4); } q.o.visible = !(camZ < q.z + 0.4); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
     AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
     kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
@@ -137,7 +161,14 @@ export function build(ctx) {
     langit: {p: [ox, 2, 10], l: [ox - 6, 12, -60]},
     semak: {p: [ox + 0.8, 1.7, 2.6], l: [ox, 1.0, -2.4]},
   };
+  if (spbu) {   // Dimas waits in the queue (gap at x≈-0.4); cameras look across the line toward the pumps
+    focus.jalan = {p: [ox - 3.2, 2.3, 5.0], l: [ox + 0.6, 1.2, 0.0]};
+    focus.motor = {p: [ox - 0.9, 1.6, 4.4], l: [ox - 0.1, 1.2, 0.2]};
+    focus.toko = {p: [ox - 3.0, 2.6, 6.8], l: [ox + 0.5, 2.0, -3.0]};
+    focus.luas = {p: [ox - 9, 6.5, 16], l: [ox - 2, 1.6, -2]};
+  }
+  const SP = spbu ? {jalan: {x: ox + 1.4, z: 2.0, y: 0.05, w: 2.6, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 0.7}}, motor: {x: ox + 1.2, z: 2.0, y: 0.05, w: 2.4, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 0.7}}, luas: {x: ox + 0.4, z: 2.0, y: 0.05, w: 3, dimas: {x: ox - 0.4, z: 0.7}}} : {};
   return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 6, pos: [ox, 3.2, 0], d: 14}} : skyLight(params.time, lightWeather(W))),
     spots: {default: {x: ox + 0.2, z: -1.2, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.6}}, trotoar: {x: ox + 0.4, z: -1.4, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.7}}, orang: {x: ox + 0.4, z: -1.4, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.7}}, toko: {x: ox + 0.4, z: -1.6, y: 0.2, w: 2.6, dimas: {x: ox - 0.5, z: -0.8}},
-      jalan: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 5.8}}, motor: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.3, z: 5.9}}, luas: {x: ox + 0.4, z: -1.4, y: 0.2, w: 3, dimas: {x: ox - 0.5, z: 5.8}}, semak: {x: ox + 0.3, z: -1.2, y: 0.2, w: 2, dimas: {x: ox - 0.4, z: -1.0}}, langit: {none: true}}};
+      jalan: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 5.8}}, motor: {x: ox + 1.5, z: 5.8, y: 0.05, w: 3, run: [1, 0, 0], dimas: {x: ox - 0.3, z: 5.9}}, luas: {x: ox + 0.4, z: -1.4, y: 0.2, w: 3, dimas: {x: ox - 0.5, z: 5.8}}, semak: {x: ox + 0.3, z: -1.2, y: 0.2, w: 2, dimas: {x: ox - 0.4, z: -1.0}}, langit: {none: true}, ...SP}};
 }
