@@ -14,7 +14,7 @@ import rencana
 from validate import clean_episode, words
 
 SUARA = (os.environ.get('IN_SUARA') or '').strip().lower()
-MODE = {'tts': 'full', 'upload_mp3': 'auto'}.get(SUARA) or (os.environ.get('PIPELINE_MODE') or 'auto').strip().lower()
+MODE = {'tts': 'full', 'upload_mp3': 'auto', 'otomatis': 'otomatis'}.get(SUARA) or (os.environ.get('PIPELINE_MODE') or 'auto').strip().lower()
 WANT = (os.environ.get('TARGET_EPISODE') or '').strip()
 if os.environ.get('GITHUB_EVENT_NAME') == 'push' and not WANT:   # MP3 uploaded to komentar/episodes_harian/epNNN/
     from common import EPDIR
@@ -37,6 +37,13 @@ def stop(msg, **out):
 rows = serial.rows()
 if not rows: stop('Sheet kosong / tidak terbaca')
 today = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 7 * 3600))
+if not WANT and os.environ.get('AUTO_ISI_SHEET', '1') != '0':   # keep ~5 upcoming episodes in the Sheet -> the daily schedule never runs dry
+    add = serial.plan_rows(rows, today)
+    if add:
+        try:
+            serial.append(add); rows = rows + add
+            log(f'Sheet: {len(add)} baris episode baru ditambahkan otomatis ({add[0][COL["tanggal"]]} s/d {add[-1][COL["tanggal"]]})')
+        except Exception as e: log('Tambah baris Sheet gagal:', e)
 def due(r):
     if WANT: return _num(g(r, 'episode')) == _num(WANT)
     st, tg = g(r, 'status'), g(r, 'tanggal')
@@ -210,7 +217,9 @@ def upload_dubbing():
     except Exception as e: log('Upload dubbing gagal:', e)
 
 have = os.path.exists(ep_path(n, 'episode.json'))
-voice = find_voice() if MODE in ('auto', 'render') else None
+voice = find_voice() if MODE in ('auto', 'render', 'otomatis') else None
+if MODE == 'otomatis':   # own recording if one was uploaded, otherwise AI voice: never waits
+    MODE = 'auto' if voice else 'full'; log('Mode otomatis ->', 'rekaman sendiri' if voice else 'suara AI')
 if have and COMMENT and json.load(open(ep_path(n, 'episode.json'))).get('comment') != COMMENT and (MODE in ('script', 'full') or (MODE == 'auto' and not voice)):
     log('Komentar baru diinput, naskah episode ini ditulis ulang.'); have = False
 info = {'title': g(row, 'judul') or g(row, 'tema'), 'sheet_row': row_num}

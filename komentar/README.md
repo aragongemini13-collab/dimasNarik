@@ -70,3 +70,32 @@ Semua fitur template HTML lama ikut dipindahkan ke versi 3D:
 - **Struktur:** 9 adegan, sekitar 60 detik.
 
 Mesin HTML lama (`scripts/pipeline.mjs`) masih ada di repo hanya untuk cadangan dan tidak dipanggil lagi.
+
+## Otomatis penuh: naskah → suara AI → video → posting
+- **Jadwal 2x sehari** (15.30 & 20.00 WIB) mengambil baris Sheet berstatus *Ready* atau *Draft* yang sudah jatuh tempo.
+- **Suara:** mode `otomatis` (default). Kalau kamu sempat upload MP3 rekaman, itu yang dipakai; kalau tidak, langsung pakai **suara AI Gemini** (natural & ekspresif, 2 suara kalau ada tokoh perempuan). Tidak lagi menunggu rekaman. Gratis memakai `GEMINI_API_KEY` yang sama; kuota gratis TTS terbatas per hari, cukup untuk 2 episode/hari. Suara narator bisa diganti lewat variable `TTS_VOICE` (mis. Puck, Charon, Fenrir).
+- **Sheet terisi sendiri**: kalau episode yang direncanakan (Draft/Ready) tinggal kurang dari 5, baris baru ditambahkan otomatis (1 episode per hari, tema & judul dipilih AI). Isi kolom tema/judul sendiri kalau mau mengarahkan cerita. Matikan dengan variable `AUTO_ISI_SHEET=0`.
+- Kalau suara AI gagal (kuota habis), workflow gagal + Issue, dan jadwal berikutnya mencoba lagi. Suara robot edge tidak dipakai lagi kecuali variable `AB_TTS_FALLBACK_EDGE=true`.
+
+## Upload otomatis (workflow "Upload Otomatis")
+Jalan sendiri setiap video selesai. Platform yang secret-nya kosong dilewati.
+Di workflow generate ada pilihan **posting: tidak** untuk render ulang tanpa posting lagi.
+Manual: Actions → *Dimas Narik: Upload Otomatis* → Run workflow → isi tag (mis. `harian-012`).
+
+**Zernio: TikTok / Instagram / YouTube publik, gratis untuk 2 akun**
+1. Daftar di zernio.com (tanpa kartu kredit).
+2. Di dashboard, hubungkan akun TikTok @dimasnarik (dan 1 akun lain, mis. Instagram atau YouTube).
+3. Settings → API → buat API key → simpan sebagai secret `ZERNIO_API_KEY` di GitHub (Settings → Secrets and variables → Actions).
+4. Selesai: semua akun yang terhubung di Zernio dapat video + caption-nya masing-masing.
+   Uji dulu: isi variable `TIKTOK_PRIVACY=SELF_ONLY` untuk posting pribadi, hapus kalau sudah yakin.
+
+**Telegram (notifikasi + video ke HP)**
+1. Di Telegram chat **@BotFather** → `/newbot` → salin token.
+2. Chat bot barumu, kirim `/start`.
+3. Buka `https://api.telegram.org/bot<TOKEN>/getUpdates` → salin angka `chat.id`.
+4. Isi secret `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`.
+
+**Instagram langsung via Meta (opsional, kalau slot Zernio dipakai TikTok + YouTube)**
+1. Ubah akun Instagram jadi **Professional** (Creator/Business).
+2. developers.facebook.com → buat app → produk *Instagram* (API setup with Instagram login) → hubungkan akun → generate token (izin `instagram_business_basic`, `instagram_business_content_publish`).
+3. Isi secret `IG_USER_ID` dan `IG_ACCESS_TOKEN`. Token berlaku ±60 hari; kalau gagal, workflow membuat Issue.

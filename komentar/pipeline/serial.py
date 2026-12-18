@@ -68,6 +68,41 @@ def write(cell_range, values):
                      headers={'Authorization': f'Bearer {tok}'}, json={'values': [values]}, timeout=60)
     r.raise_for_status()
 
+def append(values):
+    """append rows (list of lists) under the last row of the episode sheet"""
+    sid = os.environ.get('SPREADSHEET_ID', '').strip(); tok = _token(True)
+    if not sid or not tok: return False
+    r = requests.post(f'https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{requests.utils.quote(sheet_name())}!A1:S1:append',
+                      params={'valueInputOption': 'USER_ENTERED', 'insertDataOption': 'INSERT_ROWS'},
+                      headers={'Authorization': f'Bearer {tok}'}, json={'values': values}, timeout=60)
+    r.raise_for_status(); return True
+
+def plan_rows(rs, today, keep=5):
+    """rows to add so there are always `keep` upcoming episodes (Draft/Ready, not generated yet).
+    One episode per day after the last planned date; theme/title left empty for the AI to choose."""
+    import datetime as dt
+    upcoming = [r for r in rs if g(r, 'status') in ('Draft', 'Ready') and not g(r, 'link')]
+    need = keep - len(upcoming)
+    if need <= 0 or not rs: return []
+    last = next((r for r in reversed(rs) if _num(g(r, 'episode'))), rs[-1])
+    n = _num(g(last, 'episode')) or len(rs)
+    hari = _num(g(last, 'hari'))
+    dates = [g(r, 'tanggal') for r in rs if re.match(r'\d{4}-\d{2}-\d{2}$', g(r, 'tanggal'))]
+    try: d = max(dt.date.fromisoformat(max(dates)), dt.date.fromisoformat(today) - dt.timedelta(days=1))
+    except Exception: d = dt.date.fromisoformat(today) - dt.timedelta(days=1)
+    out = []
+    for i in range(1, need + 1):
+        d += dt.timedelta(days=1)
+        row = [''] * 17
+        row[COL['episode']] = f'Ep {n + i}' if str(g(last, 'episode')).lower().startswith('ep') else n + i
+        row[COL['hari']] = (hari + i) if hari is not None else ''
+        row[COL['arc']] = g(last, 'arc')
+        row[COL['tanggal']] = d.isoformat()
+        row[COL['status']] = 'Draft'
+        row[COL['catatan']] = 'otomatis: tema & judul dipilih AI'
+        out.append(row)
+    return out
+
 def mark_generated(row_num, link, caption, note):
     write(f'J{row_num}:Q{row_num}', ['Generated', True, True, True, False, link, caption, note[:480]])
 

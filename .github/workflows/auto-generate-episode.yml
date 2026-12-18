@@ -3,7 +3,8 @@ name: Auto Generate Episode Dimas Narik
 # Alur interaktif: tiap episode ditutup 'Besok Dimas cari orderan di mana? Komen!'. Komentar terpilih (akun + isi)
 # diinput di Run workflow (kolom akun & komentar) -> tampil di awal video & jadi tujuan Dimas.
 # Cek otomatis 2x sehari (15.30 & 20.00 WIB), baca Sheet Checklist_Episode:
-#  - suara tts -> langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
+#  - suara otomatis (default, juga untuk jadwal) -> suara AI Gemini, langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
+#  - setelah jadi -> workflow Upload Otomatis (TikTok/IG/YouTube lewat Zernio, Telegram, Instagram)
 #  - hasil (video, thumbnail, caption) -> GitHub Releases + artifact; Sheet = Generated (link Release)
 on:
   schedule:
@@ -18,11 +19,11 @@ on:
         description: 'Nomor episode spesifik (kosongkan untuk ambil Ready / Draft jatuh tempo)'
         required: false
       suara:
-        description: 'Suara narator: tts = otomatis langsung jadi video | upload_mp3 = naskah dulu, lalu upload MP3 rekamanmu ke GitHub'
+        description: 'Suara narator: otomatis = pakai MP3 rekamanmu kalau sudah ada, kalau belum suara AI (tidak menunggu) | tts = selalu suara AI | upload_mp3 = naskah dulu, tunggu MP3 rekamanmu'
         required: false
-        default: 'tts'
+        default: 'otomatis'
         type: choice
-        options: [tts, upload_mp3]
+        options: [otomatis, tts, upload_mp3]
       akun: {description: 'Akun yang komen (tanpa @)', required: false, default: ''}
       komentar: {description: 'Komentar yang dipilih (tempat narik berikutnya). Kosong = tanpa komentar', required: false, default: ''}
       bersambung:
@@ -36,6 +37,7 @@ on:
         options: [otomatis, biasa, montase, pov, mundur, kuis, komentar]
         default: otomatis
       chunks: {description: 'Jumlah runner render paralel', required: false, default: '8'}
+      posting: {description: 'Setelah jadi: kirim ke Telegram / posting Instagram (kalau secret-nya diisi). Pilih tidak untuk render ulang', type: choice, options: [ya, tidak], default: ya}
 permissions:
   contents: write
   issues: write
@@ -71,8 +73,9 @@ jobs:
         name: "Baca Sheet, tulis naskah 3D / cek suara di Drive"
         env:
           TARGET_EPISODE: ${{ inputs.episode_number }}
-          PIPELINE_MODE: auto
+          PIPELINE_MODE: ${{ vars.PIPELINE_MODE || 'otomatis' }}   # jadwal: tidak lagi menunggu rekaman manual
           IN_SUARA: ${{ inputs.suara }}
+          AUTO_ISI_SHEET: ${{ vars.AUTO_ISI_SHEET || '1' }}
           IN_AKUN: ${{ inputs.akun }}
           IN_KOMENTAR: ${{ inputs.komentar }}
           IN_BERSAMBUNG: ${{ inputs.bersambung }}
@@ -139,6 +142,8 @@ jobs:
   finish:
     needs: [prepare, render]
     if: ${{ !cancelled() && needs.prepare.outputs.ready == 'true' }}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -152,6 +157,8 @@ jobs:
       - name: "Gabung, cek, thumbnail, caption, Sheet, Release"
         working-directory: komentar
         run: python3 pipeline/video.py finish --ep ${{ needs.prepare.outputs.ep }}
+      - id: tag
+        run: printf 'tag=harian-%03d\n' '${{ needs.prepare.outputs.ep }}' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v6
         with:
           name: hasil-harian-${{ needs.prepare.outputs.dir }}
@@ -159,6 +166,14 @@ jobs:
           retention-days: 14
       - working-directory: komentar
         run: 'bash pipeline/commit.sh "harian: video episode ${{ needs.prepare.outputs.ep }} selesai"'
+
+
+  upload:   # Telegram (video + caption to the phone) and/or Instagram Reels; platforms without secrets are skipped
+    needs: [finish]
+    if: ${{ !cancelled() && needs.finish.result == 'success' && inputs.posting != 'tidak' }}
+    uses: ./.github/workflows/upload.yml
+    with: {tag: '${{ needs.finish.outputs.tag }}'}
+    secrets: inherit
 
   lapor_gagal:   # any failed step -> an Issue with the run link, so a broken daily episode is never silent
     needs: [naskah, prepare, render, finish]
