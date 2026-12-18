@@ -108,12 +108,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-018"
   },
   "20": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "orderan ramai tip bertabur, tambah seratus enam puluh ribu",
    "title": "TANGGAL MUDA",
    "sheet_row": 21,
-   "updated": "2026-12-18 13:50:58"
+   "updated": "2026-12-18 14:05:47",
+   "video": "Dimas_Narik_Ep020_TANGGAL_MUDA.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-020"
   }
  }
 }
