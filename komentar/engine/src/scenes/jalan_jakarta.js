@@ -50,7 +50,73 @@ export function build(ctx) {
     for (const x of [-4.2, -5.6]) slot(x, -1.6, i++, 0);             // left island line
     for (let x = 1.8; x > -26; x -= 1.75) { if (x < 0.9 && x > -1.6) continue; slot(x, 0.7, i++, 0); }   // the long line along the kerb, out to the road (gap = Dimas)
   }
-  if (!sepi && !spbu) {
+  const CUSTOM = ['ruko', 'minimarket', 'stasiun', 'pangkalan', 'halte'];
+  const rider = (o, i) => { const c = addChar({palette: ['ojol', 'kaos', 'navy', 'teal', 'batik'][i % 5], hat: i % 2 ? 'helm' : 'cap', mustache: i % 3 === 1, seed: 2500 + i}, ox + o.x, 0.3, o.z); c.scale.setScalar(0.88); c.userData.pose = {sit: true}; return c; };
+  const parked = (x, z, i, ry = 0.5, c = null) => add(P.scooter(c || ['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f', '#f2f0e6', '#e6c45a'][i % 6], {plate: `B ${2100 + i * 53} ${['SJA', 'KLM', 'TNR', 'WOW'][i % 4]}`}), x, 0.2, z, ry);
+  if (!sepi && key === 'ruko') {   // 2-storey shophouse row: fotokopi, konter HP, laundry; half-open rolling doors, AC units, banners, plastic chairs, parked bikes
+    const U = [['FOTOKOPI · ATK', '#2f6db3', '#e8edf2'], ['KONTER HP · PULSA', '#e0533d', '#f6efe2'], ['LAUNDRY KILOAN', '#2f8f8a', '#e9f0ea']];
+    U.forEach(([lb, c, wall], i) => { const x = -3.1 + i * 3.1;
+      add(box(3.0, 7.0, 5, wall, {thick: 0.02}), x, 3.5, -5.8);
+      add(box(2.7, 2.4, 0.06, '#3a3430', {thick: 0.004, edges: false}), x, 1.4, -3.28);   // dark interior
+      for (let k = 0; k < 3; k++) add(box(0.7, 0.5, 0.3, ['#e0533d', '#f2c12e', '#4f86b8', '#6aa84f'][(i + k) % 4], {thick: 0.004}), x - 0.8 + k * 0.8, 0.9 + (k % 2) * 0.6, -3.5);
+      add(box(2.8, 0.9, 0.12, '#b8bcc0', {thick: 0.004}), x, 2.75, -3.22); for (let k = 0; k < 4; k++) add(box(2.8, 0.03, 0.13, '#8d9196', {thick: 0, edges: false}), x, 2.4 + k * 0.22, -3.16);   // rolled-up shutter
+      add(sign(lb, 2.8, 0.55, {bg: c, fg: '#fff6dc', w: 800, h: 150, font: 'bold 78px Arial', border: false}), x, 3.6, -3.18);
+      for (const wx of [-0.7, 0.7]) add(box(1.0, 1.1, 0.06, night ? '#ffe9b0' : '#cfe3ef', {thick: 0.004}), x + wx, 5.4, -3.27);
+      add(box(0.8, 0.45, 0.35, '#f2f0e6', {thick: 0.004}), x + 0.9, 4.5, -3.1); add(box(2.9, 0.08, 0.5, '#7a7a7a', {thick: 0.003}), x, 4.15, -3.05);
+    });
+    add(sign('SERVIS HP · AKSESORIS', 1.0, 1.6, {bg: '#f2c12e', fg: '#c43d32', w: 260, h: 420, font: 'bold 44px Arial'}), 1.6, 1.0, -1.9);   // standing banner
+    for (let i = 0; i < 3; i++) add(P.chair('#e0533d'), -3.6 + i * 0.6, 0.2, -2.4, 0.3);
+    parked(-1.2, -2.6, 0, 1.2); parked(3.8, -2.5, 1, 1.3); parked(5.0, -2.5, 2, 1.3);
+    addChar({palette: 'kaos', hat: 'none', glasses: true, seed: 2510}, ox + 0.1, 0.2, -2.9);   // shopkeeper in the doorway
+  }
+  if (!sepi && key === 'minimarket') {   // franchise-style minimarket: striped fascia, glass front, ATM, LPG + galon rack, angled parked bikes, tukang parkir
+    add(box(9, 4.2, 5, '#f2f0e6', {thick: 0.02}), 0, 2.1, -5.8);
+    for (const [y, c] of [[3.95, '#2f6db3'], [3.6, '#c43d32'], [3.35, '#f2c12e']]) add(box(9.2, 0.3, 0.3, c, {thick: 0.006}), 0, y, -3.2);
+    add(sign('MINIMARKET 24 JAM', 5.6, 0.55, {bg: '#2f6db3', fg: '#fff6dc', w: 1200, h: 120, font: 'bold 86px Arial', border: false}), 0, 3.95, -3.02);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.6, 0.06), new THREE.MeshBasicMaterial({color: night ? '#ffe9b0' : '#d8eef7', toneMapped: !night})); add(glass, 0, 1.55, -3.28);
+    for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < 6; i++) add(box(1.0, 0.18, 0.35, ['#e0533d', '#f2c12e', '#4f86b8', '#6aa84f', '#c47ac0', '#f08a2e'][(i + r2) % 6], {thick: 0.003, edges: false}), -3 + i * 1.2, 0.9 + r2 * 0.6, -3.6);
+    add(box(1.4, 2.4, 0.08, '#7aa6c2', {thick: 0.004}), 0.4, 1.4, -3.22);   // door
+    for (const [x, t] of [[-2.6, 'PROMO\nBELI 2 GRATIS 1'], [2.6, 'HEMAT\nMINYAK 2L']]) add(sign(t.replace('\n', ' '), 1.3, 0.9, {bg: '#f2c12e', fg: '#c43d32', w: 400, h: 280, font: 'bold 54px Arial'}), x, 1.6, -3.2);
+    add(box(0.9, 2.1, 0.7, '#2f6db3', {thick: 0.008}), 4.9, 1.25, -3.0); add(sign('ATM', 0.7, 0.3, {bg: '#f2f0e6', fg: '#2f6db3', w: 240, h: 100, font: 'bold 72px Arial', border: false}), 4.9, 2.0, -2.64);
+    add(box(1.4, 1.1, 0.6, '#7a7a7a', {thick: 0.004}), -4.9, 0.75, -2.9); for (let i = 0; i < 3; i++) add(cyl(0.16, 0.16, 0.5, '#6aa84f', {seg: 12, thick: 0.004}), -5.35 + i * 0.45, 1.55, -2.9); for (let i = 0; i < 2; i++) add(cyl(0.2, 0.2, 0.45, '#9fd0e8', {seg: 12, thick: 0.004}), -5.2 + i * 0.6, 0.45, -2.5);
+    for (let i = 0; i < 5; i++) parked(-3.2 + i * 1.25, -1.9, i, 1.1);
+    add(sign('PARKIR', 0.9, 0.35, {bg: '#2b2b2e', fg: '#f2c12e', w: 300, h: 110, font: 'bold 72px Arial'}), 3.6, 1.9, -1.0); add(box(0.08, 1.8, 0.08, '#555', {thick: 0.003}), 3.6, 1.0, -1.0);
+    const jp = addChar({palette: 'navy', outfit: 'rompi', hat: 'cap', skin: '#a8774e', mustache: true, seed: 2520}, ox + 3.0, 0.2, -0.9); const wh = O.whistle(); wh.position.set(0.08, -0.45, 0.05); jp.userData.armR.add(wh); jp.userData.armR.rotation.z = 1.4;
+  }
+  if (!sepi && key === 'stasiun') {   // commuter station: big gable roof, clock, ticket gates, crowd with backpacks, ZONA JEMPUT OJOL with drivers waiting
+    add(box(12, 4.6, 6, '#f2ede0', {thick: 0.02}), 0, 2.3, -6.2); const roof = box(13, 0.4, 7, '#c43d32', {thick: 0.01}); add(roof, 0, 4.9, -6.0);
+    add(sign('STASIUN', 4.4, 0.7, {bg: '#c43d32', fg: '#fff6dc', w: 1000, h: 160, font: 'bold 120px Arial', border: false}), 0, 3.9, -3.12);
+    add(cyl(0.45, 0.45, 0.1, '#f2f0e6', {seg: 20, thick: 0.006}), 3.6, 3.9, -3.12).rotation.x = Math.PI / 2;
+    add(box(9, 2.4, 0.06, '#3a3e44', {thick: 0.004, edges: false}), 0, 1.4, -3.25);
+    for (let i = 0; i < 6; i++) { add(box(0.25, 1.0, 0.7, '#c9ccd2', {thick: 0.004}), -3.2 + i * 1.3, 0.7, -3.0); add(box(0.08, 0.06, 0.6, '#2f9e4f', {thick: 0, edges: false}), -3.2 + i * 1.3, 1.22, -3.0); }
+    add(box(4.2, 0.15, 2.2, '#2f9e4f', {thick: 0.01}), 5.4, 2.7, -1.4); for (const x of [3.5, 7.3]) add(box(0.12, 2.6, 0.12, '#555', {thick: 0.005}), x, 1.35, -0.6);
+    add(sign('ZONA JEMPUT OJOL ONLINE', 3.6, 0.42, {bg: '#2f9e4f', fg: '#fff6dc', w: 1000, h: 110, font: 'bold 64px Arial', border: false}), 5.4, 2.45, -0.3);
+    for (let i = 0; i < 4; i++) { parked(4.0 + i * 1.0, -1.4 + (i % 2) * 0.3, i, 0.25, i % 2 ? '#2f9e4f' : '#2b2b2e'); rider({x: 3.85 + i * 1.0, z: -1.38 + (i % 2) * 0.3}, i); }
+    for (let i = 0; i < 6; i++) { const c = addChar({palette: ['clerk', 'kaos', 'putih', 'teal', 'pink', 'navy'][i] || 'kaos', hat: 'none', hijab: i === 4 ? '#7a4f73' : null, glasses: i === 2, seed: 2530 + i}, ox - 3.6 + i * 0.95, 0.2, -2.0 + (i % 3) * 0.35); O.dress(c, {ransel: ['#2f5d9e', '#2b2b2e', '#c43d32'][i % 3]}); if (i % 2) { const ph = O.selfiePhone(); ph.position.set(0.085, -0.45, 0.05); c.userData.armR.add(ph); c.userData.armR.rotation.z = 1.1; } }
+  }
+  if (!sepi && key === 'pangkalan') {   // ojek pangkalan: blue tarp on bamboo poles, painted plank sign, lincak bench, card game + coffee, old bikes lined up
+    add(box(5.6, 0.08, 3.0, '#2f6db3', {thick: 0.006}), 0, 2.55, -1.8); add(box(5.6, 0.5, 0.04, '#2f6db3', {thick: 0.004}), 0, 2.3, -0.32);
+    for (const x of [-2.6, 2.6]) for (const z of [-0.4, -3.2]) add(cyl(0.06, 0.06, 2.5, '#c9a46a', {seg: 8, thick: 0.004}), x, 1.3, z);
+    add(sign('PANGKALAN OJEK', 2.6, 0.5, {bg: '#f2c12e', fg: '#c43d32', w: 800, h: 150, font: 'bold 84px Arial'}), -1.4, 2.0, -0.3);
+    add(box(2.4, 0.12, 0.8, '#b98a52', {thick: 0.006}), -0.8, 0.6, -2.6); for (const x of [-1.9, 0.3]) add(box(0.08, 0.5, 0.7, '#8a5a3b', {thick: 0.003}), x, 0.35, -2.6);
+    add(box(0.9, 0.06, 0.6, '#8a5a3b', {thick: 0.004}), 0.9, 0.62, -2.0); add(box(0.08, 0.6, 0.08, '#6b4a36', {thick: 0.003}), 0.9, 0.32, -2.0);
+    for (let i = 0; i < 4; i++) add(box(0.12, 0.01, 0.17, '#f6f2e6', {thick: 0.001, edges: false}), 0.7 + i * 0.13, 0.66, -2.0);
+    for (let i = 0; i < 2; i++) add(cyl(0.05, 0.04, 0.12, '#e6c45a', {seg: 8, thick: 0.002}), 1.2, 0.72, -1.9 - i * 0.2);
+    for (let i = 0; i < 3; i++) { const c = addChar({palette: ['kaos', 'navy', 'batik'][i], hat: i === 1 ? 'peci' : 'cap', mustache: i !== 1, skin: ['#a8774e', '#8f6542', '#b8865c'][i], seed: 2540 + i}, ox - 1.5 + i * 0.75, 0.62, -2.6); c.userData.pose = {sit: true}; c.position.y = 0.62; }
+    for (let i = 0; i < 4; i++) add(P.motor(['#2b2b2e', '#c43d32', '#2f6db3', '#4f4f4f'][i]), -4.4 + i * 1.3 + (i > 1 ? 7.4 : 0), 0.2, -1.4, 0.3);
+    add(O.heldHelmet('#c43d32'), -2.55, 1.6, -0.45);
+  }
+  if (!sepi && key === 'halte') {   // bus shelter: blue roof + glass walls, route board, bench with waiting people, a bus pulling in
+    add(box(6.4, 0.18, 2.4, '#2f6db3', {thick: 0.01}), 0, 2.8, -1.7); for (const x of [-3.0, 3.0]) add(box(0.1, 2.7, 0.1, '#7a8a99', {thick: 0.004}), x, 1.4, -0.7);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(6.0, 2.0, 0.05), new THREE.MeshBasicMaterial({color: '#bfe1ef', transparent: true, opacity: 0.45})); add(gl, 0, 1.4, -2.85);
+    add(sign('HALTE', 1.6, 0.4, {bg: '#2f6db3', fg: '#fff6dc', w: 500, h: 120, font: 'bold 90px Arial', border: false}), -1.6, 2.62, -0.48);
+    add(sign('RUTE 1  BLOK M - KOTA', 1.8, 0.9, {bg: '#f2f0e6', fg: '#2f6db3', w: 520, h: 260, font: 'bold 46px Arial'}), 2.2, 1.6, -2.8);
+    add(P.bench(), -0.6, 0.2, -2.2);
+    for (let i = 0; i < 3; i++) { const c = addChar({palette: ['clerk', 'pink', 'kaos'][i], hat: 'none', hijab: i === 1 ? '#c43d32' : null, seed: 2550 + i}, ox - 1.3 + i * 0.7, 0.7, -2.1); c.userData.pose = {sit: true}; c.position.y = 0.7; if (i !== 1) { const ph = O.selfiePhone(); ph.position.set(0.085, -0.45, 0.05); c.userData.armR.add(ph); c.userData.armR.rotation.z = 0.9; } }
+    for (let i = 0; i < 2; i++) { const c = addChar({palette: ['teal', 'batik'][i], hat: 'none', seed: 2556 + i}, ox + 1.4 + i * 0.6, 0.2, -1.4); O.dress(c, {kresek: true}); }
+    add(P.bus('#2f6db3'), -7.0, 0.05, 1.3);
+  }
+  if (!sepi && !spbu && !CUSTOM.includes(key)) {
   const [label, c1, c2] = SHOPS[key];
   add(box(9, 4.2, 5, '#f2f0e6', {thick: 0.02}), 0, 2.1, -5.8);
   add(box(9.2, 0.9, 0.3, c1, {thick: 0.015}), 0, 3.7, -3.2);
@@ -100,7 +166,7 @@ export function build(ctx) {
     if (kampung) add(box(6.4, 0.2, 1.4, ['#c43d32', '#2f6db3', '#4f8a4a'][i % 3], {thick: 0.01}), x, 2.7, -3.4);
     else for (let fy = 1.6; fy < h - 0.8; fy += 1.6) add(box(5.2, 0.7, 0.06, night ? '#ffe9b0' : '#cfe3ef', {thick: 0.004, edges: false}), x, fy, -3.68);
   }
-  if (!sepi) for (let i = -8; i <= 8; i++) { const h = kampung ? 3.5 : 7 + ((i * 5 + 20) % 4) * 3; add(box(5.8, h, 4, cols[(i + 9) % 5], {thick: 0.02}), i * 6.6, h / 2, 14); }
+  if (!sepi) for (let i = -8; i <= 8; i++) { const h = kampung ? 3.5 : 7 + ((i * 5 + 20) % 4) * 3; const bb = add(box(5.8, h, 4, cols[(i + 9) % 5], {thick: 0.02}), i * 6.6, h / 2, 14); bb.traverse((o) => { o.castShadow = false; }); }   // behind the camera: must not throw the whole road into shadow
   // Jakarta icon
   if (params.ikon === 'monas') { const m = new THREE.Group(); m.add(box(6, 2, 6, '#e8e2d0', {y: 1}), cyl(0.6, 1.4, 24, '#f2f0e6', {y: 14, seg: 12}), cyl(1.1, 0.6, 2, '#e6c45a', {y: 27, seg: 12})); m.add(new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 10), new THREE.MeshBasicMaterial({color: '#ffd24a', toneMapped: false}))); m.children[3].position.y = 29.2; add(m, -14, 0, -70); }
   let krl = null;
@@ -119,7 +185,7 @@ export function build(ctx) {
   for (let i = 0; i < (macet ? 14 : 7); i++) {
     const lane = (i % 2 || spbu) ? 3.3 : 1.3; const x = -30 + i * (macet ? 4.6 : 9) + r() * 2;
     const kind = i % 5 === 0 ? P.angkot('#2f9e8f') : i % 7 === 3 ? P.bus('#2f6db3') : P.car(carCol[i % carCol.length]);
-    kind.rotation.y = lane > 2 ? Math.PI : 0; add(kind, x, 0.05, lane); traffic.push({o: kind, x0: x, lane, v: (lane > 2 ? -1 : 1) * (macet ? 0.4 : 5 + r() * 3)});
+    kind.rotation.y = lane > 2 ? Math.PI : 0; add(kind, x, 0.05, lane); traffic.push({o: kind, big: i % 7 === 3, x0: x, lane, v: (lane > 2 ? -1 : 1) * (macet ? 0.4 : 5 + r() * 3)});
   }
   for (let i = 0; i < (macet ? 8 : 4); i++) { const lane = 2.3 + (i % 2) * 2.0, back = lane > 3; const m = P.scooter(['#c43d32', '#2f6db3', '#2b2b2e', '#2f9e4f'][i % 4]); m.scale.setScalar(0.9); m.rotation.y = back ? Math.PI : 0; add(m, -22 + i * 6 + r() * 2, 0.05, lane); m.rotation.y = back ? Math.PI : 0; const rd = addChar({palette: ['kaos', 'ojol', 'navy', 'teal'][i % 4], hat: i % 2 ? 'helm' : 'cap', seed: 2320 + i}, 0, 0.3, 0); rd.scale.setScalar(0.85); rd.userData.pose = {sit: true}; traffic.push({o: m, rider: rd, x0: m.position.x - ox, lane, v: (back ? -1 : 1) * (macet ? 0.3 : 6), moto: true}); }
   for (const x of [-16, 0.5, 16]) G.add(lampPost(ox + x, 2.6, -0.2));
@@ -145,14 +211,14 @@ export function build(ctx) {
     const camZ = o && o.cam ? o.cam.position.z : 99;
     for (const q of traffic) {
       // never let a car/bus drive between the camera and the people when filming the shop side
-      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 2.2); /* a bus is 2.5 m wide: keep the camera out of it */ if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
+      q.o.visible = !(camZ < 5.2 && q.lane < camZ + 2.2); /* a bus is 2.5 m wide: keep the camera out of it */ if (q.rider) q.rider.visible = q.o.visible; let x = q.x0 + q.v * (red && !macet ? Math.min(t, 1) : t); x = ((x + 60) % 120 + 120) % 120 - 60; q.o.position.set(ox + x, 0.05 + jolt, q.lane); if (q.big && camZ > 8 && Math.abs(x - (o.cam.position.x - ox)) < 10) q.o.visible = false;   /* a bus must not cover a wide shot */ if (q.rider) q.rider.position.set(ox + x - 0.2 * Math.sign(q.v), 0.3 + jolt + Math.sin(t * 13 + q.x0) * 0.006, q.lane + 0.02); if (q.moto) q.o.userData.wheels.forEach((w) => { w.rotation.z = -(x * Math.sign(q.v)) / 0.29; }); }
     for (const q of queue) { const dx = q.creep ? Math.min(0.5, Math.max(0, (t % 6) - 3) * 0.25) : 0; q.o.position.set(ox + q.x0 + dx, q.o.position.y, q.z); if (q.rd) { q.rd.position.set(ox + q.x0 + dx - 0.18, q.o.position.y + 0.25 + Math.sin(t * 2 + q.x0) * 0.004, q.z + 0.02); q.rd.visible = !(camZ < q.z + 0.4); } q.o.visible = !(camZ < q.z + 0.4); }
     if (krl) { const k = since('krl_lewat', t); krl.position.x = ox + (k !== null ? -80 + (t - k) * 22 : -80 + ((t * 6) % 160)); }
     AT.update(t); if (jem) jem.userData.update(t); if (stm) stm(t); if (walk && o && o.cam) walk(t, o.cam.position);
     kucing.userData.tail.rotation.z = 0.6 + Math.sin(t * 3) * 0.3;
   };
   const focus = {
-    luas: {p: [ox + 4, 4.5, 15.5], l: [ox, 2, -3]},
+    luas: {p: [ox + 4, 4.8, 11.4], l: [ox, 1.8, -3]},
     jalan: {p: [ox - 0.2, 1.95, 10.2], l: [ox + 0.2, 1.3, 5.8]},
     motor: {p: [ox - 0.1, 1.65, 9.9], l: [ox + 0.15, 1.35, 5.8]},
     toko: {p: [ox + 1.0, 2.0, 4.6], l: [ox, 1.8, -3]},
@@ -165,7 +231,7 @@ export function build(ctx) {
     focus.jalan = {p: [ox - 3.2, 2.3, 5.0], l: [ox + 0.6, 1.2, 0.0]};
     focus.motor = {p: [ox - 0.9, 1.6, 4.4], l: [ox - 0.1, 1.2, 0.2]};
     focus.toko = {p: [ox - 3.0, 2.6, 6.8], l: [ox + 0.5, 2.0, -3.0]};
-    focus.luas = {p: [ox - 9, 6.5, 16], l: [ox - 2, 1.6, -2]};
+    focus.luas = {p: [ox - 8, 5.5, 11.4], l: [ox - 2, 1.4, -2]};
   }
   const SP = spbu ? {jalan: {x: ox + 1.4, z: 2.0, y: 0.05, w: 2.6, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 0.7}}, motor: {x: ox + 1.2, z: 2.0, y: 0.05, w: 2.4, run: [1, 0, 0], dimas: {x: ox - 0.4, z: 0.7}}, luas: {x: ox + 0.4, z: 2.0, y: 0.05, w: 3, dimas: {x: ox - 0.4, z: 0.7}}} : {};
   return {focus, update, light: () => (night ? {preset: 'malam', pt: {c: '#ffd9a0', i: 6, pos: [ox, 3.2, 0], d: 14}} : skyLight(params.time, lightWeather(W))),
