@@ -5,7 +5,7 @@
  "shots": [
   {
    "key": "hook",
-   "text": "Episode delapan belas. Antrean pom bensin mengular panjang sampai meluber ke jalan raya.",
+   "text": "Antrean SPBU udah kayak antre konser, ngular sampai ke jalan.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -55,7 +55,7 @@
   },
   {
    "key": "awal",
-   "text": "Tiba-tiba orderan lumayan masuk, tapi jarum bensin Dimas sudah merah kedip-kedip.",
+   "text": "Pas giliran Dimas tinggal dua motor lagi, masuk orderan tiga puluh lima ribu. Customer-nya minta cepet.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -103,14 +103,14 @@
    "bubbles": [
     {
      "who": "dimas",
-     "text": "Aduh, ngenes!",
+     "text": "Ayo dong, maju...",
      "at": 10.0
     }
    ]
   },
   {
    "key": "masalah",
-   "text": "Hujan gerimis mulai turun, lalu seorang kakek renta terlihat mendorong motor tuanya yang mogok.",
+   "text": "Eh, di depan ada kakek-kakek dorong motor tua. Mogok, kehabisan bensin.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -158,7 +158,7 @@
   },
   {
    "key": "parah",
-   "text": "Kakek itu cuma bawa uang receh basah lima ribu rupiah, padahal antrean di belakang terus mengklakson.",
+   "text": "Kakeknya cuma pegang receh lima ribu, motor di belakang udah pada ngklakson.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -178,7 +178,7 @@
    "events": [
     {
      "type": "klakson",
-     "at": 14.0
+     "at": 10
     }
    ],
    "signs": [],
@@ -194,19 +194,19 @@
     "baju": "jashujan",
     "muatan": "kardus"
    },
-   "headline": "UANG TIDAK CUKUP",
+   "headline": "CUMA RECEH",
    "place": "SPBU Jalan Panjang",
    "bubbles": [
     {
      "who": "semua",
      "text": "Woy maju woy!",
-     "at": 15.0
+     "at": 10
     }
    ]
   },
   {
    "key": "tebak",
-   "text": "Menurut kalian, Dimas harus isi bensin sendiri demi orderan, atau bantu si kakek dulu?",
+   "text": "Kalau kalian jadi Dimas: kejar orderan, atau tolongin kakeknya dulu?",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -255,7 +255,7 @@
   },
   {
    "key": "puncak",
-   "text": "Dimas memilih bayarin bensin si kakek sampai penuh hingga sang kakek menangis haru memeluknya.",
+   "text": "Dimas kasih giliran ke kakek, terus nombokin bensinnya tiga puluh ribu.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "sore",
@@ -275,14 +275,14 @@
    "events": [
     {
      "type": "zoom",
-     "at": 11.0
+     "at": 9
     }
    ],
    "signs": [],
    "people": {
     "type": "kakek",
     "count": 1,
-    "action": "nangis",
+    "action": "salaman",
     "where": null
    },
    "kenalan": {
@@ -295,19 +295,19 @@
     "baju": "jashujan",
     "muatan": "kardus"
    },
-   "headline": "HATI YANG TULUS",
+   "headline": "NOMBOKIN BENSIN",
    "place": "SPBU Jalan Panjang",
    "bubbles": [
     {
      "who": "orang",
-     "text": "Terima kasih anak baik...",
-     "at": 12.0
+     "text": "Makasih ya, Nak",
+     "at": 8
     }
    ]
   },
   {
    "key": "hasil",
-   "text": "Ajaibnya, pelanggan apartemen justru kagum dan memberi tip besar karena Dimas jujur bercerita.",
+   "text": "Telat sepuluh menit, Dimas ngaku jujur ke customer. Eh, customer-nya malah ngasih tip lima puluh ribu.",
    "scene": "jalan_jakarta",
    "params": {
     "time": "malam",
@@ -344,20 +344,20 @@
     "baju": "ojol",
     "muatan": "kardus"
    },
-   "headline": "TIP LUAR BIASA",
+   "headline": "DAPET TIP",
    "place": "Apartemen Melati",
-   "money": "+ Rp 55.000",
+   "money": "+ Rp 50.000",
    "bubbles": [
     {
      "who": "orang",
-     "text": "Buat abang hebat!",
+     "text": "Makasih udah jujur, Bang!",
      "at": 9.0
     }
    ]
   },
   {
    "key": "tabungan",
-   "text": "Pemasukan bersih hari ini lima puluh lima ribu rupiah. Tabungan Dimas bertambah jadi lima ratus dua puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya?",
+   "text": "Hari ini bersih lima puluh lima ribu. Tabungan Dimas jadi lima ratus dua puluh ribu.",
    "scene": "kos",
    "params": {
     "time": "malam",
@@ -375,7 +375,7 @@
    "events": [
     {
      "type": "celengan",
-     "at": 14.0
+     "at": 13
     }
    ],
    "signs": [],
@@ -385,18 +385,18 @@
     "baju": "kaos",
     "muatan": "kardus"
    },
-   "headline": "TABUNGAN MELEJIT",
+   "headline": "NOMBOK TAPI UNTUNG",
    "bubbles": [
     {
      "who": "dimas",
-     "text": "Alhamdulillah ya Allah!",
+     "text": "Nombok, tapi untung!",
      "at": 12.0
     }
    ]
   },
   {
    "key": "tutup",
-   "text": "Target musim tercapai sepuluh koma empat persen, tapi di luar gang, pria berjaket hitam tampak memotret motor Dimas. Part dua besok: Kenapa motor Dimas terus difoto?",
+   "text": "Tapi pas pulang, ada cowok jaket hitam motretin motor Dimas dari ujung gang. Part dua besok: kenapa motor Dimas difoto?",
    "scene": "gang",
    "params": {
     "time": "malam",
@@ -444,14 +444,14 @@
   "text": ""
  },
  "captions": {
-  "tiktok": "Niat nolong kakek malah dapet rezeki tak terduga, tapi siapa yang ngintip motor Dimas? Komen tebakan kalian! #DimasNarik Episode 18",
-  "instagram": "Ketulusan Dimas dibalas kontan saat antre bensin, tapi bayangan misterius mulai mengintai di balik gang. #DimasNarik Episode 18",
-  "youtube_title": "Dimas Rela Bensin Habis Demi Kakek Tua #shorts",
-  "youtube_description": "Episode 18 Dimas Narik: Antrean pom bensin mengular panjang, tapi Dimas memilih mengalah demi kakek yang motornya mogok. Siapa pria misterius yang memotret motor Dimas?"
+  "tiktok": "Antre bensin, tinggal dua motor lagi... terus ada kakek dorong motor mogok. Kalian pilih apa? Tebak di komentar, besok part 2! #DimasNarik Episode 18",
+  "instagram": "Nombok bensin kakek, malah dapet tip. Tapi siapa yang motretin motor Dimas? #DimasNarik Episode 18",
+  "youtube_title": "Nombokin Bensin Kakek, Eh Malah Dapet Tip #shorts",
+  "youtube_description": "Episode 18 Dimas Narik: antre bensin, tinggal dua motor lagi, tiba-tiba ada kakek yang motornya mogok. Dimas pilih kejar orderan atau nolong? Lalu siapa cowok jaket hitam yang motretin motor Dimas?"
  },
  "thumbnail": {
   "shot": "puncak",
-  "title": "ANTRE|BENSIN|HARU",
+  "title": "NOMBOKIN|BENSIN|KAKEK",
   "hl": 2,
   "sub": "Part 1"
  },
@@ -465,7 +465,7 @@
   "cliff": "Kenapa motor Dimas terus difoto?",
   "part": 1
  },
- "note": "antre bensin haru bantu kakek tip lima puluh lima ribu",
+ "note": "antre bensin, bantu kakek, tip lima puluh ribu",
  "sheet": {
   "row": 19,
   "episode": 18

@@ -173,7 +173,7 @@ Lanjutkan konflik "{k['judul']}" (lawan/misteri: {k.get('lawan') or '-'}).
 Ringkasan part sebelumnya: {k.get('ringkasan') or '-'}
 Pertanyaan yang menggantung kemarin: {k.get('cliff') or '-'}
 {common}
-- Shot 1: setelah "Episode {n}." ingatkan kejadian kemarin dalam satu kalimat dengan suasana "kilas_balik", lalu jawab sebagian pertanyaan kemarin.
+- Shot 1: ingatkan kejadian kemarin dalam satu kalimat dengan suasana "kilas_balik", lalu jawab sebagian pertanyaan kemarin.
 - {'Selesaikan konflik di episode ini dengan twist yang memuaskan (selesai true, cliff kosong), lalu kembali ke misi tabungan.' if tutup else 'Naikkan ketegangan dan ungkap jawaban kemarin. Boleh SELESAI di part ini (selesai true) kalau sudah pas; kalau belum, tutup dengan cliff baru (selesai false).'}
 """
 
@@ -181,15 +181,15 @@ Pertanyaan yang menggantung kemarin: {k.get('cliff') or '-'}
 def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik=None, extra=''):
     cat = CATALOG
     n = ep['n']
-    tone = 'KOMEDI (puncak lucu, momen haru kecil menjelang akhir)' if n % 2 else 'HARU (puncak menyentuh, tetap ada satu momen lucu di tengah)'
+    tone = 'KOMEDI (puncak lucu, momen hangat kecil menjelang akhir)' if n % 2 else 'HANGAT (puncak menyentuh tapi wajar, tanpa drama; tetap ada satu momen lucu di tengah)'
     fixed = ''
     if fixed_texts:
         fixed = 'SUARA SUDAH DIREKAM. Pakai PERSIS kalimat berikut sebagai field text, satu baris = satu shot, urutan sama, jangan ubah satu huruf pun; tugasmu hanya merancang adegan untuk tiap baris:\n' + '\n'.join(f'{i + 1}. {t}' for i, t in enumerate(fixed_texts)) + '\n'
     fb = ('PERBAIKI MASALAH BERIKUT DARI VERSI SEBELUMNYA:\n' + feedback + '\n') if feedback else ''
     example = {"title": "BAN BOCOR LAGI", "note": "ban bocor, tip dua puluh ribu",
                "shots": [
-                   {"key": "buka", "headline": "BAN BOCOR LAGI", "place": "Stasiun Manggarai", "order": None, "hp": None, "text": "Episode tiga belas. Habis disuruh balik besok, pagi ini Dimas narik lagi dengan semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
-                   {"key": "tabungan", "headline": "REZEKI NYANGKUT", "money": "+ Rp 72.000", "text": "Hari ini dapat tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Rezeki nggak ke mana... tapi ke mana ya?", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [], "mood": "hangat", "sfx": ["ding"]}],
+                   {"key": "buka", "headline": "BAN BOCOR LAGI", "place": "Stasiun Manggarai", "order": None, "hp": None, "text": "Habis disuruh balik besok, pagi ini Dimas narik lagi, semangat.", "scene": "jalan_jakarta", "params": {"time": "pagi", "weather": "cerah", "lingkungan": "kota", "toko": "stasiun", "ikon": "krl", "macet": True}, "focus": "motor", "motion": "push", "dimas": {"action": "motor", "baju": "ojol"}, "people": {"type": "warga", "count": 0}, "events": [{"type": "klakson", "at": 6}], "bubbles": [{"who": "dimas", "text": "Gas, rezeki!", "at": 9}], "signs": [], "mood": "lucu", "sfx": ["klakson"]},
+                   {"key": "tabungan", "headline": "REZEKI NYANGKUT", "money": "+ Rp 72.000", "text": "Hari ini bersih tujuh puluh dua ribu. Tabungan Dimas jadi satu juta dua ratus ribu. Lumayan, buat ganti ban.", "scene": "kos", "params": {"time": "malam", "warna": "krem", "tabungan": "Rp 1.200.000", "board": "SEMANGAT DIMAS"}, "focus": "celengan", "motion": "push", "dimas": {"action": "senang", "where": "celengan", "baju": "kaos"}, "events": [{"type": "celengan", "at": 3}], "bubbles": [], "signs": [], "mood": "hangat", "sfx": ["ding"]}],
                "captions": {"tiktok": "Ban bocor pas lagi rame orderan... besok Dimas ketemu siapa? #DimasNarik Episode 13", "instagram": "...", "youtube_title": "Ban Bocor Pas Rame Orderan #shorts", "youtube_description": "..."},
                "thumbnail": {"shot": "buka", "title": "BAN|BOCOR|LAGI", "hl": 2, "sub": "Episode 13"},
                "konflik": {"judul": "Opang Penguasa Stasiun", "lawan": "Bang Codet (opang)", "selesai": False, "cliff": "Siapa yang lapor Bang Codet?"}}
@@ -198,14 +198,14 @@ def compose_harian(ep, arc, feedback='', fixed_texts=None, comment=None, konflik
         cm = f'''== KOMENTAR PENONTON YANG DIPILIH (tebakan untuk cliffhanger kemarin) ==
 Kemarin episode ditutup dengan pertanyaan "{konflik.get('cliff') or '-'}" dan penonton diminta menebak. Penonton @{comment['akun']} menebak:
 "{comment['text']}"
-- Komentar ini tampil di layar pada shot 1. Setelah "Episode {n}.", narator menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan tebakannya, mis. "Kata Rina, pasti tukang parkir yang lapor. Bener nggak ya?"
+- Komentar ini tampil di layar pada shot 1. Shot 1: narator langsung menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan tebakannya, mis. "Kata Rina, pasti tukang parkir yang lapor. Bener nggak ya?"
 - Jawab tebakan itu di dalam cerita: boleh benar, boleh meleset dengan twist yang lucu. Jangan mengejek akun penonton. Kalau isinya kasar/SARA/politik, ambil ide umumnya saja.
 '''
     elif comment:
         cm = f'''== KOMENTAR PENONTON YANG DIPILIH (WAJIB jadi penggerak cerita) ==
 Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, nanti Dimas ke sana!". Penonton @{comment['akun']} menjawab:
 "{comment['text']}"
-- Komentar ini tampil di layar pada shot 1. Shot 1: setelah "Episode {n}." narator menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan sarannya, lalu Dimas berangkat ke sana. Contoh: "Kata Rina, coba narik di Stasiun Manggarai. Oke, Dimas meluncur!"
+- Komentar ini tampil di layar pada shot 1. Shot 1: narator langsung menyebut nama akunnya (tanpa @, tulis seperti diucapkan) dan sarannya, lalu Dimas berangkat ke sana. Contoh: "Kata Rina, coba narik di Stasiun Manggarai. Oke, Dimas meluncur!"
 - Sebagian besar cerita terjadi di tempat/situasi yang disarankan komentar itu (pilih scene + params yang paling cocok, isi field place dengan nama tempatnya), tetap dalam misi utama: mengumpulkan tabungan menuju target.
 - Ide komentar diwujudkan apa adanya kalau aman; kalau berbahaya/kasar/SARA/politik, ambil tempat atau ide umumnya saja dan haluskan. Jangan mengejek akun penonton.
 '''
@@ -232,16 +232,25 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 {extra}
 {fixed}{fb}
 == STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
-1. Hook — headline = judul episode. text dibuka "Episode {n}." lalu langsung menyambung teaser episode sebelumnya.
+1. Hook — headline = judul episode. text LANGSUNG masuk ke situasi yang bikin penasaran (JANGAN dibuka "Episode {n}.": nomor episode sudah tampil di layar), sambil nyambung ke episode sebelumnya kalau ada.
 2. Awal Cerita — tempat kejadian, pemasukan/order awal (boleh pakai kartu "order").
 3. Masalah Muncul — pemicu masalah terlihat (tokoh lain, notifikasi HP, cuaca).
 4. Makin Parah — lokasi berbeda dari shot 3.
 5. Usaha Dimas — Dimas melakukan sesuatu yang jujur.
 6. Puncak Cerita — momen paling lucu/apes + 1 PLOT TWIST tak terduga, headline paling heboh.
 7. Hasil Hari Ini — WAJIB field "money" berformat "+ Rp 72.000" atau "- Rp 10.000".
-8. Tabungan Naik/Turun — text menyebut saldo akhir dengan huruf + "Rezeki nggak ke mana... tapi ke mana ya?" (biasanya scene kos, params.tabungan = saldo akhir "Rp 1.200.000"). Bar tabungan di layar otomatis bergerak.
-9. Bersambung — progres target + kalimat yang menggantung (kalau konflik belum selesai: momen menegangkan yang memancing pertanyaan cliff). JANGAN tulis ajakan komentar atau "Part ... besok", sistem menambahkannya otomatis.
-Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen haru.
+8. Tabungan Naik/Turun — text menyebut pemasukan bersih dan saldo akhir dengan huruf (biasanya scene kos, params.tabungan = saldo akhir "Rp 1.200.000"). Boleh ditutup celetukan pendek yang NYAMBUNG dengan cerita hari ini; JANGAN pakai "Rezeki nggak ke mana... tapi ke mana ya?" atau celetukan yang sama tiap episode. Bar tabungan di layar otomatis bergerak.
+9. Bersambung — JANGAN sebut persen/progres target (bar di layar sudah menunjukkannya); satu kalimat yang menggantung (kalau konflik belum selesai: momen menegangkan yang memancing pertanyaan cliff). JANGAN tulis ajakan komentar atau "Part ... besok", sistem menambahkannya otomatis.
+Wajib minimal satu momen kocak (kaget/jatuh/zoom/krik/tepuk) DAN satu momen hangat kecil yang wajar (makasih, salaman, dikasih minum) — BUKAN nangis haru, peluk-pelukan, atau drama sinetron.
+
+== BIAR NGGAK BORING & MASUK AKAL (WAJIB) ==
+- Bahasa lisan anak Jakarta seperti orang cerita ke temen: "udah", "nggak", "pas", "eh", "terus", "malah", "kayak". Kalimat pendek, satu kejadian per kalimat.
+- DILARANG kata baku/sinetron: renta, haru, menangis haru, ajaibnya, tampak, terlihat, sang, hingga, demi, mengular, pemasukan bersih, rupiah. Tulis angka uang tanpa kata "rupiah".
+- Sebab-akibat harus jelas: setiap kejadian penting (dapat tip, kena marah, dapat order) diceritakan PENYEBABNYA di kalimat itu atau sebelumnya. Jangan ada lompatan "tiba-tiba kagum" tanpa ditunjukkan apa yang terjadi.
+- Hitungan uang HARUS cocok: ongkos order + tip − pengeluaran yang disebut di cerita = selisih saldo. Sebut angka-angkanya supaya penonton bisa ikut menghitung.
+- Konflik/misteri di shot 9 harus sudah dikenalkan sebelumnya di episode ini (tokoh/benda muncul sekilas di shot sebelumnya) atau lanjutan konflik kemarin — jangan muncul tiba-tiba tanpa petunjuk.
+- Pilih SATU keresahan utama dan kembangkan; jangan menumpuk banyak masalah (hujan + mogok + antre + uang kurang) dalam satu episode.
+- Hindari pola yang sama dengan episode-episode sebelumnya (lihat benang merah): variasikan tempat, tokoh, dan cara Dimas apes.
 
 == GAMBAR HARUS SAMA DENGAN KALIMAT (WAJIB) ==
 Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan menggambarkan persis kejadian di kalimatnya:

@@ -1,12 +1,12 @@
 # Caption Episode 18: ANTRE BENSIN
 
 ## TikTok
-Niat nolong kakek malah dapet rezeki tak terduga, tapi siapa yang ngintip motor Dimas? Komen tebakan kalian! #DimasNarik Episode 18
+Antre bensin, tinggal dua motor lagi... terus ada kakek dorong motor mogok. Kalian pilih apa? Tebak di komentar, besok part 2! #DimasNarik Episode 18
 
 ## Instagram Reels
-Ketulusan Dimas dibalas kontan saat antre bensin, tapi bayangan misterius mulai mengintai di balik gang. #DimasNarik Episode 18
+Nombok bensin kakek, malah dapet tip. Tapi siapa yang motretin motor Dimas? #DimasNarik Episode 18
 
 ## YouTube Shorts
-Judul: Dimas Rela Bensin Habis Demi Kakek Tua #shorts
+Judul: Nombokin Bensin Kakek, Eh Malah Dapet Tip #shorts
 
-Episode 18 Dimas Narik: Antrean pom bensin mengular panjang, tapi Dimas memilih mengalah demi kakek yang motornya mogok. Siapa pria misterius yang memotret motor Dimas?
+Episode 18 Dimas Narik: antre bensin, tinggal dua motor lagi, tiba-tiba ada kakek yang motornya mogok. Dimas pilih kejar orderan atau nolong? Lalu siapa cowok jaket hitam yang motretin motor Dimas?

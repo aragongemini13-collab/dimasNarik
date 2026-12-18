@@ -1,16 +1,16 @@
 # Episode 18: ANTRE BENSIN
 
 Tema: Antrean pom bensin mengular | Saldo Rp 465.000 → Rp 520.000
-Jumlah kata: 148
+Jumlah kata: 121
 
 | # | Narasi | Adegan | Dimas |
 |---|---|---|---|
-| 1 | Episode delapan belas. Antrean pom bensin mengular panjang sampai meluber ke jalan raya. | jalan_jakarta / jalan | ngetem |
-| 2 | Tiba-tiba orderan lumayan masuk, tapi jarum bensin Dimas sudah merah kedip-kedip. | jalan_jakarta / motor | panik |
-| 3 | Hujan gerimis mulai turun, lalu seorang kakek renta terlihat mendorong motor tuanya yang mogok. | jalan_jakarta / orang | melongo |
-| 4 | Kakek itu cuma bawa uang receh basah lima ribu rupiah, padahal antrean di belakang terus mengklakson. | jalan_jakarta / trotoar | diam |
-| 5 | Menurut kalian, Dimas harus isi bensin sendiri demi orderan, atau bantu si kakek dulu? | jalan_jakarta / motor | mikir |
-| 6 | Dimas memilih bayarin bensin si kakek sampai penuh hingga sang kakek menangis haru memeluknya. | jalan_jakarta / orang | salaman |
-| 7 | Ajaibnya, pelanggan apartemen justru kagum dan memberi tip besar karena Dimas jujur bercerita. | jalan_jakarta / trotoar | senang |
-| 8 | Pemasukan bersih hari ini lima puluh lima ribu rupiah. Tabungan Dimas bertambah jadi lima ratus dua puluh ribu rupiah. Rezeki nggak ke mana... tapi ke mana ya? | kos / celengan | syukur |
-| 9 | Target musim tercapai sepuluh koma empat persen, tapi di luar gang, pria berjaket hitam tampak memotret motor Dimas. Part dua besok: Kenapa motor Dimas terus difoto? | gang / gang | melongo |
+| 1 | Antrean SPBU udah kayak antre konser, ngular sampai ke jalan. | jalan_jakarta / jalan | ngetem |
+| 2 | Pas giliran Dimas tinggal dua motor lagi, masuk orderan tiga puluh lima ribu. Customer-nya minta cepet. | jalan_jakarta / motor | panik |
+| 3 | Eh, di depan ada kakek-kakek dorong motor tua. Mogok, kehabisan bensin. | jalan_jakarta / orang | melongo |
+| 4 | Kakeknya cuma pegang receh lima ribu, motor di belakang udah pada ngklakson. | jalan_jakarta / trotoar | diam |
+| 5 | Kalau kalian jadi Dimas: kejar orderan, atau tolongin kakeknya dulu? | jalan_jakarta / motor | mikir |
+| 6 | Dimas kasih giliran ke kakek, terus nombokin bensinnya tiga puluh ribu. | jalan_jakarta / orang | salaman |
+| 7 | Telat sepuluh menit, Dimas ngaku jujur ke customer. Eh, customer-nya malah ngasih tip lima puluh ribu. | jalan_jakarta / trotoar | senang |
+| 8 | Hari ini bersih lima puluh lima ribu. Tabungan Dimas jadi lima ratus dua puluh ribu. | kos / celengan | syukur |
+| 9 | Tapi pas pulang, ada cowok jaket hitam motretin motor Dimas dari ujung gang. Part dua besok: kenapa motor Dimas difoto? | gang / gang | melongo |

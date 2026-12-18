@@ -134,10 +134,10 @@ def terbilang(x):
     return f'{terbilang(x // 1000)} ribu' + (f' {terbilang(x % 1000)}' if x % 1000 else '')
 
 def fix_episode_wording(ep):
-    """opening line always says the real episode number from the Sheet (never left to Gemini)"""
+    """the episode number is shown on screen (badge), never read aloud: strip any spoken "Episode N." opener"""
     s0 = ep['shots'][0]; before = len(words(s0['text']))
     t = re.sub(r'^\s*(episode|eps?\.?|hari ke-?)\s*[^.!?,]*[.!?,]\s*', '', s0['text'].strip(), flags=re.I)
-    s0['text'] = f'Episode {terbilang(n)}. ' + t
+    s0['text'] = t[:1].upper() + t[1:]   # nomor episode hanya di layar (badge), tidak dibacakan
     delta = len(words(s0['text'])) - before   # keep word-synced events/bubbles/signs on the same words
     for k in ('events', 'bubbles', 'signs'):
         for e in s0.get(k) or []:
