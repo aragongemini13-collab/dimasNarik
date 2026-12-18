@@ -99,7 +99,7 @@ def zernio_accounts(key):
     return [a for a in (accs or []) if isinstance(a, dict)]
 
 
-def zernio(video_url, caps, title):
+def zernio(video_url, caps, title, cover_url=None):
     key = os.environ.get('ZERNIO_API_KEY')
     if not key:
         log('Zernio dilewati: secret ZERNIO_API_KEY belum diisi.')
@@ -121,8 +121,18 @@ def zernio(video_url, caps, title):
         if plat == 'tiktok':
             body['tiktokSettings'] = {'privacy_level': os.environ.get('TIKTOK_PRIVACY', 'PUBLIC_TO_EVERYONE'), 'allow_comment': True,
                                       'allow_duet': True, 'allow_stitch': True, 'content_preview_confirmed': True, 'express_consent_given': True}
+        if plat == 'tiktok' and cover_url:   # episode thumbnail (1080x1920, same ratio as the video) as TikTok cover
+            body['tiktokSettings']['video_cover_image_url'] = cover_url
         try:
-            r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+            try:
+                r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+            except RuntimeError as e:
+                if plat != 'tiktok' or not cover_url or str(e).startswith(('401', '403')):
+                    raise
+                log('Cover gambar ditolak, pakai frame detik ke-1 sebagai cover:', str(e)[:200])
+                body['tiktokSettings'].pop('video_cover_image_url', None)
+                body['tiktokSettings']['video_cover_timestamp_ms'] = 1000
+                r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
             post = r.get('post', r)
             st = ((post.get('platforms') or [{}])[0]).get('status') or post.get('status', 'terkirim')
             url = ((post.get('platforms') or [{}])[0]).get('platformPostUrl', '')
@@ -214,7 +224,7 @@ def main():
     posted = {}
     if not a.tanpa_zernio:
         try:
-            posted = zernio(assets[mp4], caps, rel.get('name', a.tag))   # permanent link: Zernio may fetch later if queued
+            posted = zernio(assets[mp4], caps, rel.get('name', a.tag), assets.get(thumb_name) if thumb_name else None)   # permanent link: Zernio may fetch later if queued
         except Exception as e:
             errors.append(str(e))
         if posted and os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
