@@ -175,7 +175,7 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
         except Exception as e:
             done[plat] = 'GAGAL'
             done.setdefault('_errors', []).append(f'Zernio {plat}: {e}')   # keep going: other platforms still get posted
-    if not done:
+    if not done and not accs:
         log('Zernio: belum ada akun terhubung. Hubungkan TikTok/Instagram/YouTube di dashboard zernio.com.')
     return done
 
