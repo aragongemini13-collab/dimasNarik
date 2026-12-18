@@ -270,7 +270,7 @@ def main():
             if os.environ.get('ZERNIO_API_KEY'):
                 posted = zernio(assets[mp4], caps, rel.get('name', a.tag), cover, only=only, skip=('youtube',) if yt_key else ())
                 errors += posted.pop('_errors', [])
-            if yt_key:
+            if yt_key and (not only or 'youtube' in only):
                 zr = zernio(assets[mp4], caps, rel.get('name', a.tag), cover, key=yt_key, only={'youtube'})
                 errors += [x.replace('Zernio', 'Zernio (key YouTube)') for x in zr.pop('_errors', [])]
                 posted.update(zr)

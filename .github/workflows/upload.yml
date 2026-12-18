@@ -15,6 +15,7 @@ on:
       telegram: {description: 'Kirim ke Telegram', type: boolean, default: true}
       instagram: {description: 'Posting ke Instagram Reels (via Meta)', type: boolean, default: true}
       zernio: {description: 'Posting ke TikTok/IG/YouTube via Zernio', type: boolean, default: true}
+      platform: {description: 'Batasi platform Zernio, mis. youtube atau tiktok,instagram (kosong = semua)', required: false, default: ''}
 permissions:
   contents: read
   issues: write
@@ -32,7 +33,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ZERNIO_YT_API_KEY: ${{ secrets.ZERNIO_YT_API_KEY }}
-          ZERNIO_PLATFORMS: ${{ vars.ZERNIO_PLATFORMS }}
+          ZERNIO_PLATFORMS: ${{ inputs.platform || vars.ZERNIO_PLATFORMS }}
           TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
