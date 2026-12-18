@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {toon, box, cyl, sign, paintTex, rng} from '../kit.js';
 import * as P from '../props.js';
+import * as O from '../ojol.js';
 import {skyLight} from './common.js';
 import {lightWeather} from './atmos.js';
 
@@ -40,7 +41,7 @@ export function build(ctx) {
   add(P.poster('JAGA JARAK\nAMAN', 1.2, 1.4, '#f2c12e'), 9.8, 2.0, 5.15, Math.PI); add(P.trashCan(), 4.9, 0.05, 2.0);
   // commuters waiting
   const pal = ['clerk', 'kaos', 'red', 'teal', 'navy', 'pink', 'official'];
-  for (let i = 0; i < 9; i++) { const c = addChar({palette: pal[i % pal.length], hijab: i % 3 === 1 ? ['#2f5d62', '#e88fb0', '#7a4f73'][i % 3] : undefined, hat: i % 4 === 0 ? 'cap' : 'none', glasses: i % 5 === 2, seed: 3110 + i}, ox - 11 + i * 2.6 + r(), 0.05, -0.6 - r() * 1.2); c.scale.setScalar(0.92); }
+  for (let i = 0; i < 18; i++) { const c = addChar({palette: pal[i % pal.length], hijab: i % 3 === 1 ? ['#2f5d62', '#e88fb0', '#7a4f73'][i % 3] : undefined, hat: i % 4 === 0 ? 'cap' : 'none', glasses: i % 5 === 2, seed: 3110 + i}, ox - 12 + i * 1.35 + r() * 0.5, 0.05, -0.5 - (i % 3) * 0.55 - r() * 0.3); c.scale.setScalar(0.92); if (i % 3 === 0) O.dress(c, {ransel: ['#2f5d9e', '#2b2b2e', '#c43d32'][i % 3]}); }   // rush-hour crowd, backpacks
   const update = (t) => {
     const k = since('kereta_datang', t); const ktt = k !== null ? Math.min(1, (t - k) / 3.0) : 1; const e = 1 - Math.pow(1 - ktt, 3);
     train.position.x = ox - 30 + (k !== null ? (1 - e) * -60 : 0);

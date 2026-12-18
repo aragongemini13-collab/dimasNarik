@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {toon, box, cyl, sign, paintTex} from '../kit.js';
 import * as P from '../props.js';
+import * as O from '../ojol.js';
 
 export function build(ctx) {
   const {ox, params, G, since} = ctx;
@@ -36,6 +37,19 @@ export function build(ctx) {
   add(cyl(0.2, 0.2, 0.5, '#8fd3ff', {seg: 12, thick: 0.004}), -3.9, 0.9, -3.4); add(box(0.5, 0.65, 0.5, '#e8e4dc'), -3.9, 0.33, -3.4);
   const door = box(1.0, 2.2, 0.08, '#8a5a3b'); add(door, 4.46, 1.1, 2.0, -Math.PI / 2);
   add(sign('KOS BU RATMI', 1.4, 0.3, {bg: '#fff4dc', w: 520, h: 112, font: 'bold 64px Arial'}), 4.4, 2.45, 2.0, -Math.PI / 2);
+  // lived-in clutter: clothesline with towel + shirts, rice cooker rack, instant-noodle boxes, shoe rack + sandals, bucket, food bag, clock, calendar, tikar, charger
+  add(box(0.02, 0.02, 3.2, '#d9d4c8', {thick: 0, edges: false}), -4.35, 2.55, -1.4); for (let i = 0; i < 4; i++) add(box(0.04, 0.6 - (i % 2) * 0.15, 0.55, ['#e0533d', '#f2f0e6', '#2f6db3', '#f2c12e'][i], {thick: 0.003}), -4.33, 2.22 + (i % 2) * 0.07, -2.6 + i * 0.75);
+  add(box(0.9, 1.2, 0.45, '#6b4a36', {thick: 0.006}), 2.4, 0.6, -3.55); add(box(0.9, 0.04, 0.45, '#8a5a3b', {thick: 0.002}), 2.4, 0.62, -3.55);
+  add(cyl(0.2, 0.2, 0.3, '#f6f2e6', {seg: 14, thick: 0.004}), 2.2, 1.36, -3.55); add(cyl(0.21, 0.21, 0.05, '#c43d32', {seg: 14, thick: 0.003}), 2.2, 1.53, -3.55); add(cyl(0.08, 0.08, 0.3, '#2f9e4f', {seg: 10, thick: 0.003}), 2.65, 1.36, -3.55);
+  for (let i = 0; i < 3; i++) add(box(0.5, 0.32, 0.35, '#c4793d', {thick: 0.004}), -2.0 + (i % 2) * 0.1, 0.2 + i * 0.32, -3.55); add(sign('MIE', 0.4, 0.18, {bg: '#f2c12e', fg: '#c43d32', w: 200, h: 90, font: 'bold 64px Arial', border: false}), -2.0, 0.85, -3.36);
+  add(box(1.2, 0.5, 0.35, '#8a5a3b', {thick: 0.004}), 3.9, 0.25, 0.9, -Math.PI / 2); for (let i = 0; i < 3; i++) add(box(0.26, 0.04, 0.12, ['#2f6db3', '#c43d32', '#2b2b2e'][i], {thick: 0.002, edges: false}), 3.75, 0.53, 0.5 + i * 0.35);
+  add(cyl(0.22, 0.17, 0.32, '#2f6db3', {seg: 12, thick: 0.004}), 3.8, 0.2, 3.2); add(cyl(0.08, 0.08, 0.2, '#f2c12e', {seg: 8, thick: 0.003}), 3.9, 0.45, 3.2);
+  const fb = O.foodBag('DIMAS'); fb.position.set(ox + 2.9, 0.25, -1.9); G.add(fb);
+  const clk = cyl(0.25, 0.25, 0.05, '#f6f2e6', {seg: 18, thick: 0.004}); clk.rotation.x = Math.PI / 2; add(clk, 0.4, 2.85, -3.95);
+  add(sign('DES 2026', 0.6, 0.8, {bg: '#ffffff', fg: '#c43d32', w: 220, h: 300, font: 'bold 50px Arial'}), -0.1, 2.0, -3.96);
+  add(box(2.4, 0.02, 1.6, '#c9a46a', {thick: 0, edges: false}), -0.6, 0.05, 0.2);
+  add(box(0.5, 0.1, 0.4, '#5f7f9f', {thick: 0.004}), -2.4, 0.42, -0.3); add(box(0.45, 0.08, 0.36, '#d98b6a', {thick: 0.004}), -2.4, 0.51, -0.3);   // folded clothes on the bed
+  const ph = O.selfiePhone(); ph.rotation.x = -Math.PI / 2; add(ph, -1.6, 0.06, -3.6); add(box(0.04, 0.02, 0.6, '#2b2b2e', {thick: 0, edges: false}), -1.6, 0.05, -3.8);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({color: '#fff1c0', toneMapped: false})); add(bulb, 0, 3.25, 0);
   const update = (t) => {
     blades.rotation.z = t * 14;

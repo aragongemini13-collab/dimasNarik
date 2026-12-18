@@ -31,6 +31,15 @@ export function build(ctx) {
   kabel(G, ox, -1.6, 1.6, -3.5, 5.6); kabel(G, ox, -1.6, 1.6, -12, 5.4);
   const kucing = cat('#d98b3a'); add(kucing, 0.9, 0.05, -1.0, -0.6); const kucing2 = cat('#2b2b2e'); add(kucing2, -1.2, 0.05, -9, 0.4);
   for (let i = 0; i < 2; i++) addChar({palette: ['gamis', 'kaos'][i], hijab: i === 0 ? '#e0533d' : null, gamis: i === 0, hat: i === 1 ? 'cap' : 'none', seed: 2520 + i}, ox - 0.9 + i * 1.8, 0.05, -6.5 - i * 3);
+  // everyday gang life: bapak ngopi on a bench, kids playing, gerobak sayur, buckets + galon by the doors, sandals, a tiny musholla sign, POS RONDA
+  add(box(1.4, 0.08, 0.4, '#8a5a3b', {thick: 0.004}), 1.25, 0.45, -13.5, Math.PI / 2); for (const dz of [-0.55, 0.55]) add(box(0.3, 0.42, 0.06, '#6b4a36', {thick: 0.003}), 1.25, 0.22, -13.5 + dz);
+  { const b = addChar({palette: 'batik', hat: 'peci', mustache: true, seed: 2545}, ox + 1.25, 0.45, -13.5); b.userData.pose = {sit: true}; b.position.y = 0.45; b.rotation.y = -Math.PI / 2; add(cyl(0.05, 0.04, 0.1, '#f6f2e6', {seg: 8, thick: 0.002}), 1.2, 0.55, -12.9); }
+  for (let i = 0; i < 2; i++) { const k = addChar({palette: ['red', 'teal'][i], hat: 'none', seed: 2547 + i}, ox - 0.5 + i * 0.7, 0.05, -16 - i * 0.4); k.scale.setScalar(0.6); }
+  { const gr = new THREE.Group(); gr.add(box(1.4, 0.7, 0.8, '#4f86b8', {y: 0.75, thick: 0.006}), box(1.5, 0.06, 0.9, '#c9a46a', {y: 1.12, thick: 0.003})); for (const dx of [-0.45, 0.45]) { const w = cyl(0.25, 0.25, 0.06, '#2b2b2e', {seg: 14}); w.rotation.x = Math.PI / 2; w.position.set(dx, 0.25, 0.42); gr.add(w); }
+    for (let k = 0; k < 8; k++) { const v = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), toon(['#6aa84f', '#e0533d', '#f08a2e', '#4f8a4a'][k % 4])); v.position.set(-0.55 + (k % 4) * 0.36, 1.22, -0.2 + Math.floor(k / 4) * 0.35); gr.add(v); }
+    add(gr, -0.6, 0.05, -19, Math.PI / 2 + 0.1); addChar({palette: 'kaos', hat: 'cap', mustache: true, seed: 2549}, ox - 0.4, 0.05, -20.2); }
+  for (let i = 0; i < 4; i++) { const sd = i % 2 ? 1 : -1, z = 4.5 - i * 4.4; add(cyl(0.2, 0.16, 0.34, ['#2f6db3', '#e0533d'][i % 2], {seg: 10, thick: 0.004}), sd * 1.35, 0.2, z + 1.5); if (i % 2) add(cyl(0.19, 0.19, 0.5, '#8fd3ff', {seg: 12, thick: 0.004}), sd * 1.35, 0.28, z + 2.0); add(box(0.12, 0.03, 0.26, '#c43d32', {thick: 0, edges: false}), sd * 1.25, 0.08, z + 0.7); }
+  add(sign('POS RONDA', 1.2, 0.3, {bg: '#2f9e4f', fg: '#fff4dc', w: 480, h: 120, font: 'bold 70px Arial'}), 1.55, 2.0, -9.0, -Math.PI / 2);
   const mlewat = P.motor('#2f9e4f'); add(mlewat, 0, 0.05, -30, Math.PI / 2); const rider = addChar({palette: 'ojol', hat: 'helm', seed: 2530}, ox, 0.4, -30); rider.scale.setScalar(0.9);
   const ns = nightSky(G, ox, 2540); ns.set(night);
   const AT = atmos(G, ox, W, {w: 10, d: 30, cz: -6, floodY: 0.22, floodW: 3.2, floodD: 40, since});

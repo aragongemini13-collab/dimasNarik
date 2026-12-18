@@ -116,7 +116,108 @@ export function build(ctx) {
     for (let i = 0; i < 2; i++) { const c = addChar({palette: ['teal', 'batik'][i], hat: 'none', seed: 2556 + i}, ox + 1.4 + i * 0.6, 0.2, -1.4); O.dress(c, {kresek: true}); }
     add(P.bus('#2f6db3'), -7.0, 0.05, 1.3);
   }
-  if (!sepi && !spbu && !CUSTOM.includes(key)) {
+  // ---- more real-world storefronts (each with its own shape, props and people) ----
+  const shell = (w, h, col, z = -5.8) => add(box(w, h, 5, col, {thick: 0.02}), 0, h / 2, z);
+  const board = (t, w, h, bg, fg, x, y, z = -3.15, font = 80) => add(sign(t, w, h, {bg, fg, w: Math.round(w * 300), h: Math.round(h * 300), font: `bold ${font}px Arial`, border: false}), x, y, z);
+  const shelfRow = (x0, n, y, z, w = 0.5) => { for (let i = 0; i < n; i++) add(box(w * 0.9, 0.22, 0.28, ['#e0533d', '#f2c12e', '#4f86b8', '#6aa84f', '#c47ac0', '#f2f0e6', '#f08a2e'][(i * 3 + Math.round(y * 10)) % 7], {thick: 0.003, edges: false}), x0 + i * w, y, z); };
+  const sitter = (pal, x, y, z, seed, extra = {}) => { const c = addChar({palette: pal, hat: 'none', seed, ...extra}, ox + x, y, z); c.userData.pose = {sit: true}; c.position.y = y; return c; };
+  const MORE = {
+    warteg: () => {   // open warung front: painted wall, glass food case with trays, long bench, people eating, menu board
+      shell(8, 3.6, '#7fb2a6'); add(box(8.2, 0.5, 0.2, '#2f6b5e', {thick: 0.006}), 0, 3.3, -3.2);
+      board('WARTEG BAHARI', 4.6, 0.6, '#f2c12e', '#2f6b5e', 0, 3.3, -3.05, 96);
+      add(box(7.2, 2.4, 0.06, '#3a3430', {thick: 0.004, edges: false}), 0, 1.4, -3.3);
+      add(box(3.4, 1.1, 0.8, '#d9c27a', {thick: 0.006}), -1.4, 0.75, -2.7); const gc = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.55, 0.8), new THREE.MeshBasicMaterial({color: '#cfe9f5', transparent: true, opacity: 0.4})); add(gc, -1.4, 1.58, -2.7);
+      for (let i = 0; i < 6; i++) add(box(0.48, 0.08, 0.5, ['#c4793d', '#6aa84f', '#e0533d', '#f2c12e', '#8a5a3b', '#f6f2e6'][i], {thick: 0.002}), -2.8 + i * 0.56, 1.36, -2.7);
+      add(box(2.6, 0.06, 0.7, '#8a5a3b', {thick: 0.004}), 2.2, 0.78, -2.5); add(box(2.6, 0.08, 0.35, '#6b4a36', {thick: 0.003}), 2.2, 0.48, -1.95);
+      for (let i = 0; i < 2; i++) { sitter(['kaos', 'ojol'][i], 1.6 + i * 1.0, 0.5, -1.85, 2600 + i); add(O.plate(), 1.6 + i * 1.0, 0.82, -2.35); }
+      board('NASI TELOR 10RB · ES TEH 4RB', 2.6, 0.5, '#f6f2e6', '#c43d32', 2.2, 2.2, -3.25, 44);
+      addChar({palette: 'kaos', hat: 'none', hijab: '#2f6b5e', seed: 2605}, ox - 1.4, 0.2, -3.0);   // ibu warteg behind the case
+    },
+    pasar: () => {   // market entrance: arch gate, tarp-covered stalls with veg crates, shoppers with kresek
+      add(box(0.6, 4.4, 0.6, '#c9b79a', {thick: 0.008}), -4.2, 2.2, -2.2); add(box(0.6, 4.4, 0.6, '#c9b79a', {thick: 0.008}), 4.2, 2.2, -2.2); add(box(9.2, 0.9, 0.7, '#c4793d', {thick: 0.008}), 0, 4.6, -2.2);
+      board('PASAR TRADISIONAL', 5.4, 0.6, '#c4793d', '#fff6dc', 0, 4.6, -1.84, 90);
+      shell(16, 3.2, '#b9a789', -8.5);
+      for (let i = 0; i < 3; i++) { const x = -2.6 + i * 2.6; add(box(2.3, 0.08, 1.8, ['#2f6db3', '#e0533d', '#e6c45a'][i], {thick: 0.004}), x, 2.3, -3.6); for (const dx of [-1.05, 1.05]) add(cyl(0.04, 0.04, 2.1, '#8a6a4a', {seg: 6, thick: 0.002}), x + dx, 1.25, -2.8);
+        add(box(2.0, 0.7, 0.9, '#a8835a', {thick: 0.005}), x, 0.55, -3.4); for (let k = 0; k < 6; k++) { const v = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), toon(['#6aa84f', '#e0533d', '#f08a2e', '#f2c12e', '#8fbf4a', '#c43d32'][(i * 2 + k) % 6])); v.position.set(ox + x - 0.75 + k * 0.3, 0.98, -3.3 + (k % 2) * 0.2); G.add(v); }
+        addChar({palette: ['kaos', 'batik', 'teal'][i], hat: 'none', hijab: i === 1 ? '#c4793d' : null, mustache: i === 2, seed: 2610 + i}, ox + x + 0.4, 0.2, -4.0); }
+      for (let i = 0; i < 2; i++) { const c = addChar({palette: ['pink', 'gamis'][i], hat: 'none', hijab: ['#e0533d', '#2f5d62'][i], seed: 2615 + i}, ox - 1 + i * 2.6, 0.2, -1.8); O.dress(c, {kresek: 2}); }
+    },
+    bengkel: () => {   // open garage: shutter up, tyre stack, oil shelf, bike on a stand, mechanic, banner
+      shell(8, 3.8, '#d9d4c8'); add(box(6.8, 2.8, 0.06, '#2e2b29', {thick: 0.004, edges: false}), 0, 1.5, -3.3); add(box(7.0, 0.7, 0.14, '#8d9196', {thick: 0.004}), 0, 3.2, -3.22);
+      board('BENGKEL MOTOR · OLI · SERVIS', 6.0, 0.55, '#2b2b2e', '#f2c12e', 0, 3.55, -3.12, 64);
+      for (let i = 0; i < 6; i++) add(cyl(0.36, 0.36, 0.14, '#1f1f24', {seg: 18, thick: 0.006}), -3.0, 0.3 + i * 0.15, -2.6);
+      add(box(1.6, 1.8, 0.4, '#7a7a7a', {thick: 0.004}), 2.8, 1.1, -3.0); for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 4; i++) add(cyl(0.09, 0.09, 0.26, ['#f2c12e', '#c43d32', '#2f6db3', '#2f9e4f'][(i + r2) % 4], {seg: 8, thick: 0.002}), 2.25 + i * 0.36, 0.55 + r2 * 0.55, -2.85);
+      const bk = P.scooter('#2f6db3'); add(bk, -0.6, 0.55, -2.4, 0.2); add(box(1.4, 0.35, 0.5, '#c43d32', {thick: 0.004}), -0.6, 0.38, -2.4);
+      const mk = addChar({palette: 'navy', hat: 'cap', mustache: true, skin: '#8f6542', seed: 2620}, ox + 0.5, 0.2, -2.1); mk.userData.pose = {sit: true}; mk.position.y = 0.2;
+      add(sign('GANTI OLI 50RB', 1.1, 1.4, {bg: '#f2c12e', fg: '#c43d32', w: 300, h: 380, font: 'bold 56px Arial'}), 1.6, 0.9, -1.6);
+    },
+    apotek: () => {   // clean white pharmacy: glowing green cross, counter, shelves of boxes, pharmacist in white
+      shell(8, 4, '#f6f6f2'); board('APOTEK SEHAT', 4.2, 0.6, '#2f9e4f', '#ffffff', -0.6, 3.5, -3.1, 96);
+      const cr = new THREE.Group(); cr.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.9, 0.1), new THREE.MeshBasicMaterial({color: '#3fe36a', toneMapped: false})), new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.1), new THREE.MeshBasicMaterial({color: '#3fe36a', toneMapped: false}))); add(cr, 3.2, 3.5, -3.0);
+      const gl = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.5, 0.06), new THREE.MeshBasicMaterial({color: night ? '#fff6d8' : '#e4f4f8'})); add(gl, 0, 1.5, -3.3);
+      for (let r2 = 0; r2 < 4; r2++) shelfRow(-3.2, 13, 0.7 + r2 * 0.5, -3.55, 0.5);
+      add(box(4.0, 1.0, 0.6, '#f2f0e6', {thick: 0.006}), 0.8, 0.7, -2.6); add(box(4.0, 0.08, 0.6, '#2f9e4f', {thick: 0.003}), 0.8, 1.22, -2.6);
+      addChar({palette: 'putih', hat: 'none', hijab: '#f2f0e6', seed: 2625}, ox + 0.8, 0.2, -3.1);
+    },
+    klinik: () => {   // small clinic: red cross, PENDAFTARAN counter, waiting bench with patients, poster
+      shell(8.5, 4, '#e9f0ee'); board('KLINIK PRATAMA', 4.4, 0.6, '#2f8f8a', '#ffffff', 0.4, 3.5, -3.1, 90);
+      add(box(0.9, 0.3, 0.1, '#c43d32', {thick: 0.002}), -3.4, 3.5, -3.05); add(box(0.3, 0.9, 0.1, '#c43d32', {thick: 0.002}), -3.4, 3.5, -3.05);
+      add(box(7.6, 2.5, 0.06, '#d8eef0', {thick: 0.004, edges: false}), 0, 1.45, -3.3); board('PENDAFTARAN', 1.8, 0.35, '#2f8f8a', '#ffffff', 2.4, 2.35, -3.25, 64);
+      add(box(2.4, 1.0, 0.6, '#f2f0e6', {thick: 0.006}), 2.4, 0.7, -2.9); add(P.bench(), -1.6, 0.2, -2.4);
+      for (let i = 0; i < 2; i++) sitter(['batik', 'pink'][i], -2.1 + i * 1.0, 0.7, -2.3, 2630 + i, {hijab: i ? '#7a4f73' : null});
+      add(sign('CUCI TANGAN PAKAI SABUN', 1.0, 1.2, {bg: '#f6f2e6', fg: '#2f8f8a', w: 280, h: 340, font: 'bold 40px Arial'}), -3.6, 1.6, -3.25);
+    },
+    sekolah: () => {   // school: iron fence + gate, flag pole, two-storey classrooms, students waiting for pickup, satpam
+      shell(14, 6.4, '#f2ede0', -8.5); for (let fl = 0; fl < 2; fl++) for (let i = 0; i < 5; i++) add(box(1.6, 1.2, 0.06, '#cfe3ef', {thick: 0.004}), -5 + i * 2.5, 1.6 + fl * 3, -5.97);
+      add(box(14.2, 0.3, 1.2, '#c43d32', {thick: 0.006}), 0, 3.2, -5.6);
+      board('SD NEGERI 01', 3.4, 0.6, '#2f6db3', '#ffffff', 0, 5.6, -5.95, 90);
+      for (let i = -9; i <= 9; i++) if (Math.abs(i) > 2) add(box(0.06, 1.6, 0.06, '#2f5d62', {thick: 0.002, edges: false}), i * 0.5, 1.0, -2.8); add(box(9.6, 0.08, 0.08, '#2f5d62', {thick: 0, edges: false}), 0, 1.75, -2.8);
+      add(cyl(0.04, 0.04, 6, '#c9ccd2', {seg: 8, thick: 0.002}), -3.6, 3.2, -4.2); add(box(1.0, 0.33, 0.02, '#c43d32', {thick: 0, edges: false}), -3.1, 5.9, -4.2); add(box(1.0, 0.33, 0.02, '#f6f6f2', {thick: 0, edges: false}), -3.1, 5.57, -4.2);
+      for (let i = 0; i < 4; i++) { const c = addChar({palette: 'putih', hat: 'none', hijab: i === 1 ? '#f6f6f2' : null, seed: 2640 + i}, ox - 0.9 + i * 0.6, 0.2, -2.2); c.scale.setScalar(0.72); O.dress(c, {ransel: ['#c43d32', '#2f6db3', '#e6c45a', '#6aa84f'][i]}); }
+      addChar({palette: 'navy', hat: 'cap', mustache: true, seed: 2645}, ox + 2.2, 0.2, -2.4);
+    },
+    mal: () => {   // mall: tall glass facade, big sign, lobby drop-off canopy, satpam, shoppers with bags
+      add(box(16, 9, 6, '#d9dde3', {thick: 0.02}), 0, 4.5, -7.0); for (let fl = 0; fl < 3; fl++) add(box(15, 2.0, 0.06, night ? '#ffe9b0' : '#a9cfe3', {thick: 0.004}), 0, 1.5 + fl * 2.6, -3.97);
+      board('GRAND MAL', 4.0, 1.0, '#7a4f73', '#ffffff', 0, 8.2, -3.95, 160);
+      add(box(7, 0.25, 3.2, '#f2f0e6', {thick: 0.008}), 0, 3.3, -2.4); for (const x of [-3.2, 3.2]) add(box(0.2, 3.1, 0.2, '#b8bcc0', {thick: 0.004}), x, 1.65, -0.9);
+      board('DROP OFF', 1.6, 0.35, '#2b2b2e', '#f2c12e', 0, 3.0, -0.78, 70); board('MIDNIGHT SALE 70%', 3.2, 0.5, '#c43d32', '#fff6dc', -4.8, 4.6, -3.92, 64);
+      const sp = addChar({palette: 'navy', hat: 'cap', seed: 2650}, ox + 2.6, 0.2, -1.6); sp.userData.armR.rotation.z = 0.6;
+      for (let i = 0; i < 3; i++) { const c = addChar({palette: ['pink', 'teal', 'putih'][i], hat: 'none', hijab: i === 0 ? '#c47ac0' : null, glasses: i === 2, seed: 2652 + i}, ox - 2.4 + i * 1.0, 0.2, -2.2); O.dress(c, {kresek: i === 1 ? 2 : 1}); }
+    },
+    kios: () => {   // pulsa kiosk: small booth, phone glass case, sachet/voucher strings, banner
+      shell(8, 3.4, '#e9e2d2'); add(box(3.2, 2.5, 1.6, '#e0533d', {thick: 0.008}), 1.4, 1.45, -2.6); add(box(3.6, 0.15, 2.0, '#c43d32', {thick: 0.004}), 1.4, 2.8, -2.4);
+      board('PULSA · KUOTA · TOKEN', 3.2, 0.45, '#2f6db3', '#ffffff', 1.4, 2.4, -1.75, 60);
+      const gc = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.6), new THREE.MeshBasicMaterial({color: '#d6eef7', transparent: true, opacity: 0.55})); add(gc, 1.4, 1.1, -1.75);
+      for (let i = 0; i < 5; i++) add(box(0.2, 0.36, 0.03, '#2b2b2e', {thick: 0.002}), 0.5 + i * 0.45, 1.05, -1.75);
+      for (let i = 0; i < 6; i++) add(box(0.08, 1.0, 0.02, ['#e0533d', '#f2c12e', '#2f6db3'][i % 3], {thick: 0, edges: false}), 0.0 + i * 0.5, 2.1, -1.68);
+      addChar({palette: 'kaos', hat: 'none', glasses: true, seed: 2660}, ox + 1.4, 0.2, -2.9);
+      board('SERVIS HP', 2.0, 0.45, '#f2c12e', '#c43d32', -2.5, 2.4, -3.25, 64);
+    },
+    kampus: () => {   // campus gate: arch with name, big building behind, students with backpacks, ojol pickup point
+      shell(16, 7, '#c9b79a', -9); for (let fl = 0; fl < 3; fl++) for (let i = 0; i < 6; i++) add(box(1.6, 1.1, 0.06, '#cfe3ef', {thick: 0.004}), -6 + i * 2.4, 1.6 + fl * 2, -6.47);
+      for (const x of [-3.6, 3.6]) add(box(0.8, 4.0, 0.8, '#b8a888', {thick: 0.01}), x, 2.0, -1.8); add(box(8.2, 0.9, 0.8, '#2f5d9e', {thick: 0.01}), 0, 4.3, -1.8);
+      board('UNIVERSITAS NUSANTARA', 6.4, 0.55, '#2f5d9e', '#fff6dc', 0, 4.3, -1.38, 80);
+      add(sign('TITIK JEMPUT OJOL', 1.6, 0.4, {bg: '#2f9e4f', fg: '#fff', w: 480, h: 120, font: 'bold 54px Arial'}), 4.6, 1.8, -0.9); add(box(0.08, 1.6, 0.08, '#555', {thick: 0.003}), 4.6, 0.9, -0.9);
+      for (let i = 0; i < 4; i++) { const c = addChar({palette: ['kaos', 'pink', 'teal', 'batik'][i], hat: i === 3 ? 'cap' : 'none', hijab: i === 1 ? '#2f5d62' : null, glasses: i === 2, seed: 2670 + i}, ox - 2.2 + i * 1.1, 0.2, -2.6 + (i % 2) * 0.4); O.dress(c, {ransel: ['#2f5d9e', '#c43d32', '#4f8a4a', '#2b2b2e'][i]}); }
+    },
+    rumah_sakit: () => {   // hospital: tall white block, red cross, IGD canopy, ambulance, wheelchair-ish props, people waiting
+      add(box(14, 9, 6, '#f2f0e6', {thick: 0.02}), 0, 4.5, -7.2); for (let fl = 0; fl < 3; fl++) for (let i = 0; i < 6; i++) add(box(1.5, 1.1, 0.06, '#cfe3ef', {thick: 0.004}), -5.5 + i * 2.2, 1.8 + fl * 2.5, -4.17);
+      board('RUMAH SAKIT SEHAT', 5.4, 0.8, '#f2f0e6', '#c43d32', 0, 8.0, -4.15, 110);
+      add(box(1.8, 0.6, 0.12, '#c43d32', {thick: 0.002}), -5.2, 7.9, -4.1); add(box(0.6, 1.8, 0.12, '#c43d32', {thick: 0.002}), -5.2, 7.9, -4.1);
+      add(box(6, 0.25, 3, '#c43d32', {thick: 0.008}), 2.2, 3.0, -2.6); board('IGD 24 JAM', 2.2, 0.5, '#c43d32', '#ffffff', 2.2, 2.7, -1.08, 90); for (const x of [-0.6, 5.0]) add(box(0.2, 2.9, 0.2, '#f2f0e6', {thick: 0.004}), x, 1.45, -1.3);
+      const amb = P.car('#f6f6f2'); add(amb, 2.2, 0.2, -2.6, 0); add(box(1.4, 0.14, 0.4, '#c43d32', {thick: 0.002}), 2.2, 1.85, -2.6); add(sign('AMBULANS', 1.6, 0.3, {bg: '#f6f6f2', fg: '#c43d32', w: 500, h: 90, font: 'bold 64px Arial', border: false}), 2.2, 1.1, -1.68);
+      for (let i = 0; i < 2; i++) addChar({palette: ['putih', 'batik'][i], hat: 'none', hijab: i ? '#2f5d62' : null, seed: 2680 + i}, ox - 2.4 + i * 0.9, 0.2, -2.0);
+    },
+    terminal: () => {   // bus terminal: long shelter roof, platform lanes, parked buses, calo + passengers with bags
+      add(box(18, 0.4, 6, '#4f8a4a', {thick: 0.01}), 0, 4.2, -4.2); for (let i = -4; i <= 4; i++) add(box(0.3, 4.0, 0.3, '#d9d4c8', {thick: 0.004}), i * 2.2, 2.0, -1.4);
+      board('TERMINAL BUS', 4.4, 0.7, '#4f8a4a', '#fff6dc', 0, 4.65, -1.15, 110);
+      add(P.bus(), -3.0, 0.05, -4.6); add(P.bus(), 6.2, 0.05, -4.6);
+      for (const [x, t] of [[-3.0, 'JALUR 3 · BOGOR'], [3.4, 'JALUR 5 · BANDUNG']]) add(sign(t, 2.0, 0.4, {bg: '#2b2b2e', fg: '#f2c12e', w: 600, h: 120, font: 'bold 64px Arial', border: false}), x, 3.2, -1.3);
+      for (let i = 0; i < 4; i++) { const c = addChar({palette: ['batik', 'kaos', 'gamis', 'navy'][i], hat: i === 3 ? 'cap' : 'none', hijab: i === 2 ? '#7a4f73' : null, mustache: i === 3, seed: 2690 + i}, ox - 1.8 + i * 1.0, 0.2, -1.9 + (i % 2) * 0.3); if (i < 3) O.dress(c, {tas: '#8a5a3b', ransel: i === 1 ? '#2f6db3' : undefined}); else c.userData.armR.rotation.z = 1.3; }
+    },
+  };
+  if (!sepi && MORE[key]) MORE[key]();
+  if (!sepi && !spbu && !CUSTOM.includes(key) && !MORE[key]) {
   const [label, c1, c2] = SHOPS[key];
   add(box(9, 4.2, 5, '#f2f0e6', {thick: 0.02}), 0, 2.1, -5.8);
   add(box(9.2, 0.9, 0.3, c1, {thick: 0.015}), 0, 3.7, -3.2);
@@ -221,7 +322,7 @@ export function build(ctx) {
     luas: {p: [ox + 4, 4.8, 11.4], l: [ox, 1.8, -3]},
     jalan: {p: [ox - 0.2, 1.95, 10.2], l: [ox + 0.2, 1.3, 5.8]},
     motor: {p: [ox - 0.1, 1.65, 9.9], l: [ox + 0.15, 1.35, 5.8]},
-    toko: {p: [ox + 1.0, 2.0, 4.6], l: [ox, 1.8, -3]},
+    toko: {p: [ox + 0.9, 2.3, 4.2], l: [ox, 2.0, -3]},
     trotoar: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},
     orang: {p: [ox + 0.6, 1.75, 2.4], l: [ox + 0.2, 1.5, -1.4]},
     langit: {p: [ox, 2, 10], l: [ox - 6, 12, -60]},
