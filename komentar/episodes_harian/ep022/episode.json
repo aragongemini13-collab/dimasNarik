@@ -1,0 +1,459 @@
+{
+ "ep": 22,
+ "title": "ULANG TAHUN SARI",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Kemarin bikin hape retak, pagi ini Bang Bento tiba-tiba nyegat Dimas di stasiun.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson",
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "stop",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BANG BENTO NYAMPERIN",
+   "place": "Stasiun Manggarai",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, mau ribut?",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 22 · Part 3"
+  },
+  {
+   "key": "awal",
+   "text": "Eh... ternyata Bang Bento minta maaf, terus ngoper orderan jarak jauh delapan puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pan",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "melongo",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BUKAN MAU RIBUT",
+   "place": "Pangkalan Stasiun",
+   "order": {
+    "jemput": "Stasiun Manggarai",
+    "tujuan": "Perumahan Hijau",
+    "ongkos": "Rp 80.000",
+    "catatan": "Koper gede dan buru-buru",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Sorry kemarin, nih rezeki!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Sambil ngebonceng penumpang berjas, Dimas ingat hari ini Sari lagi ulang tahun.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "minimarket",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "cinta",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "main_hp",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "INGAT HARI SPESIAL",
+   "place": "Jalan Rasuna",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Kado apa ya?",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Sampai tujuan pas waktu, penumpangnya puas lalu ngasih tip dua puluh ribu.",
+   "scene": "perumahan",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "nama": "Perumahan Hijau Asri"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "diam",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP DUA PULUH RIBU",
+   "place": "Perumahan Hijau",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih ya mas!",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Bawa uang seratus ribu, Dimas mampir beli kue bolu mini lima puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "toko",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kasir",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BELI KUE KECIL",
+   "place": "Toko Kue Mawar",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Sari pasti suka!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Pas mau diserahin ke Sari, eh... Pak Harjo tiba-tiba nongol terus niup lilinnya!",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Gang Kenanga Tiga"
+   },
+   "focus": "orang",
+   "motion": "orbit",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 10.0,
+     "text": "Dimas, niat romantis malah kena prank mertua"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "sari",
+    "count": 1,
+    "action": "ketawa",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "SARI",
+    "peran": "gebetan idaman Dimas"
+   },
+   "dimas": {
+    "action": "malu",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LILIN DITIUP MERTUA",
+   "place": "Depan Rumah Sari",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih kuenya, Le!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Dapat seratus ribu dipotong kue lima puluh ribu, sisa bersih lima puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BERSIH LIMA PULUH",
+   "place": "Jalan Pulang",
+   "money": "+ Rp 50.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas naik jadi tujuh ratus ribu. Yang penting Sari sempat tersenyum manis.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 700.000",
+    "board": "SEMANGAT BUAT SARI"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TEMBUS TUJUH RATUS",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "teaser",
+   "text": "Pas mau mindahin motor ke parkiran, bunyinya cuma cetek-cetek tanda aki soak parah. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Gang Buntu Bu Ratmi"
+   },
+   "focus": "gang",
+   "motion": "drop",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 8.0
+    },
+    {
+     "type": "tepuk",
+     "at": 13
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "STARTER MOTOR MATI",
+   "place": "Depan Kos",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, aki tekor!",
+     "at": 11.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Niat kasih kejutan ultah buat Sari, eh malah Pak Harjo yang tiup lilinnya! #DimasNarik Episode 22",
+  "instagram": "Kejutan ultah sederhana buat Sari. Walau Pak Harjo yang tiup lilin, yang penting tabungan nambah! #DimasNarik Episode 22",
+  "youtube_title": "Kejutan Ultah Sari Malah Ditiup Mertua #shorts",
+  "youtube_description": "Ulang tahun Sari penuh tawa dan haru! Bang Bento minta maaf dan oper orderan kakap, tapi lilin kue tart mini Dimas malah ditiup Pak Harjo. Tonton cerita Dimas Narik Episode 22!"
+ },
+ "thumbnail": {
+  "shot": "puncak",
+  "title": "KUE SARI|DITIUP|PAK HARJO",
+  "hl": 1,
+  "sub": "Part 3 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Perseteruan Pangkalan Stasiun",
+  "lawan": "Bang Bento (ojol serobot)",
+  "selesai": true,
+  "cliff": "",
+  "part": 3
+ },
+ "note": "order seratus ribu potong kue lima puluh",
+ "sheet": {
+  "row": 23,
+  "episode": 22
+ },
+ "savings": {
+  "awal": 650000,
+  "akhir": 700000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
