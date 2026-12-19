@@ -118,12 +118,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-020"
   },
   "21": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "servis layar hp seratus lima puluh ribu",
    "title": "HP JATUH",
    "sheet_row": 22,
-   "updated": "2026-12-19 09:04:47"
+   "updated": "2026-12-19 09:20:35",
+   "video": "Dimas_Narik_Ep021_HP_JATUH.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-021"
   }
  }
 }
