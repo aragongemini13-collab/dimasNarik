@@ -1,0 +1,447 @@
+{
+ "ep": 21,
+ "title": "HP JATUH",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kemarin sempat senggolan, pagi ini Bang Bento beneran nongol lagi di tikungan stasiun.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "HP JATUH",
+   "place": "Stasiun Manggarai",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, dia lagi!",
+     "at": 7.0
+    }
+   ],
+   "badge": "Episode 21 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Nggak mau ribut, Dimas langsung tancap gas jemput orderan anak sekolah.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BURU BURU NGEGELAS",
+   "place": "Jalan Manggarai",
+   "order": {
+    "jemput": "Pintu Selatan Stasiun",
+    "tujuan": "SMK Enam Tiga",
+    "ongkos": "Rp 30.000",
+    "catatan": "Buruan bang, gerbang mau ditutup!",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Eh, Bang Bento mendadak nyalip mepet banget sambil geber knalpot brong.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "flyover",
+    "macet": false
+   },
+   "focus": "jalan",
+   "motion": "pan",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "motor",
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "kesal",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DIPEPET SENIOR",
+   "place": "Kolong Flyover",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jangan rebut penumpang gue!",
+     "at": 4.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Kaget setengah mati, Dimas spontan ngerem mendadak sampai stang motor goyang liar.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "guncang",
+     "at": 6.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "REM MENDADAK",
+   "place": "Persimpangan Ruko",
+   "bubbles": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "kesal",
+    "where": null
+   }
+  },
+  {
+   "key": "usaha",
+   "text": "Krek! Jepitan holder patah, HP Dimas melayang bebas terus mendarat keras di aspal.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "drop",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "jatuh",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "HP TERBANG",
+   "place": "Depan Konter HP",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, nyawa narik gue!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Pas diangkat, layarnya udah retak seribu persis rempeyek remuk.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 5.0,
+     "text": "Dimas, HP retak, mata ikut berkunang"
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "RETAK SERIBU",
+   "place": "Depan Konter HP",
+   "bubbles": []
+  },
+  {
+   "key": "hasil",
+   "text": "Dapat ongkos dan tip empat puluh ribu, tapi melayang seratus lima puluh ribu buat ganti kaca di toko Koko Hendra.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "toko",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "koko_hendra",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "KOKO HENDRA",
+    "peran": "pemilik toko servis"
+   },
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SERVIS DADAKAN",
+   "place": "Konter Koko Hendra",
+   "money": "- Rp 110.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Udah murah ini, Lu!",
+     "at": 18.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Hari ini minus seratus sepuluh ribu, sisa celengan Dimas tinggal enam ratus lima puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 650.000",
+    "board": "AWAS HP JATUH"
+   },
+   "focus": "celengan",
+   "motion": "pull",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "garuk_kepala",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SALDO MENIPIS",
+   "place": "Kamar Kos Dimas",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Niat nabung malah nombok.",
+     "at": 13.0
+    }
+   ]
+  },
+  {
+   "key": "bersambung",
+   "text": "Pas mau keluar beli makan, Bang Bento udah berdiri tegap nungguin di mulut gang kosan. Part tiga besok: Bang Bento mau labrak Dimas?",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Gang Senggol"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 8.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "PENGHADANG KEMBALI",
+   "place": "Depan Gang Kos",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Niat cari nafkah malah HP terbang ke aspal... Mau ngapain lagi Bang Bento di kosan? #DimasNarik Episode 21",
+  "instagram": "Niat cari nafkah malah HP terbang ke aspal... Mau ngapain lagi Bang Bento di kosan? #DimasNarik Episode 21",
+  "youtube_title": "HP Terbang Gara-Gara Dihadang Ojol Senior! #shorts",
+  "youtube_description": "Hari apes Dimas belum kelar! HP jatuh dan layar retak seribu gara-gara dipepet Bang Bento. Ditambah lagi Bang Bento mendadak nyamperin ke kosan!"
+ },
+ "thumbnail": {
+  "shot": "puncak",
+  "title": "HP|JATUH|RETAK",
+  "hl": 2,
+  "sub": "Part 2"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Perseteruan Pangkalan Stasiun",
+  "lawan": "Bang Bento (ojol serobot)",
+  "selesai": false,
+  "cliff": "Bang Bento mau labrak Dimas?",
+  "part": 2
+ },
+ "note": "servis layar hp seratus lima puluh ribu",
+ "sheet": {
+  "row": 22,
+  "episode": 21
+ },
+ "savings": {
+  "awal": 760000,
+  "akhir": 650000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 3 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
