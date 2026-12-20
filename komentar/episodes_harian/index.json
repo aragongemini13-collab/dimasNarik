@@ -146,6 +146,14 @@
    "updated": "2026-12-20 09:24:04",
    "video": "Dimas_Narik_Ep023_MOTOR_MOGOK.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-023"
+  },
+  "24": {
+   "status": "siap_video",
+   "voice_mode": "tts",
+   "note": "bonus cair, saldo delapan ratus lima puluh ribu",
+   "title": "BONUS MINGGUAN",
+   "sheet_row": 25,
+   "updated": "2026-12-20 13:49:32"
   }
  }
 }
