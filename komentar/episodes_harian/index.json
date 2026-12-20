@@ -138,12 +138,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-022"
   },
   "23": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "aki soak tekor sembilan puluh ribu",
    "title": "MOTOR MOGOK",
    "sheet_row": 24,
-   "updated": "2026-12-20 09:07:23"
+   "updated": "2026-12-20 09:24:04",
+   "video": "Dimas_Narik_Ep023_MOTOR_MOGOK.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-023"
   }
  }
 }
