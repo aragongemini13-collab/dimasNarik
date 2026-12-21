@@ -1,0 +1,22 @@
+name: "Mesin Ide (cek tren)"
+# Lihat apa yang sedang naik hari ini dan ide yang akan dipilih mesin, tanpa membuat naskah.
+# Mesin ini juga otomatis dipakai setiap kali naskah baru dibuat.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: "komentar/pipeline\nkomentar/config\nkomentar/engine/src/catalog.json", sparse-checkout-cone-mode: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: pip install -q requests
+      - env:
+          TREN_CHANNEL: dimas
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python3 komentar/pipeline/tren.py

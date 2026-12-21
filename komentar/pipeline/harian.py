@@ -95,6 +95,20 @@ MS = rencana.milestone(awal, akhir, target)
 SP = rencana.subplot(n, MEM)
 EXTRA = ''.join([rencana.memory_block(MEM, n), rencana.moment_block(MOM), rencana.milestone_block(MS, rupiah(target)), rencana.subplot_block(SP),
                  (f'== {rencana.FORMATS[FMT]} ==\n' if FMT else ''), rencana.favourites(rows, serial.COL, _num, n)])
+if os.environ.get('TREN', 'aktif') != 'mati' and not COMMENT:   # mesin ide: keresahan yang sedang ramai dibicarakan hari ini
+    try:
+        import tren
+        sig = tren.collect()
+        ideas = tren.ask(sig, [f"{g(r, 'judul')}: {g(r, 'tema')}" for r in rows[:idx]], extra=f"Rencana Sheet untuk episode ini: [{EP['judul']}] {EP['tema']}")
+        log('Mesin ide:\n' + tren.report(sig, ideas))
+        good = [d for d in ideas if int(d.get('skor') or 0) >= 7][:2]
+        if good:
+            EXTRA += ('== IDE YANG SEDANG RAMAI HARI INI (dari mesin ide: Google Trends, berita, performa channel) ==\n'
+                      'Kalau cocok dengan konflik bersambung, pakai ide #1 sebagai keresahan utama episode ini (boleh menggantikan tema Sheet), '
+                      'dan pakai pertanyaannya untuk kuis A/B. Kalau bertabrakan dengan cerita, ambil suasananya saja.\n'
+                      + '\n'.join(f"{i}. {d.get('judul')}: {d.get('tema')} | kuis: {d.get('pertanyaan')} | alasan: {d.get('alasan')}" for i, d in enumerate(good, 1)) + '\n')
+    except Exception as e:
+        log('Mesin ide dilewati:', e)
 log('Variasi:', f"format={FMT or 'biasa'}", 'momen=' + ','.join(m for m, _ in MOM), f'tonggak={MS}', f"subplot={SP and SP['nama']}")
 ARC = {'phase': phase, 'history': [f"Ep {_num(g(r, 'episode'))}: [{g(r, 'judul')}] {g(r, 'tema')} | teaser: {g(r, 'teaser') or '-'} | saldo akhir: {rupiah(g(r, 'akhir'))}" for r in rows[max(0, idx - 4):idx]]}
 

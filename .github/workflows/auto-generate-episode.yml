@@ -79,6 +79,8 @@ jobs:
           IN_KOMENTAR: ${{ inputs.komentar }}
           IN_BERSAMBUNG: ${{ inputs.bersambung }}
           IN_FORMAT: ${{ inputs.format }}
+          TREN_CHANNEL: dimas
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}   # mesin ide: baca video terlaris channel
         run: python3 pipeline/harian.py
       - name: Simpan naskah ke repo
         run: 'bash pipeline/commit.sh "harian: episode ${{ steps.h.outputs.ep }} (naskah/status)"'
