@@ -5,7 +5,7 @@ name: "Balas Komentar"
 # Ganti mode: Settings > Secrets and variables > Actions > Variables > BALAS_MODE = otomatis (atau draf).
 on:
   schedule:
-    - cron: '20,50 23,0-16 * * *'   # tiap 30 menit, 06.00-24.00 WIB (komentar dibalas cepat)
+    - cron: '12,27,42,57 23,0-16 * * *'   # tiap 15 menit, 06.00-24.00 WIB (komentar dibalas cepat)
   workflow_dispatch:
     inputs:
       mode: {description: 'draf = kirim saran ke email, otomatis = langsung balas', type: choice, options: ['', draf, otomatis], default: ''}
