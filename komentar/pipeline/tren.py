@@ -45,7 +45,7 @@ def wiki_onthisday(days=7):
     return out
 
 def wiki_top(lang='id'):
-    d = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)
+    d = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=2)   # yesterday is often not published yet
     data = json.loads(_get(f'https://wikimedia.org/api/rest_v1/metrics/pageviews/top/{lang}.wikipedia/all-access/{d.year}/{d.month:02d}/{d.day:02d}'))
     skip = re.compile(r'^(Halaman_Utama|Main_Page|Istimewa:|Special:|Wikipedia:|Berkas:|Portal:|Kategori:|Pencarian|Search)', re.I)
     arts = [a for a in data['items'][0]['articles'] if not skip.search(a['article'])]
@@ -104,6 +104,10 @@ SINYAL HARI INI ({datetime.datetime.now(WIB):%d %B %Y}):
 Balas HANYA JSON: {fmt}  (urut dari skor tertinggi)"""
     txt, _ = gemini.generate(prompt, json_mode=True, temperature=0.6, max_tokens=4096)
     return gemini.parse_json(txt).get('ide') or []
+
+def skor(d):
+    try: return float(str(d.get('skor') or 0).split('/')[0])
+    except ValueError: return 0.0
 
 def report(sig, ideas):
     lines = [f'Sinyal: ' + ', '.join(f'{k}={len(v)}' for k, v in sig.items())]

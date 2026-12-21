@@ -101,7 +101,7 @@ if os.environ.get('TREN', 'aktif') != 'mati' and not COMMENT:   # mesin ide: ker
         sig = tren.collect()
         ideas = tren.ask(sig, [f"{g(r, 'judul')}: {g(r, 'tema')}" for r in rows[:idx]], extra=f"Rencana Sheet untuk episode ini: [{EP['judul']}] {EP['tema']}")
         log('Mesin ide:\n' + tren.report(sig, ideas))
-        good = [d for d in ideas if int(d.get('skor') or 0) >= 7][:2]
+        good = [d for d in ideas if tren.skor(d) >= 7][:2]
         if good:
             EXTRA += ('== IDE YANG SEDANG RAMAI HARI INI (dari mesin ide: Google Trends, berita, performa channel) ==\n'
                       'Kalau cocok dengan konflik bersambung, pakai ide #1 sebagai keresahan utama episode ini (boleh menggantikan tema Sheet), '
