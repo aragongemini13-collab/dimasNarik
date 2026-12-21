@@ -3,7 +3,7 @@ Built from engine/src/catalog.json so new scenes are picked up automatically."""
 import json
 from common import CATALOG, cfg
 
-STYLE = """Channel "Dimas Narik" (@dimasnarik): serial animasi vertikal ±50-60 detik tentang KERESAHAN SEHARI-HARI masyarakat Indonesia, gaya komedi situasi yang relate, bahasa Indonesia santai (gaya ngobrol anak muda, boleh "gue/aku", "sih", "dong", "anjir" TIDAK boleh), untuk TikTok, Reels, Shorts.
+STYLE = """Channel "Dimas Narik" (@dimasnarik): serial animasi vertikal ±35-45 detik tentang KERESAHAN SEHARI-HARI masyarakat Indonesia, gaya komedi situasi yang relate, bahasa Indonesia santai (gaya ngobrol anak muda, boleh "gue/aku", "sih", "dong", "anjir" TIDAK boleh), untuk TikTok, Reels, Shorts.
 Ini serial bersambung: DIMAS adalah driver ojol di Jakarta (jaket hijau, polos, niat baik tapi selalu apes) yang sedang menabung mengejar target tabungan.
 DUNIA DIMAS (tokoh tetap; sifat & tampilan harus konsisten tiap episode; people.type di kurung):
 - Dimas: ojol jujur dan optimis, ngekos di gang sempit, nabung menuju target musim, gampang panik tapi selalu berusaha.
@@ -110,7 +110,7 @@ Balas HANYA JSON valid dengan bentuk seperti contoh ini (isi lengkap, jangan pak
 
 
 # ---------------------------------------------------------------- serial harian (Sheet Checklist_Episode)
-HARIAN_STYLE = """Kamu adalah sutradara dan penulis naskah serial animasi 3D vertikal "Dimas Narik" (TikTok/Reels/Shorts, ±55-65 detik). Gaya visual: karakter kartun 2D di dunia 3D yang ramai, kamera selalu bergerak, caption satu kata.
+HARIAN_STYLE = """Kamu adalah sutradara dan penulis naskah serial animasi 3D vertikal "Dimas Narik" (TikTok/Reels/Shorts, ±35-45 detik: pendek = ditonton sampai habis). Gaya visual: karakter kartun 2D di dunia 3D yang ramai, kamera selalu bergerak, caption satu kata.
 DIMAS: driver ojol di Jakarta (jaket hijau), polos, pantang menyerah, tidak pernah curang; kesialan datang dari luar. Ia menabung mengejar target tabungan musim ini.
 DUNIA DIMAS (tokoh tetap; sifat & tampilan harus konsisten tiap episode; people.type di kurung):
 - Dimas: ojol jujur dan optimis, ngekos di gang sempit, nabung menuju target musim, gampang panik tapi selalu berusaha.
@@ -231,7 +231,7 @@ Di episode sebelumnya narator bertanya "Dimas cari orderan di mana ya? Komen, na
 {kf}
 {extra}
 {fixed}{fb}
-== STRUKTUR TEPAT 9 SHOT (total 110-140 kata, ±60 detik; 1-2 kalimat per shot). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
+== STRUKTUR TEPAT 9 SHOT (total 85-110 kata, ±40 detik; 1 kalimat pendek per shot, maks 2). Nama tahap di bawah HANYA panduan alur, JANGAN ditulis di layar/headline/text ==
 1. Hook — headline = judul episode. text LANGSUNG masuk ke situasi yang bikin penasaran (JANGAN dibuka "Episode {n}.": nomor episode sudah tampil di layar), sambil nyambung ke episode sebelumnya kalau ada.
 2. Awal Cerita — tempat kejadian, pemasukan/order awal (boleh pakai kartu "order").
 3. Masalah Muncul — pemicu masalah terlihat (tokoh lain, notifikasi HP, cuaca).

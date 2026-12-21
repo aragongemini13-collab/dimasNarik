@@ -89,7 +89,7 @@ banyak orang, bisa dibuat lucu dan aman (tanpa politik praktis, SARA, nama orang
 Kalau tidak ada tren yang cocok, pakai keresahan ojol/warga yang selalu relate (cancel order, nunggu lama, uang 100 ribu tanpa kembalian, hujan, macet)."""
         fmt = '{"ide":[{"judul":"≤5 kata huruf besar","tema":"1-2 kalimat konflik + cara Dimas menghadapinya","pertanyaan":"pertanyaan A/B untuk penonton","alasan":"tren/sinyal yang mendukung","skor":1-10}]}'
     else:
-        role = """Kamu produser channel "Arsip Bumi" (kisah nyata sejarah, bencana, sains bumi; ±60 detik).
+        role = """Kamu produser channel "Arsip Bumi" (kisah nyata sejarah, bencana, sains bumi; ±40 detik).
 Pilih 3 topik episode berikutnya yang paling berpeluang ramai: (1) peringatan peristiwa dalam 7 hari ke depan, (2) peristiwa sejarah/alam yang
 sedang dicari atau diberitakan (kaitkan berita hari ini ke kisah nyata di masa lalu), (3) pola video terlaris channel sendiri.
 Utamakan kisah dengan ORANG BIASA dalam situasi aneh/mengejutkan dan angka yang bikin kaget. JANGAN memilih bencana yang baru terjadi

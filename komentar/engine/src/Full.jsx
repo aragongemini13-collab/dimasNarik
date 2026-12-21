@@ -217,6 +217,26 @@ const EndCard = ({t}) => {
     </AbsoluteFill>
   );
 };
+// hook title: the episode's punchline in big letters from the very first frame (stops the scroll, works with sound off)
+const HOOK = String(((EPISODE.thumbnail || {}).title) || '').split('|').map((x) => x.trim()).filter(Boolean).slice(0, 3);
+const HOOK_HL = Number((EPISODE.thumbnail || {}).hl || HOOK.length) - 1;
+const HookTitle = ({t}) => {
+  if (!HOOK.length || (EPISODE.comment && EPISODE.comment.text)) return null;
+  const end = Math.min(3.2, (CUTS[1] ?? 3.2) - 0.15);   // gone before shot 2's own title/labels appear
+  if (t > end) return null;
+  const sc = 0.9 + 0.1 * Math.min(1, t / 0.25);
+  const op = Math.min(1, Math.max(0, (end - t) / 0.3));
+  const longest = Math.max(...HOOK.map((x) => x.length));
+  const fs = Math.round(Math.min(84, 640 / Math.max(6, longest * 0.66)));
+  return (
+    <div style={{position: 'absolute', top: '17%', left: '4%', right: '4%', textAlign: 'center', opacity: op, transform: `scale(${sc}) rotate(-2deg)`}}>
+      {HOOK.map((line, i) => (
+        <div key={i} style={{fontFamily: '"Archivo Black", "Arial Black", sans-serif', fontSize: fs, lineHeight: 1.02, color: i === HOOK_HL ? '#f2c12e' : '#ffffff',
+          WebkitTextStroke: `${Math.round(fs / 7)}px #1a1414`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,0.35)'}}>{line.toUpperCase()}</div>
+      ))}
+    </div>
+  );
+};
 const Caption = ({t}) => {
   let cur = null; for (const x of WORDS) { if (t >= x.a - 0.03 && t < x.b + 0.12) cur = x; }
   if (!cur) return null;
@@ -249,6 +269,7 @@ export const Full = () => {
       {!CLEAN && <Overlay t={frame / fps} />}
       {!CLEAN && <SerialOverlays t={frame / fps} />}
       {!CLEAN && <CommentCard t={frame / fps} />}
+      {!CLEAN && <HookTitle t={frame / fps} />}
       {!CLEAN && <Caption t={frame / fps} />}
       {!CLEAN && <EndCard t={frame / fps} />}
     </AbsoluteFill>
