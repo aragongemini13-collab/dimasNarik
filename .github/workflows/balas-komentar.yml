@@ -9,7 +9,7 @@ on:
     - cron: '12,27,42,57 23,0-16 * * *'   # tiap 15 menit, 06.00-24.00 WIB (komentar dibalas cepat)
   workflow_dispatch:
     inputs:
-      mode: {description: 'draf = kirim saran ke email, otomatis = langsung balas', type: choice, options: ['', draf, otomatis], default: ''}
+      mode: {description: 'draf = kirim saran ke email, otomatis = langsung balas', type: choice, options: ['', draf, otomatis, ringkasan], default: ''}
 permissions:
   contents: read
   issues: write
@@ -40,7 +40,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
         run: |
-          if [ "${{ github.event.schedule }}" = "55 16 * * *" ]; then python3 komentar/pipeline/ringkasan_balasan.py; else python3 komentar/pipeline/balas_komentar.py; fi
+          if [ "${{ github.event.schedule }}" = "55 16 * * *" ] || [ "${{ inputs.mode }}" = ringkasan ]; then python3 komentar/pipeline/ringkasan_balasan.py; else python3 komentar/pipeline/balas_komentar.py; fi
       - name: Simpan catatan balasan (untuk email malam)
         if: always() && hashFiles('balasan.jsonl') != ''
         uses: actions/upload-artifact@v4
