@@ -45,7 +45,7 @@ for name in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY'):
     for a in (acc.get('accounts') if isinstance(acc, dict) else acc) or []:
         r['akun'].append({k: a.get(k) for k in ('platform', 'username', 'displayName', 'followerCount', 'followersLastUpdated')})
     fs = get('/accounts/follower-stats', key)
-    r['follower_stats'] = fs if '_error' in fs else json.loads(json.dumps(fs, default=str))
+    r['follower_stats'] = fs if '_error' in fs else [{k: x.get(k) for k in ('platform', 'username', 'currentFollowers', 'growth', 'growthPercentage', 'accountStats')} for x in fs.get('accounts') or []]
     page = 1
     while True:
         d = get('/analytics', key, fromDate=frm, limit=100, page=page, sortBy='date', order='desc')
@@ -53,7 +53,6 @@ for name in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY'):
         if page == 1:
             r['overview'] = d.get('overview'); r['hasAnalyticsAccess'] = d.get('hasAnalyticsAccess')
             if not r['akun']: r['akun'] = [{k: a.get(k) for k in ('platform', 'username', 'followerCount')} for a in d.get('accounts') or []]
-            if os.environ.get('DEBUG_RAW') and d.get('posts'): print('RAW_SAMPLE:', json.dumps(d['posts'][0], default=str)[:3000])
         r['posts'] += [slim(p) for p in d.get('posts') or []]
         pg = d.get('pagination') or {}
         if page >= (pg.get('pages') or 1): break
