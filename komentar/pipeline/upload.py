@@ -158,15 +158,22 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
                                       'allow_duet': True, 'allow_stitch': True, 'content_preview_confirmed': True, 'express_consent_given': True}
         if plat == 'tiktok' and cover_url:   # episode thumbnail (1080x1920, same ratio as the video) as TikTok cover
             body['tiktokSettings']['video_cover_image_url'] = cover_url
+        if plat == 'instagram' and cover_url:   # Reel cover (must be set at publish time; cannot be changed later)
+            target['platformSpecificData'] = {**target.get('platformSpecificData', {}), 'instagramThumbnail': cover_url}
+        if plat == 'youtube' and cover_url:     # custom thumbnail (also works for Shorts)
+            body['mediaItems'][0]['thumbnail'] = cover_url
         try:
             try:
                 r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
             except RuntimeError as e:
-                if plat != 'tiktok' or not cover_url or str(e).startswith(('401', '403')):
+                if not cover_url or str(e).startswith(('401', '403')):
                     raise
-                log('Cover gambar ditolak, pakai frame detik ke-1 sebagai cover:', str(e)[:200])
-                body['tiktokSettings'].pop('video_cover_image_url', None)
-                body['tiktokSettings']['video_cover_timestamp_ms'] = 1000
+                log(f'Cover gambar ditolak {plat}, posting tanpa cover kustom:', str(e)[:200])
+                if plat == 'tiktok':
+                    body['tiktokSettings'].pop('video_cover_image_url', None)
+                    body['tiktokSettings']['video_cover_timestamp_ms'] = 1000
+                body['mediaItems'][0].pop('thumbnail', None)
+                (target.get('platformSpecificData') or {}).pop('instagramThumbnail', None)
                 r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
             post = r.get('post', r)
             st = ((post.get('platforms') or [{}])[0]).get('status') or post.get('status', 'terkirim')
