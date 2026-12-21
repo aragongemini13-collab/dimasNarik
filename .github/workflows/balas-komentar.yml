@@ -10,6 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       mode: {description: 'draf = kirim saran ke email, otomatis = langsung balas', type: choice, options: ['', draf, otomatis, ringkasan], default: ''}
+      hari: {description: 'Cari komentar di video sejak berapa hari lalu (kosong = 14)', required: false, default: ''}
+      maks: {description: 'Maksimal balasan sekali jalan (kosong = 20)', required: false, default: ''}
 permissions:
   contents: read
   issues: write
@@ -28,6 +30,8 @@ jobs:
       - name: Balas komentar
         env:
           BALAS_MODE: ${{ inputs.mode || vars.BALAS_MODE || 'otomatis' }}
+          BALAS_HARI: ${{ inputs.hari }}
+          BALAS_MAX: ${{ inputs.maks }}
           BALAS_CHANNEL: "Dimas Narik"
           BALAS_PERSONA: "Kamu Dimas, driver ojol di Jakarta, tokoh serial animasi Dimas Narik yang lagi nabung. Balas seolah Dimas sendiri: gaya anak Jakarta santai (pakai 'aku'/'kamu' atau 'gue'/'lo' sesuai lawan bicara), lucu, rendah hati, sering curhat soal orderan."
           BALAS_YT_MATCH: "dimas|ojol|#DimasNarik"
