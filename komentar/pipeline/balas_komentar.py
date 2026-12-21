@@ -34,7 +34,7 @@ Isi video (caption): {post.get('content', '')[:600]}
 Komentar dari {c['from'].get('username') or c['from'].get('name') or 'penonton'}: "{c.get('message', '')[:500]}"
 Tulis SATU balasan pendek (maks 140 huruf), bahasa Indonesia santai, hangat, nyambung dengan komentarnya, boleh 1 emoji.
 Kalau pas, akhiri dengan pertanyaan balik singkat supaya dia membalas lagi. Jangan promosi, jangan minta follow, jangan janji apa pun,
-jangan sebut AI. Untuk fakta sejarah/sains: jangan mengarang angka baru; kalau ragu, jawab umum saja.
+jangan sebut AI. JANGAN mengarang kejadian, tokoh, tempat, atau angka yang tidak ada di caption video; kalau penonton bertanya hal yang tidak kamu tahu dari caption, jawab umum dan ramah (mis. ajak nonton episode berikutnya) tanpa mengarang.
 Kalau komentarnya spam, promosi/link, kasar, SARA, politik, menyinggung bencana/korban secara tidak pantas, atau tidak bisa dipahami: jawab persis SKIP.
 Jawab hanya teks balasannya."""
     t = gemini.generate(prompt, temperature=0.8, max_tokens=1024)

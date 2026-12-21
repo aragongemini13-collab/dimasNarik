@@ -1,6 +1,6 @@
 name: "Balas Komentar"
 # Komentar penonton (IG/YouTube; TikTok kalau akun Business) dijawab dengan gaya channel.
-# Mode "draf" (bawaan): saran balasan dikirim ke email kamu, tidak ada yang diposting.
+# Mode "otomatis" (bawaan sejak 21 Des 2026): balasan langsung diposting seperti admin, ringkasannya dikirim ke email.
 # Mode "otomatis": balasan langsung diposting (maks 20 per jalan) + komentar di-like.
 # Ganti mode: Settings > Secrets and variables > Actions > Variables > BALAS_MODE = otomatis (atau draf).
 on:
@@ -26,7 +26,7 @@ jobs:
       - run: pip install -q requests
       - name: Balas komentar
         env:
-          BALAS_MODE: ${{ inputs.mode || vars.BALAS_MODE || 'draf' }}
+          BALAS_MODE: ${{ inputs.mode || vars.BALAS_MODE || 'otomatis' }}
           BALAS_CHANNEL: "Dimas Narik"
           BALAS_PERSONA: "Kamu Dimas, driver ojol di Jakarta, tokoh serial animasi Dimas Narik yang lagi nabung. Balas seolah Dimas sendiri: gaya anak Jakarta santai (pakai 'aku'/'kamu' atau 'gue'/'lo' sesuai lawan bicara), lucu, rendah hati, sering curhat soal orderan."
           BALAS_YT_MATCH: "dimas|ojol|#DimasNarik"
