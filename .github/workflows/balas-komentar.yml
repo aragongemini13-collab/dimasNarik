@@ -5,15 +5,14 @@ name: "Balas Komentar"
 # Ganti mode: Settings > Secrets and variables > Actions > Variables > BALAS_MODE = otomatis (atau draf).
 on:
   schedule:
-    - cron: '45 6 * * *'    # 13.45 WIB
-    - cron: '30 13 * * *'   # 20.30 WIB
+    - cron: '20,50 23,0-16 * * *'   # tiap 30 menit, 06.00-24.00 WIB (komentar dibalas cepat)
   workflow_dispatch:
     inputs:
       mode: {description: 'draf = kirim saran ke email, otomatis = langsung balas', type: choice, options: ['', draf, otomatis], default: ''}
 permissions:
   contents: read
   issues: write
-concurrency: {group: balas-komentar, cancel-in-progress: false}
+concurrency: {group: balas-komentar, cancel-in-progress: false}   # tidak ada dua bot jalan bersamaan
 jobs:
   balas:
     runs-on: ubuntu-24.04
