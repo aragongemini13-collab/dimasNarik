@@ -2,14 +2,13 @@ name: Auto Generate Episode Dimas Narik
 # Serial harian versi ANIMASI 3D (mesin yang sama dengan "Balas Komentar").
 # Alur interaktif: tiap episode ditutup 'Besok Dimas cari orderan di mana? Komen!'. Komentar terpilih (akun + isi)
 # diinput di Run workflow (kolom akun & komentar) -> tampil di awal video & jadi tujuan Dimas.
-# Cek otomatis 2x sehari (15.30 & 20.00 WIB), baca Sheet Checklist_Episode:
+# Cek otomatis 1x sehari (18.30 WIB, tayang sekitar 19.00), baca Sheet Checklist_Episode:
 #  - suara otomatis (default, juga untuk jadwal) -> suara AI Gemini, langsung video | upload_mp3 -> naskah + Issue, upload MP3 ke komentar/episodes_harian/epNNN/
 #  - setelah jadi -> workflow Upload Otomatis (TikTok/IG/YouTube lewat Zernio, Telegram, Instagram)
 #  - hasil (video, thumbnail, caption) -> GitHub Releases + artifact; Sheet = Generated (link Release)
 on:
   schedule:
-    - cron: '30 8 * * *'
-    - cron: '0 13 * * *'
+    - cron: '30 11 * * *'   # 18.30 WIB: 1 episode per hari (posting 2x sehari menurunkan views per video)
   push:   # MP3 rekaman diupload ke komentar/episodes_harian/epNNN/ -> video otomatis
     branches: [main]
     paths: ['komentar/episodes_harian/**/*.mp3', 'komentar/episodes_harian/**/*.MP3', 'komentar/episodes_harian/**/*.wav', 'komentar/episodes_harian/**/*.m4a']
