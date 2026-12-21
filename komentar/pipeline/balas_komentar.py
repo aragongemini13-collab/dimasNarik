@@ -70,7 +70,9 @@ for name in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY'):
         cur = pg['nextCursor']
 print(f'{len(todo)} komentar belum dibalas (mode {MODE})')
 lines, done = [], 0
+T0 = time.time()
 for key, p, c in todo[:MAXN]:
+    if time.time() - T0 > 25 * 60: print('batas waktu 25 menit, sisanya di jadwal berikutnya'); break
     try: t = reply_text(p, c)
     except Exception as e: print('gemini gagal:', e); continue
     who = (c.get('from') or {}).get('username') or (c.get('from') or {}).get('name') or '?'

@@ -53,6 +53,8 @@ def models():
     Variable GEMINI_MODEL (opsional) hanya untuk memaksa satu model tertentu."""
     gm = os.environ.get('GEMINI_MODEL', '').strip()
     lst = [gm] if gm else (discover() or EMERGENCY)
+    if os.environ.get('GEMINI_RINGAN') and not gm:   # short tasks (comment replies): fast flash models first, skip pro/ultra
+        lst = [m for m in lst if '-flash' in m] or lst
     out = []; [out.append(m) for m in _good + lst if m not in out and m not in _bad]
     return out or lst
 
