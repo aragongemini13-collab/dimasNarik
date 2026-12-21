@@ -129,6 +129,16 @@ def zernio_accounts(key):
     return [a for a in (accs or []) if isinstance(a, dict)]
 
 
+def first_question(caps):
+    """question for the pinned/first comment: the first question in the captions, else a channel default"""
+    for k in ('tiktok', 'instagram', 'youtube'):
+        for m in re.finditer(r'[^.!?\n#]*\?', caps.get(k) or ''):
+            q = m.group(0).strip(' -:"')
+            if 12 <= len(q) <= 200 and not q.lower().startswith(('judul', 'http')):
+                return q + ' 👇'
+    return os.environ.get('KOMENTAR_PERTAMA') or 'Kalau kamu jadi Dimas, kamu pilih yang mana? Komen di bawah 👇'
+
+
 def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=()):
     """post to every account connected to this Zernio key; only = allowed platforms, skip = platforms handled elsewhere"""
     key = key or os.environ.get('ZERNIO_API_KEY')
@@ -153,6 +163,8 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
         if plat == 'youtube':
             target['platformSpecificData'] = {'title': yt_title, 'visibility': 'public', 'madeForKids': False}
         body = {'content': cap[:2200], 'mediaItems': [{'type': 'video', 'url': video_url}], 'platforms': [target], 'publishNow': True}
+        if plat in ('instagram', 'youtube') and os.environ.get('KOMENTAR_PERTAMA', '') != 'mati':   # first comment = question (pinned on YouTube): gives viewers an easy reason to reply
+            body['firstComment'] = first_question(caps)
         if plat == 'tiktok':
             body['tiktokSettings'] = {'privacy_level': os.environ.get('TIKTOK_PRIVACY', 'PUBLIC_TO_EVERYONE'), 'allow_comment': True,
                                       'allow_duet': True, 'allow_stitch': True, 'content_preview_confirmed': True, 'express_consent_given': True}
