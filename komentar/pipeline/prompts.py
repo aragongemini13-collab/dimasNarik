@@ -294,7 +294,7 @@ Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan mengg
 - Konflik utama episode SELESAI di episode itu; cliffhanger cukup satu kalimat kecil di akhir, bukan inti cerita.
 - Keresahan yang dialami banyak orang (customer telat, salah titik, hujan, bensin, parkir, aplikasi error) lebih baik daripada drama yang khusus Dimas.
 - Kuis di shot 5 berupa 2 pilihan yang gampang dijawab (A atau B) dan diulang di caption sebagai pertanyaan.
-CAPTION: tiktok = 1 kalimat hook + pertanyaan kuis A/B yang sama + "#DimasNarik Episode {n}" + 2-3 hashtag relate (#ojol #keresahan) (≤150 huruf; kalau ada komentar: diawali "Request @akun:"); instagram; youtube_title (≤70 huruf + #shorts); youtube_description. THUMBNAIL: title 2-3 baris pendek dipisah "|", hl, sub = "Episode {n}" (atau "Request @akun" kalau ada komentar).
+CAPTION: tiktok = 1 kalimat hook + pertanyaan kuis A/B yang sama + "#DimasNarik Episode {n}" + 2-3 hashtag spesifik sesuai topik (mis. #ojol #ojoljakarta #driverojol #macetjakarta) (≤150 huruf; kalau ada komentar: diawali "Request @akun:"); instagram = hook + pertanyaan kuis + TEPAT 3-5 hashtag spesifik termasuk #DimasNarik (Instagram membatasi 5); youtube_description = 2 kalimat + pertanyaan + 3 hashtag (#shorts #ojol #DimasNarik); instagram; youtube_title (≤70 huruf + #shorts); youtube_description. THUMBNAIL: title 2-3 baris pendek dipisah "|", hl, sub = "Episode {n}" (atau "Request @akun" kalau ada komentar).
 Balas HANYA JSON valid seperti contoh (isi lengkap):
 {json.dumps(example, ensure_ascii=False, indent=1)}
 """
