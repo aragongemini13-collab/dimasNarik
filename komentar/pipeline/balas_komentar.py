@@ -44,14 +44,14 @@ Jawab hanya teks balasannya."""
 def answered(c):
     return any((r.get('from') or {}).get('isOwner') for r in c.get('replies') or [])
 
-since = (datetime.datetime.utcnow() - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT00:00:00Z')
+since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT00:00:00Z')
 todo, seen = [], set()
 for name in ('ZERNIO_API_KEY', 'ZERNIO_YT_API_KEY'):
     key = os.environ.get(name)
     if not key: continue
     cur = None
     while True:
-        q = f'{Z}/inbox/comments?since={since}&limit=50&sortBy=createdTime&sortOrder=desc' + (f'&cursor={cur}' if cur else '')
+        q = f'{Z}/inbox/comments?since={since}&limit=50&sortBy=date&sortOrder=desc' + (f'&cursor={cur}' if cur else '')
         try: d = req(q, key)
         except Exception as e: print('daftar post gagal:', e); break
         for sk in (d.get('meta') or {}).get('accountsSkipped') or []: print('akun dilewati Zernio:', json.dumps(sk)[:160])
