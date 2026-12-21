@@ -81,13 +81,16 @@ for key, p, c in todo[:MAXN]:
         try:
             req(f"{Z}/inbox/comments/{p['id']}", key, {'accountId': p['accountId'], 'message': t, 'commentId': c['id']}, {'Idempotency-Key': 'balas-' + c['id'][:60]})
             done += 1; print(f'  dibalas {p["platform"]} @{who}: {t}')
+            with open(os.environ.get('BALAS_LOG', 'balasan.jsonl'), 'a') as fh:   # for the end-of-day email
+                fh.write(json.dumps({'waktu': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'), 'platform': p['platform'], 'user': who,
+                                     'komentar': c.get('message', '')[:300], 'balasan': t, 'url': c.get('url') or p.get('permalink')}, ensure_ascii=False) + '\n')
             if c.get('canLike'):
                 try: req(f"{Z}/inbox/comments/{p['id']}/{c['id']}/like", key, {'accountId': p['accountId']})
                 except Exception: pass
             time.sleep(3)
         except Exception as e: print(f'  gagal balas @{who}: {e}')
     lines.append(f"- **{p['platform']}** · @{who}: “{c.get('message', '')[:200]}”\n  → saran balasan: {t}\n  {c.get('url') or p.get('permalink') or ''}")
-if lines:
+if lines and (MODE != 'otomatis' or os.environ.get('BALAS_EMAIL') == 'langsung'):   # automatic mode: one email at end of day (ringkasan_balasan.py)
     import upload
     title = (f'💬 {CHANNEL}: {done} komentar dibalas otomatis' if MODE == 'otomatis' else f'💬 {CHANNEL}: {len(lines)} komentar menunggu balasan')
     upload.notify(title, ('Balasan berikut sudah dikirim:\n\n' if MODE == 'otomatis' else 'Balas dalam 1 jam pertama biar engagement naik. Saran balasan (tinggal salin):\n\n') + '\n'.join(lines))

@@ -1,10 +1,11 @@
 name: "Balas Komentar"
 # Komentar penonton (IG/YouTube; TikTok kalau akun Business) dijawab dengan gaya channel.
-# Mode "otomatis" (bawaan sejak 21 Des 2026): balasan langsung diposting seperti admin, ringkasannya dikirim ke email.
+# Mode "otomatis" (bawaan sejak 21 Des 2026): balasan langsung diposting seperti admin; SATU email ringkasan tiap malam (23.55 WIB).
 # Mode "otomatis": balasan langsung diposting (maks 20 per jalan) + komentar di-like.
 # Ganti mode: Settings > Secrets and variables > Actions > Variables > BALAS_MODE = otomatis (atau draf).
 on:
   schedule:
+    - cron: '55 16 * * *'   # 23.55 WIB: email ringkasan balasan hari ini
     - cron: '12,27,42,57 23,0-16 * * *'   # tiap 15 menit, 06.00-24.00 WIB (komentar dibalas cepat)
   workflow_dispatch:
     inputs:
@@ -12,7 +13,8 @@ on:
 permissions:
   contents: read
   issues: write
-concurrency: {group: balas-komentar, cancel-in-progress: false}   # tidak ada dua bot jalan bersamaan
+  actions: read
+concurrency: {group: "balas-komentar-${{ github.event.schedule == '55 16 * * *' && 'ringkasan' || 'balas' }}", cancel-in-progress: false}   # tidak ada dua bot jalan bersamaan
 jobs:
   balas:
     runs-on: ubuntu-24.04
@@ -37,4 +39,9 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
-        run: python3 komentar/pipeline/balas_komentar.py
+        run: |
+          if [ "${{ github.event.schedule }}" = "55 16 * * *" ]; then python3 komentar/pipeline/ringkasan_balasan.py; else python3 komentar/pipeline/balas_komentar.py; fi
+      - name: Simpan catatan balasan (untuk email malam)
+        if: always() && hashFiles('balasan.jsonl') != ''
+        uses: actions/upload-artifact@v4
+        with: {name: 'balasan-${{ github.run_id }}', path: balasan.jsonl, retention-days: 2}
