@@ -160,8 +160,6 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
             body['tiktokSettings']['video_cover_image_url'] = cover_url
         if plat == 'instagram' and cover_url:   # Reel cover (must be set at publish time; cannot be changed later)
             target['platformSpecificData'] = {**target.get('platformSpecificData', {}), 'instagramThumbnail': cover_url}
-        if plat == 'youtube' and cover_url:     # custom thumbnail (also works for Shorts)
-            body['mediaItems'][0]['thumbnail'] = cover_url
         try:
             try:
                 r = http(ZAPI + '/posts', data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
@@ -179,6 +177,13 @@ def zernio(video_url, caps, title, cover_url=None, key=None, only=None, skip=())
             st = ((post.get('platforms') or [{}])[0]).get('status') or post.get('status', 'terkirim')
             url = ((post.get('platforms') or [{}])[0]).get('platformPostUrl', '')
             done[plat] = f'{st} {url}'.strip()
+            if plat == 'youtube' and cover_url and post.get('_id'):   # thumbnail set after publishing: a failure here never touches the upload
+                try:
+                    http(f'{ZAPI}/posts/{post["_id"]}/update-metadata', data=json.dumps({'platform': 'youtube', 'thumbnailUrl': cover_url}).encode(),
+                         headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+                    log('YouTube: thumbnail kustom terpasang')
+                except Exception as e:
+                    log('YouTube: thumbnail kustom belum bisa dipasang (channel perlu verifikasi HP di youtube.com/verify):', str(e)[:160])
             log(f'Zernio {plat} (@{a.get("username", "")}): {done[plat]}')
         except Exception as e:
             done[plat] = 'GAGAL'
