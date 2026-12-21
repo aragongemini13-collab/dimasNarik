@@ -1,0 +1,441 @@
+{
+ "ep": 25,
+ "title": "BANJIR",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Bukannya narik penumpang, Dimas malah narik otot buat dorong motor di kubangan air.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "banjir",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "air_deras",
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "dorong_motor",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "BANJIR",
+   "place": "Underpass Senen",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Motor apa perahu nih!",
+     "at": 6.0
+    }
+   ],
+   "badge": "Episode 25 · Part 1"
+  },
+  {
+   "key": "awal",
+   "text": "Tadi sore ada pria misterius minta diantar tembus hujan lebat, ongkosnya tiga puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "flyover",
+    "macet": false
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "motor",
+    "hujan"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "ORDER TERAKHIR",
+   "place": "Depan Halte Bus",
+   "order": {
+    "jemput": "Halte Senen",
+    "tujuan": "Jalan Percetakan",
+    "ongkos": "Rp 30.000",
+    "catatan": "Awas tas saya jangan basah bang",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Pas belok gang, Bang Jarwo teriak nyuruh putar balik karena air kali meluap sedada.",
+   "scene": "gang",
+   "params": {
+    "time": "sore",
+    "weather": "banjir",
+    "nama": "Gang Melati"
+   },
+   "focus": "gang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "air_deras"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "BANG JARWO",
+    "peran": "ojol senior sok tahu"
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "AIR MELUAP",
+   "place": "Jalan Rawasari",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jangan lewat, tenggelam nanti!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Brak! Knalpot kerendam, mesin mendadak mogok dan sepatu penumpang mulai kerendam air keruh.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "banjir",
+    "lingkungan": "kampung",
+    "toko": "warteg",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "drop",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "gemuruh",
+    "air_deras"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "MESIN MATI",
+   "place": "Kolong Jembatan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Aduh, dokumen penting basah!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Dimas sigap menggendong penumpang ke tempat kering sambil dorong motor sekuat tenaga.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "banjir",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "air_deras"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 6.0,
+     "text": "A: Terobos Banjir | B: Putar Balik"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "melongo",
+    "where": null
+   },
+   "dimas": {
+    "action": "dorong_motor",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "TEROBOS BANJIR",
+   "place": "Jalan Percetakan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Tenang pak, saya amanin!",
+     "at": 1.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Si penumpang buru-buru kabur naik taksi, tapi dompet kulit tebalnya tertinggal di gantungan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DOMPET TERTINGGAL",
+   "place": "Teras Ruko Kering",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Loh pak! Dompet ketinggalan!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Ongkos tiga puluh ribu rupiah masuk aplikasi, walau celana Dimas basah kuyup seharian.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 880.000",
+    "board": "PANTANG MUNDUR"
+   },
+   "focus": "kamar",
+   "motion": "static",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "ngelap_keringat",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "ONGKOS BASAH",
+   "place": "Kamar Kos Dimas",
+   "money": "+ Rp 30.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan naik jadi delapan ratus delapan puluh ribu rupiah, alhamdulillah mesin motor nggak rusak.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 880.000",
+    "board": "PANTANG MUNDUR"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN NAMBAH",
+   "place": "Kamar Kos Dimas",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Pas dibuka buat cari alamat pemilik, isi dompetnya malah kartu identitas berlogo sangat mencurigakan. Part dua besok: Punya siapa kartu mencurigakan ini?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 880.000",
+    "board": "PANTANG MUNDUR"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 10.0
+    },
+    {
+     "type": "tepuk",
+     "at": 14
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "KARTU ANEH",
+   "place": "Kamar Kos Dimas",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Ini kartu apaan ya?",
+     "at": 8.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Banjir Jakarta bikin apes, tapi isi dompet misterius ini bikin merinding! Kalian tim A: Terobos atau B: Putar Balik? #DimasNarik Episode 25 #ojol #banjirjakarta #ojoljakarta",
+  "instagram": "Nekat terobos banjir demi orderan tiga puluh ribu, eh malah nemu dompet misterius. Kalian tim A: Terobos atau B: Putar balik? #DimasNarik #ojol #jakarta #banjir #ceritaojol",
+  "youtube_title": "Terobos Banjir Jakarta Malah Nemu Dompet Aneh #shorts",
+  "youtube_description": "Dimas nekat dorong motor di kubangan banjir demi antar penumpang sampai selamat. Pas sampai tujuan, ada dompet misterius tertinggal di jok motor! Kalian tim terobos banjir atau putar balik? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "hook",
+  "title": "BANJIR|MOTOR|MOGOK",
+  "hl": 1,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Dompet Tertinggal",
+  "lawan": "Pria Misterius Penumpang Banjir",
+  "selesai": false,
+  "cliff": "Punya siapa kartu mencurigakan ini?",
+  "part": 1
+ },
+ "note": "dorong motor banjir, dompet penumpang tertinggal",
+ "sheet": {
+  "row": 26,
+  "episode": 25
+ },
+ "savings": {
+  "awal": 850000,
+  "akhir": 880000,
+  "target": 5000000
+ },
+ "momen": "natal",
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
