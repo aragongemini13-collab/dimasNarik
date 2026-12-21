@@ -1,0 +1,21 @@
+name: "Analitik Channel"
+# Snapshot performa (90 hari) dari Zernio: views/likes/komentar/share per video + jumlah follower. Hanya angka, tanpa token.
+on:
+  workflow_dispatch:
+    inputs:
+      raw: {description: 'Cetak contoh data mentah (debug)', type: boolean, default: false}
+permissions:
+  contents: read
+jobs:
+  analitik:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {sparse-checkout: 'komentar/pipeline'}
+      - name: Ambil analitik
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YT_API_KEY: ${{ secrets.ZERNIO_YT_API_KEY }}
+          DEBUG_RAW: ${{ inputs.raw && '1' || '' }}
+        run: python3 komentar/pipeline/analitik.py
