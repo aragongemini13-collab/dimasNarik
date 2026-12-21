@@ -291,6 +291,7 @@ Penonton harus bisa memahami cerita tanpa suara. Untuk SETIAP shot, adegan mengg
 
 == ATURAN ENGAGEMENT (WAJIB, dari data performa channel) ==
 - Episode yang paling ditonton adalah yang bisa dipahami orang yang BARU pertama kali lihat (PHK lalu jadi ojol; orderan pertama, titik jemput salah 2 kilo). Jadi 5 detik pertama harus berdiri sendiri: konflik hari ini disebut jelas dalam ≤ 14 kata tanpa perlu tahu episode sebelumnya. Tokoh berulang (preman, mata elang, dll.) diperkenalkan ulang dengan 2-3 kata ("Bang Bento, preman pangkalan,").
+- LOOP: kalimat terakhir (sebelum/sesudah cliffhanger) dibuat nyambung ke kalimat pertama, supaya saat video mengulang otomatis penonton ikut nonton lagi (replay menaikkan watch time).
 - Konflik utama episode SELESAI di episode itu; cliffhanger cukup satu kalimat kecil di akhir, bukan inti cerita.
 - Keresahan yang dialami banyak orang (customer telat, salah titik, hujan, bensin, parkir, aplikasi error) lebih baik daripada drama yang khusus Dimas.
 - Kuis di shot 5 berupa 2 pilihan yang gampang dijawab (A atau B) dan diulang di caption sebagai pertanyaan.
