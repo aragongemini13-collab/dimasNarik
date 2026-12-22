@@ -1,0 +1,420 @@
+{
+ "ep": 26,
+ "title": "DOMPET PENUMPANG",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kartu mencurigakan di dompet tebal kemarin ternyata kartu nama penting milik bapak yang dievakuasi dari banjir.",
+   "scene": "gang",
+   "params": {
+    "time": "pagi",
+    "weather": "mendung",
+    "nama": "Gang Melati"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "tone": "sepia",
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DOMPET PENUMPANG",
+   "place": "Jalan Otista",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Wajib dibalikin ini!",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 26 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Daripada narik penumpang lain, Dimas memilih tancap gas mencari alamat kantor yang tertera di kartu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PUTAR BALIK ARAH",
+   "place": "Pos Pengkolan",
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Sesampainya di lobi gedung bertingkat, Dimas malah kebingungan melihat lantai marmer yang kelewat kinclong.",
+   "scene": "mal",
+   "params": {
+    "promo": "MENARA TINGGI",
+    "weather": "cerah"
+   },
+   "focus": "lobi",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "melongo",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 2,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "GEDUNG BERTINGKAT",
+   "place": "Kawasan Perkantoran",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Buset, licin amat...",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Langkah Dimas langsung dicegat petugas keamanan berbadan tegap karena sandal jepitnya masih berlumur sisa lumpur.",
+   "scene": "mal",
+   "params": {
+    "promo": "POS KEAMANAN",
+    "weather": "cerah"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "satpam",
+    "count": 1,
+    "action": "stop",
+    "where": null
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DICEGAT SATPAM",
+   "place": "Lobi Menara",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Mau ke mana, Mas?",
+     "at": 3.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Dimas tetap tenang dan menyodorkan dompet kulit tebal itu tanpa minta imbalan apa pun.",
+   "scene": "mal",
+   "params": {
+    "promo": "LOBI UTAMA",
+    "weather": "cerah"
+   },
+   "focus": "orang",
+   "motion": "orbit",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 6.0,
+     "text": "A: Langsung Antar | B: Tunggu Ditelepon"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "satpam",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "bicara",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIHAN DIMAS",
+   "place": "Pintu Kaca",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Titipan penumpang kemarin, Pak.",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Tiba-tiba si pemilik dompet datang tergopoh-gopoh dan langsung menyalami Dimas erat karena surat berharganya selamat.",
+   "scene": "mal",
+   "params": {
+    "promo": "LOBI UTAMA",
+    "weather": "cerah"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PAK HARTAWAN",
+    "peran": "pemilik dompet"
+   },
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "AIR MATA HARU",
+   "place": "Lobi Menara",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Alhamdulillah, terima kasih banyak!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Bapak itu memberi ongkos ganti rugi dua puluh ribu ditambah tip seratus lima puluh ribu tunai.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "REZEKI KEJUJURAN",
+   "money": "+ Rp 170.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Rezeki anak jujur!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Pemasukan bersih seratus tujuh puluh ribu membuat tabungan Dimas melesat tembus satu juta lima puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.050.000",
+    "board": "PANTANG MENYERAH"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TARGET TEMBUS SATU JUTA",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Pas badan mau diistirahatkan, tiba-tiba ada suara cempreng mulai melolong karaokean dangdut di kamar sebelah. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.050.000",
+    "board": "PANTANG MENYERAH"
+   },
+   "focus": "pintu",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 9.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": "kasur",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "MALAM MEMBARA",
+   "place": "Lorong Kos",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, ampun tetangga...",
+     "at": 6.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Nemu dompet tebal, mending langsung antar atau tunggu ditelpon? #DimasNarik Episode 26 #ojol #driverojol #kejujuran",
+  "instagram": "Kejujuran Dimas berbuah manis hari ini! Kalau kalian nemu dompet di jalan, pilih langsung antar atau tunggu ditelpon? #DimasNarik #ojol #kisahnyata #animasiindonesia",
+  "youtube_title": "Balikin Dompet Penumpang Malah Dapat Rezeki Nomplok #shorts",
+  "youtube_description": "Dimas memilih putar balik mengantar dompet tebal yang tertinggal milik penumpang banjir kemarin. Kalau kamu di posisi Dimas, langsung antar atau tunggu ditelpon? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "usaha",
+  "title": "DOMPET|TERTINGGAL|JUJUR",
+  "hl": 1,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Dompet Tertinggal",
+  "lawan": "Pak Hartawan",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "kembalikan dompet dapat tip seratus lima puluh ribu",
+ "sheet": {
+  "row": 27,
+  "episode": 26
+ },
+ "savings": {
+  "awal": 880000,
+  "akhir": 1050000,
+  "target": 5000000
+ },
+ "momen": "natal",
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
