@@ -166,12 +166,14 @@
    "updated": "2026-12-21 12:19:57"
   },
   "26": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "kembalikan dompet dapat tip seratus lima puluh ribu",
    "title": "DOMPET PENUMPANG",
    "sheet_row": 27,
-   "updated": "2026-12-22 12:15:39"
+   "updated": "2026-12-22 12:35:12",
+   "video": "Dimas_Narik_Ep026_DOMPET_PENUMPANG.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-026"
   }
  }
 }
