@@ -176,12 +176,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-026"
   },
   "27": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "kurang tidur karaoke, tip lima puluh ribu",
    "title": "TETANGGA KARAOKE",
    "sheet_row": 28,
-   "updated": "2026-12-23 12:11:37"
+   "updated": "2026-12-23 12:30:35",
+   "video": "Dimas_Narik_Ep027_TETANGGA_KARAOKE.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-027"
   }
  }
 }
