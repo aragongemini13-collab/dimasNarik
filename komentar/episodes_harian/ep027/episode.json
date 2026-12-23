@@ -1,0 +1,430 @@
+{
+ "ep": 27,
+ "title": "TETANGGA KARAOKE",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Gara-gara tetangga sebelah karaoke dangdut semalaman, Dimas tetap memaksakan bangun narik.",
+   "scene": "kos",
+   "params": {
+    "time": "siang",
+    "warna": "krem",
+    "tabungan": "Rp 1.050.000",
+    "board": "SEMANGAT DIMAS"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [],
+   "events": [
+    {
+     "type": "krik",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "garuk_kepala",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MATANYA BERAT BANGET",
+   "place": "Gang Kos",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Ngantuk banget...",
+     "at": 8.0
+    }
+   ],
+   "badge": "Episode 27 · Part 1"
+  },
+  {
+   "key": "order_masuk",
+   "text": "Sambil menguap lebar di atas motor, orderan pertama mengantar penumpang ke pasar.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pasar",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "NGANTUK DI JALAN",
+   "place": "Jalan Manggarai",
+   "order": {
+    "jemput": "Gang Kos",
+    "tujuan": "Pasar Minggu",
+    "ongkos": "Rp 20.000",
+    "catatan": "Jangan ngebut ya bang",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "obrolan_fals",
+   "text": "Pas penumpang ajak bicara, Dimas malah melantur membalas pakai lirik dangdut semalam.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KETURUTAN LIRIK DANGDUT",
+   "place": "Jalan Raya",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Memandangmu... terpesona...",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "penumpang_joge",
+   "text": "Bukannya marah, mbak penumpang malah ketawa ngakak dan ikut bernyanyi sepanjang jalan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "ngakak",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "joget",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PENUMPANG MALAH JOGET",
+   "place": "Jalan Raya",
+   "bubbles": []
+  },
+  {
+   "key": "kuis_solusi",
+   "text": "Biar tidak emosi, tetangga karaokean tengah malam mending ditegur langsung atau disindir di grup?",
+   "scene": "warung",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "warna": "hijau",
+    "nama": "Warung Mang Ujang"
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "mang_ujang",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "ngelap_keringat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "BINGUNG TEGUR TETANGGA",
+   "place": "Warung Mang Ujang",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Pilih A atau B?",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "dapat_tip",
+   "text": "Sampai lokasi, penumpang senang hiburan gratis lalu ngasih bonus lima puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pasar",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DAPAT BONUS SURPRISE",
+   "place": "Pasar Minggu",
+   "bubbles": []
+  },
+  {
+   "key": "hasil_hari_ini",
+   "text": "Ongkos dua puluh ribu tambah bonus lima puluh ribu totalnya tujuh puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pasar",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MASUK KANTONG TEBAL",
+   "place": "Pasar Minggu",
+   "money": "+ Rp 70.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas naik jadi satu juta seratus dua puluh ribu. Kurang tidur membawa keberkahan.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.120.000",
+    "board": "SEMANGAT DIMAS"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN MAKIN NAIK",
+   "place": "Kamar Kos",
+   "bubbles": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 1,
+    "action": "tidur",
+    "where": null
+   }
+  },
+  {
+   "key": "bersambung",
+   "text": "Baru mau meram, Pak RT datang membawa surat peringatan pajak motor yang mati! Part dua besok: Berapa bayar denda pajak motor?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.120.000",
+    "board": "SEMANGAT DIMAS"
+   },
+   "focus": "pintu",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 4.0
+    },
+    {
+     "type": "tepuk",
+     "at": 13
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pak_rt",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "PAK RT",
+    "peran": "Ketua RT berpeci"
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SURAT PAK RT",
+   "place": "Kamar Kos",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Mas Dimas, ini suratnya!",
+     "at": 5.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Niatnya ngantuk malah dapat hiburan dan bonus! Kalau tetangga karaokean, mending ditegur langsung (A) atau disindir di grup WA (B)? #DimasNarik Episode 27 #ojol #ojoljakarta",
+  "instagram": "Kurang tidur malah bawa hoki! Mending ditegur langsung (A) atau disindir di grup (B)? #DimasNarik #ojol #ojoljakarta #jakartahariini",
+  "youtube_title": "Kurang Tidur Gara-Gara Karaoke Tetangga #shorts",
+  "youtube_description": "Dimas kurang tidur narik motor pagi-pagi, tapi jawaban ngelanturnya malah bikin penumpang ketawa. #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "buka",
+  "title": "TETANGGA|KARAOKE|FALS",
+  "hl": 1,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Tunggakan Pajak Motor Dimas",
+  "lawan": "Pak RT",
+  "selesai": false,
+  "cliff": "Berapa bayar denda pajak motor?",
+  "part": 1
+ },
+ "note": "kurang tidur karaoke, tip lima puluh ribu",
+ "sheet": {
+  "row": 28,
+  "episode": 27
+ },
+ "savings": {
+  "awal": 1050000,
+  "akhir": 1120000,
+  "target": 5000000
+ },
+ "momen": "natal",
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
