@@ -1,0 +1,450 @@
+{
+ "ep": 28,
+ "title": "PAJAK MOTOR",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kemarin STNK dicek petugas, ternyata pajak motor Dimas sudah telat setahun.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "polisi",
+    "count": 1,
+    "action": "stop",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PAJAK MOTOR MATI",
+   "place": "Jalan Pemuda",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Pajaknya mati mas!",
+     "at": 7.0
+    }
+   ],
+   "badge": "Episode 28 · Part 2"
+  },
+  {
+   "key": "order_awal",
+   "text": "Biar ada pegangan uang, pagi ini Dimas gaspol selesaikan orderan seratus ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TARIKAN PAGI",
+   "place": "Ruko Melati",
+   "order": {
+    "jemput": "Ruko Melati",
+    "tujuan": "Pasar Baru",
+    "ongkos": "Rp 100.000",
+    "catatan": "antar borongan baju grosir",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Demi nebus STNK!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "ketemu_sari",
+   "text": "Pas melintas pelan di gang, eh malah papasan sama Sari yang lagi menyiram bunga.",
+   "scene": "gang",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "nama": "Warung Damai"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "cinta",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "sari",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "malu",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PAPASAN DEWI GANG",
+   "place": "Gang Damai",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Semangat nariknya Dimas!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "ingat_pak_rt",
+   "text": "Tiba-tiba Pak RT manggil dari seberang, mengingatkan mobil Samsat keliling sudah buka di ruko depan.",
+   "scene": "gang",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "nama": "Pos Ronda RW 03"
+   },
+   "focus": "gang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [],
+   "events": [
+    {
+     "type": "ide",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pak_rt",
+    "count": 1,
+    "action": "menunjuk",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "PAK RT",
+    "peran": "ketua rukun tetangga"
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PETUAH PAK RT",
+   "place": "Depan Pos Ronda",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Cepetan bayar sana Dim!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "kuis_razia",
+   "text": "Pas mau belok ke ruko, di depan ada razia penertiban pajak dari kepolisian.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "polisi",
+    "count": 2,
+    "action": "stop",
+    "where": null
+   },
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MAJU ATAU KABUR",
+   "place": "Jalan Alternatif",
+   "bubbles": []
+  },
+  {
+   "key": "bayar_samsat",
+   "text": "Dimas memilih jujur maju ke loket dan bayar denda dua ratus tiga puluh ribu.",
+   "scene": "kantor_pelayanan",
+   "params": {
+    "jenis": "samsat",
+    "board": "LOKET PEMBAYARAN PAJAK"
+   },
+   "focus": "loket",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 6.0,
+     "text": "Dimas, taat aturan dompet terancam"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "petugas",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LUNAS SEKETIKA",
+   "place": "Layanan Samsat",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Nyesek tapi tenang...",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Dapat seratus ribu kepotong pajak dua ratus tiga puluh ribu, tekor seratus tiga puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "pull",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "ngelap_keringat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TEKOR DI JALAN",
+   "place": "Warung Kopi",
+   "money": "- Rp 130.000",
+   "bubbles": []
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas sisa sembilan ratus sembilan puluh ribu, tapi motor sekarang resmi aman dari razia.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 990.000",
+    "board": "PAJAK LUNAS"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN TERKIKIS",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "teaser_besok",
+   "text": "Pas mau istirahat, Bang Jarwo tiba-tiba nongol sambil cengengesan mau pinjam uang kopi. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 990.000",
+    "board": "PAJAK LUNAS"
+   },
+   "focus": "pintu",
+   "motion": "static",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "melongo",
+     "at": 6.0
+    },
+    {
+     "type": "tepuk",
+     "at": 13
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "tidur",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "BANG JARWO",
+    "peran": "ojol senior sok tahu"
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "PENGGANGGU DATANG",
+   "place": "Depan Kos",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Pinjam dulu uang kopi Dim!",
+     "at": 10.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Pajak motor mati setahun kena tilang Samsat! Mending putar balik gang (A) atau maju pasrah (B)? #DimasNarik Episode 28 #ojol #ojoljakarta #pajakmotor",
+  "instagram": "STNK mati kena razia, tabungan melayang! Mending putar balik gang (A) atau pasrah maju terus (B)? #DimasNarik #ojol #ojoljakarta #ceritaojol #driverojol",
+  "youtube_title": "Pajak Motor Mati, Tabungan Tekor! #shorts",
+  "youtube_description": "Pajak motor Dimas ketahuan mati setahun dan harus melunasi tunggakan seketika. Mending putar balik gang (A) atau maju pasrah (B)?\n\n#shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "bayar_samsat",
+  "title": "PAJAK MOTOR|MATI SETAHUN|TEKOR BESAR",
+  "hl": 2,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Tunggakan Pajak Motor Dimas",
+  "lawan": "Pak RT",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "pajak motor mati dua ratus tiga puluh ribu",
+ "sheet": {
+  "row": 29,
+  "episode": 28
+ },
+ "savings": {
+  "awal": 1120000,
+  "akhir": 990000,
+  "target": 5000000
+ },
+ "subplot": {
+  "nama": "sari",
+  "tahap": 1
+ },
+ "momen": "natal",
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
