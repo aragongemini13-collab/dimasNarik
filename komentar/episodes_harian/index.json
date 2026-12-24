@@ -186,12 +186,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-027"
   },
   "28": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "pajak motor mati dua ratus tiga puluh ribu",
    "title": "PAJAK MOTOR",
    "sheet_row": 29,
-   "updated": "2026-12-24 17:55:27"
+   "updated": "2026-12-24 18:12:57",
+   "video": "Dimas_Narik_Ep028_PAJAK_MOTOR.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-028"
   }
  }
 }
