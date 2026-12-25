@@ -196,12 +196,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-028"
   },
   "29": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "kasbon kopi pangkalan, untung 110 ribu",
    "title": "UTANG KOPI",
    "sheet_row": 30,
-   "updated": "2026-12-25 18:04:13"
+   "updated": "2026-12-25 18:24:53",
+   "video": "Dimas_Narik_Ep029_UTANG_KOPI.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-029"
   }
  }
 }
