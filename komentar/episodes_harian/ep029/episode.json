@@ -1,0 +1,454 @@
+{
+ "ep": 29,
+ "title": "UTANG KOPI",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Belum juga narik jalanan pagi, Bang Jarwo udah nyengir sambil nepuk pundak Dimas mau pinjam uang kopi lagi.",
+   "scene": "warung",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "warna": "kuning",
+    "nama": "Warkop Barokah"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "UTANG KOPI",
+   "place": "Pangkalan Palmerah",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Pinjam dulu goceng ya!",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 29 · Part 1"
+  },
+  {
+   "key": "order_awal",
+   "text": "Untung orderan pertama langsung masuk, antar paket katering ke Senayan dengan ongkos seratus ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "motor",
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "antar_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN GURIH",
+   "place": "Kebayoran",
+   "order": {
+    "jemput": "Katering Bu Rina",
+    "tujuan": "Senayan GBK",
+    "ongkos": "Rp 100.000",
+    "catatan": "Jangan miring kuahnya",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Pas mampir warung kopi dekat pangkalan, Babeh Salim mendadak sodorin buku kasbon tebal ke muka Dimas.",
+   "scene": "warung",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "warna": "kuning",
+    "nama": "Warkop Barokah"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "pedagang",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "BABEH SALIM",
+    "peran": "pemilik warkop galak"
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KASBON DITAGIH",
+   "place": "Warkop Pangkalan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Bayar kasbon kopi lu!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Ternyata Bang Jarwo selalu ngutang kopi dan gorengan seminggu penuh atas nama Dimas, bikin pusing kepala.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 5.0,
+     "text": "Dimas, kaget jadi tumbal kopi"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "kabur",
+    "where": null
+   },
+   "dimas": {
+    "action": "kesal",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "NAMA DICATUT",
+   "place": "Pangkalan Palmerah",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Bang Jarwo tega amat!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "usaha_kuis",
+   "text": "Dimas bingung, tagih langsung ke Bang Jarwo atau ikhlasin aja biar pangkalan tetap adem ayem?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "monas",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "static",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 2,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIH MANA",
+   "place": "Jalan Sudirman",
+   "bubbles": []
+  },
+  {
+   "key": "puncak_twist",
+   "text": "Pas Dimas mau bayar sepuluh ribu, customernya katering tadi malah ngasih tip dua puluh ribu tunai.",
+   "scene": "perumahan",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "nama": "Gerbang GBK Senayan"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PLOT TWIST WARUNG",
+   "place": "Lobi GBK",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Kembaliannya ambil aja mas!",
+     "at": 14.0
+    }
+   ]
+  },
+  {
+   "key": "hasil_hari_ini",
+   "text": "Total narik hari ini untung seratus sepuluh ribu, langsung disimpan rapat di kantong jaket.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "spbu",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "petugas_spbu",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "hitung_uang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "REZEKI NOMPLOK",
+   "place": "SPBU Palmerah",
+   "money": "+ Rp 110.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah aman!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas di kosan sekarang tembus satu juta seratus ribu, rekor baru bulan ini.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.100.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN SEJUTA",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Tapi secarik kertas kasbon misterius lain jatuh dari jaket Bang Jarwo, isinya utang jutaan tak terduga. Part dua besok: Siapa dalang utang kopi ini?",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "nama": "Gang Senggol"
+   },
+   "focus": "orang",
+   "motion": "rise",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "gemuruh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 4.0
+    },
+    {
+     "type": "tepuk",
+     "at": 16
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SIAPA DALANGNYA",
+   "place": "Gang Kos",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jangan buka kertas itu!",
+     "at": 8.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Nama dicatut buat utang kopi pangkalan! Tagih langsung (A) atau ikhlasin (B)? #DimasNarik Episode 29 #ojol #ojoljakarta",
+  "instagram": "Kaget pas ditagih kasbon kopi padahal gak pesen! Pilih tagih langsung (A) atau ikhlasin (B)? #DimasNarik #ojol #ojoljakarta #ceritaojol",
+  "youtube_title": "Kaget Ditagih Utang Kopi Pangkalan #shorts",
+  "youtube_description": "Dimas ditodong buku kasbon kopi yang dicatut Bang Jarwo. Pilih tagih langsung (A) atau ikhlasin (B)? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "DITODONG|KASBON|KOPI",
+  "hl": 2,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Kasbon Kopi Pangkalan",
+  "lawan": "Babeh Salim & Kasbon Misterius",
+  "selesai": false,
+  "cliff": "Siapa dalang utang kopi ini?",
+  "part": 1
+ },
+ "note": "kasbon kopi pangkalan, untung 110 ribu",
+ "sheet": {
+  "row": 30,
+  "episode": 29
+ },
+ "savings": {
+  "awal": 990000,
+  "akhir": 1100000,
+  "target": 5000000
+ },
+ "momen": "natal",
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
