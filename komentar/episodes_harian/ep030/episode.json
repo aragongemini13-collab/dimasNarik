@@ -1,0 +1,482 @@
+{
+ "ep": 30,
+ "title": "SEBULAN NARIK",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kasbon kopi kemarin sempat bikin pusing, tapi hari ini genap sebulan Dimas narik ojol di Jakarta.",
+   "scene": "warung",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "warna": "biru",
+    "nama": "Kopi Babeh Salim"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "ketawa",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SEBULAN NARIK",
+   "place": "Pangkalan Ojol",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Udah sebulan aja...",
+     "at": 11.0
+    }
+   ],
+   "badge": "Episode 30 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Mbak Rina panggil Dimas buat antar paket konsumsi konser ke Senayan dengan ongkos seratus lima puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "toko",
+   "motion": "pull",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_rina",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "MBAK RINA",
+    "peran": "bos katering langganan"
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN KATERING BESAR",
+   "place": "Ruko Tebet",
+   "order": {
+    "jemput": "Katering Mbak Rina",
+    "tujuan": "GBK Senayan",
+    "ongkos": "Rp 150.000",
+    "catatan": "Paket konsumsi konser GBK Senayan",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Titip ya, Dim!",
+     "at": 2.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Pas mau sampai Senayan, jalanan macet total diserbu lautan penonton konser.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "mendung",
+    "lingkungan": "kota",
+    "toko": "mal",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "anak_muda",
+    "count": 3,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "angkut_barang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LAUTAN PENONTON GBK",
+   "place": "Senayan GBK",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, padat banget!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "makin_parah",
+   "text": "Apesnya lagi, gerimis mulai turun bikin Dimas panik kardus konsumsi basah kuyup.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "hujan",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "warga",
+    "count": 2,
+    "action": "lari",
+    "where": null
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "GERIMIS GUYUR JALAN",
+   "place": "Pintu Satu Senayan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Jangan basah, plis!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Dimas rela buka jas hujannya sendiri demi bungkus rapat kardus katering biar tetap aman.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "pan",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "langkah"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "warga",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "dimas": {
+    "action": "dorong_motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LINDUNGI PAKET KONSUMSI",
+   "place": "Trotoar Senayan",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Yang penting aman!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Ternyata Sari panitia konsernya, dan Bang Jarwo ngaku utang kemarin cuma sandiwara buat rayain sebulan Dimas narik.",
+   "scene": "mal",
+   "params": {
+    "promo": "KONSER AKBAR",
+    "weather": "cerah"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 1.0,
+     "text": "Dimas, sebulan narik berbuah senyuman"
+    },
+    {
+     "type": "cinta",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "sari",
+    "count": 1,
+    "action": "tepuk_tangan",
+    "where": null
+   },
+   "dimas": {
+    "action": "malu",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SARI BANGGA TERSENYUM",
+   "place": "Lobi Konser Senayan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Hebat kamu, Mas Dimas!",
+     "at": 3.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Ongkos seratus lima puluh ribu langsung cair ke saldo dompet aplikasi.",
+   "scene": "mal",
+   "params": {
+    "promo": "DROP OFF OJOL",
+    "weather": "cerah"
+   },
+   "focus": "dropoff",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "HASIL KERJA KERAS",
+   "place": "Drop Off GBK",
+   "money": "+ Rp 150.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah, berkah!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Dapat seratus lima puluh ribu, tabungan Dimas tembus satu juta dua ratus lima puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.250.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "selebrasi",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SEPEREMPAT TARGET TERPAJANG",
+   "place": "Kamar Kos",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Dua puluh lima persen!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "bersambung",
+   "text": "Baru mau rebahan, notifikasi bunyi kencang dapat penumpang shift malam di jalanan sepi. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "lingkungan": "sepi",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "orbit",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN MALAM SEPI",
+   "place": "Jalanan Sepi Pinggiran",
+   "hp": {
+    "dari": "Sari",
+    "mode": "phone",
+    "pesan": "Bang, jemput di ujung jalan kuburan ya...",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, merinding...",
+     "at": 10.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Genap sebulan narik ojol di Jakarta, Sari senyum bangga! Kamu mending (A) Terobos macet GBK atau (B) Putar cari jalan tikus? #DimasNarik Episode 30 #ojol #ojoljakarta #gbksenayan",
+  "instagram": "Sebulan penuh keringat di aspal Jakarta terbayar manis pas ketemu Sari! Kalau kamu: (A) Terobos macet konser demi cuan, atau (B) Cancel cari aman? #DimasNarik #ojol #ojoljakarta #ceritaojol",
+  "youtube_title": "Sebulan Narik Ojol, Sari Bangga! #shorts",
+  "youtube_description": "Sebulan Dimas berjuang di jalanan Jakarta demi target tabungan musim ini. Kalau dapat orderan macet konser GBK, kamu pilih A terobos atau B putar balik? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "puncak",
+  "title": "SEBULAN|NARIK|SARI BANGGA",
+  "hl": 3,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Kasbon Kopi Pangkalan",
+  "lawan": "Babeh Salim & Bang Jarwo",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "sebulan narik, Sari bangga, plus seratus lima puluh ribu",
+ "sheet": {
+  "row": 31,
+  "episode": 30
+ },
+ "savings": {
+  "awal": 1100000,
+  "akhir": 1250000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
