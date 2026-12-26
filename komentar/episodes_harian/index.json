@@ -207,12 +207,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-029"
   },
   "30": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "sebulan narik, Sari bangga, plus seratus lima puluh ribu",
    "title": "SEBULAN NARIK",
    "sheet_row": 31,
-   "updated": "2026-12-26 18:50:51"
+   "updated": "2026-12-26 19:12:15",
+   "video": "Dimas_Narik_Ep030_SEBULAN_NARIK.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-030"
   }
  }
 }
