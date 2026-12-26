@@ -8,7 +8,7 @@ name: Auto Generate Episode Dimas Narik
 #  - hasil (video, thumbnail, caption) -> GitHub Releases + artifact; Sheet = Generated (link Release)
 on:
   schedule:
-    - cron: '30 11 * * *'   # 18.30 WIB: 1 episode per hari (posting 2x sehari menurunkan views per video)
+    - cron: '7 11 * * *'    # 18.07 WIB: 1 episode per hari (posting 2x sehari menurunkan views per video)
   push:   # MP3 rekaman diupload ke komentar/episodes_harian/epNNN/ -> video otomatis
     branches: [main]
     paths: ['komentar/episodes_harian/**/*.mp3', 'komentar/episodes_harian/**/*.MP3', 'komentar/episodes_harian/**/*.wav', 'komentar/episodes_harian/**/*.m4a']

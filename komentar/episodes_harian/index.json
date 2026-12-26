@@ -158,12 +158,13 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-024"
   },
   "25": {
-   "status": "siap_video",
+   "status": "dilewati",
    "voice_mode": "tts",
    "note": "dorong motor banjir, dompet penumpang tertinggal",
    "title": "BANJIR",
    "sheet_row": 26,
-   "updated": "2026-12-21 12:19:57"
+   "updated": "2026-12-21 12:19:57",
+   "catatan": "render gagal 21 Des (ffmpeg runner hilang); Ep.26-29 sudah tayang, jadi tidak diposting agar urutan tidak kacau"
   },
   "26": {
    "status": "selesai",

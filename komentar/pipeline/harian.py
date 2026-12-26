@@ -44,6 +44,10 @@ if not WANT and os.environ.get('AUTO_ISI_SHEET', '1') != '0':   # keep ~5 upcomi
             serial.append(add); rows = rows + add
             log(f'Sheet: {len(add)} baris episode baru ditambahkan otomatis ({add[0][COL["tanggal"]]} s/d {add[-1][COL["tanggal"]]})')
         except Exception as e: log('Tambah baris Sheet gagal:', e)
+if not WANT:   # an episode whose script exists but whose render failed (e.g. a runner glitch) goes out first, so the story never skips a part
+    ix1 = load_index()['episodes']
+    stuck = [k for k in sorted(ix1, key=int) if ix1[k].get('status') == 'siap_video' and (ix1[k].get('updated') or '') >= time.strftime('%Y-%m-%d', time.gmtime(time.time() - 3 * 86400))]
+    if stuck: WANT = stuck[0]; log(f'Episode {WANT} belum sempat dirender/diposting: dikerjakan dulu sebelum episode baru')
 def due(r):
     if WANT: return _num(g(r, 'episode')) == _num(WANT)
     st, tg = g(r, 'status'), g(r, 'tanggal')
