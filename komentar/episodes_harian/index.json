@@ -217,12 +217,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-030"
   },
   "31": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "orderan malam, tip lima puluh ribu",
    "title": "ORDERAN TENGAH MALAM",
    "sheet_row": 32,
-   "updated": "2026-12-27 17:33:18"
+   "updated": "2026-12-27 17:53:51",
+   "video": "Dimas_Narik_Ep031_ORDERAN_TENGAH_MALAM.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-031"
   }
  }
 }
