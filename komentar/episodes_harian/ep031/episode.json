@@ -1,0 +1,444 @@
+{
+ "ep": 31,
+ "title": "ORDERAN TENGAH MALAM",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Jam satu dini hari di jalanan sepi Jakarta, Dimas nekat ambil orderan shift malam.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "angin",
+    "motor"
+   ],
+   "events": [],
+   "signs": [],
+   "jam": "01.15",
+   "dimas": {
+    "action": "motor",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN TENGAH MALAM",
+   "place": "Sudirman Sepi",
+   "bubbles": [],
+   "badge": "Episode 31 · Part 1"
+  },
+  {
+   "key": "titik_jemput",
+   "text": "Titik jemputnya di lobi belakang gedung kantor yang gelap dan bikin merinding.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "jangkrik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "ngetem",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TITIK JEMPUT GELAP",
+   "place": "Gedung Perkantoran",
+   "order": {
+    "jemput": "Lobi Belakang Menara 8",
+    "tujuan": "Perumahan Rawa Kalong",
+    "ongkos": "Rp 80.000",
+    "catatan": "Tolong cepat ya mas, sepi",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Sepi amat ya...",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "penumpang_naik",
+   "text": "Tiba-tiba sosok serba hitam keluar tergesa-gesa dan langsung naik ke jok belakang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "MAS BOWO",
+    "peran": "pekerja shift malam panik"
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SOSOK MISTERIUS MUNCUL",
+   "place": "Lobi Belakang",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jalan mas, buruan!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "jalan_sepi",
+   "text": "Di jalan layang sepi, penumpangnya terus nengok ke belakang kayak lagi diawasi seseorang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "flyover",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "motor",
+    "angin"
+   ],
+   "events": [
+    {
+     "type": "keringat",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "menatap",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "DIBUNTUTI MOTOR LAIN",
+   "place": "Kolong Flyover Kuningan",
+   "bubbles": []
+  },
+  {
+   "key": "kuis_rute",
+   "text": "Dimas bingung mau pilih jalan pintas sepi atau jalan raya memutar yang terang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "sepi",
+    "toko": "pos_polisi",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "jalan",
+   "motion": "pan",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "mikir",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIH JALAN MANA",
+   "place": "Simpang Sunyi",
+   "bubbles": []
+  },
+  {
+   "key": "puncak_twist",
+   "text": "Pas Dimas ngerem mendadak karena kucing lewat, penumpangnya malah teriak histeris nawarin biskuit.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Warung Malam"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 8.0,
+     "text": "Mas Bowo, panik gara-gara asam lambung kumat"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "mikir",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KAGET KUCING LEWAT",
+   "place": "Pintu Gang Rawa",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Saya cuma lapar mas!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "hasil_ongkos",
+   "text": "Ongkos delapan puluh ribu dibayar lebih, Mas Bowo ngasih tip lima puluh ribu.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Warung Malam"
+   },
+   "focus": "gang",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 11.0
+    },
+    {
+     "type": "ketawa",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 0,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP LEMBURAN CAIR",
+   "place": "Ujung Gang Rawa",
+   "money": "+ Rp 130.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Makasih banyak mas!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Masuk seratus tiga puluh ribu, tabungan Dimas kini tembus satu juta tiga ratus delapan puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.380.000",
+    "board": "TARGET 5 JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "jam": "02.30",
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TARGET MAKIN DEKAT",
+   "place": "Kamar Kos Dimas",
+   "bubbles": []
+  },
+  {
+   "key": "cliffhanger",
+   "text": "Pas cek motor di luar, Dimas kaget nemuin tas ransel penumpang tadi tertinggal di behel. Part dua besok: Apa isi tas di motor Dimas?",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "berkabut",
+    "nama": "Gang Ibu Ratmi"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 5.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TAS MISTERIUS TERTINGGAL",
+   "place": "Depan Kos Dimas",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Waduh, tas siapa ini?",
+     "at": 6.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Narik jam satu malam dapet penumpang gelisah! Kalau kamu: (A) Jalan pintas sepi, atau (B) Jalan raya terang? #DimasNarik Episode 31 #ojol #ojoljakarta",
+  "instagram": "Narik jam 1 malam bikin deg-degan! Kalau kamu pilih rute mana: A atau B? #DimasNarik #ojol #ojoljakarta #ceritaojol",
+  "youtube_title": "Orderan Jam 1 Malam Bikin Merinding! #shorts",
+  "youtube_description": "Dimas nekat ambil orderan shift malam jam 1 dini hari di jalanan sepi. Kalau kamu pilih rute mana: (A) Jalan pintas sepi, atau (B) Jalan raya memutar? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "penumpang_naik",
+  "title": "ORDERAN|TENGAH|MALAM",
+  "hl": 2,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Tas Penumpang Malam",
+  "lawan": "Mas Bowo (penumpang shift malam)",
+  "selesai": false,
+  "cliff": "Apa isi tas di motor Dimas?",
+  "part": 1
+ },
+ "note": "orderan malam, tip lima puluh ribu",
+ "sheet": {
+  "row": 32,
+  "episode": 31
+ },
+ "savings": {
+  "awal": 1250000,
+  "akhir": 1380000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
