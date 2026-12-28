@@ -225,6 +225,14 @@
    "updated": "2026-12-27 17:53:51",
    "video": "Dimas_Narik_Ep031_ORDERAN_TENGAH_MALAM.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-031"
+  },
+  "32": {
+   "status": "siap_video",
+   "voice_mode": "tts",
+   "note": "antar turis bule, tip lima puluh ribu",
+   "title": "PENUMPANG TURIS",
+   "sheet_row": 33,
+   "updated": "2026-12-28 21:35:18"
   }
  }
 }

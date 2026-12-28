@@ -1,0 +1,479 @@
+{
+ "ep": 32,
+ "title": "PENUMPANG TURIS",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Kemarin sempat parno soal tas Mas Bowo, pas dibalikin isinya cuma termos bubur ayam.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "kantoran",
+    "count": 1,
+    "action": "syukur",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MISTERI TAS TERBONGKAR",
+   "place": "Gedung Kantor",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih mas bubur saya!",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 32 · Part 2"
+  },
+  {
+   "key": "order_turis",
+   "text": "Lanjut siang hari, Dimas dapat orderan bule ransel besar di Monas.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "monas",
+    "macet": true
+   },
+   "focus": "trotoar",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "keramaian",
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 1.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 1,
+    "action": "menatap",
+    "where": null
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN DARI MONAS",
+   "place": "Kawasan Monas",
+   "order": {
+    "jemput": "Pintu Barat Monas",
+    "tujuan": "Kota Tua Jakarta",
+    "ongkos": "Rp 70.000",
+    "catatan": "Help me find traditional food",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "bule_bicara",
+   "text": "Si turis nyerocos bahasa Inggris super kencang, Dimas langsung melongo garuk kepala.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "halte",
+    "ikon": "monas",
+    "macet": true
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "melongo",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KAGA BISA INGGRIS",
+   "place": "Halte Monas",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Where is the best food?",
+     "at": 2.0
+    },
+    {
+     "who": "dimas",
+     "text": "Yes no water mister!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "bahasa_isyarat",
+   "text": "Dimas coba jelaskan pakai gerakan tangan heboh, eh si bule malah ikut menari.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "rise",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 9.0,
+     "text": "Dimas, niat jelasin rute malah senam"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 1,
+    "action": "joget",
+    "where": null
+   },
+   "dimas": {
+    "action": "joget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MALAH SENAM BERSAMA",
+   "place": "Jalan Gajah Mada",
+   "bubbles": []
+  },
+  {
+   "key": "kuis_penonton",
+   "text": "Kalau dapat tamu asing, kamu pilih modal isyarat heboh atau sibuk buka aplikasi?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "jpo",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 0,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIH CARA MANA",
+   "place": "Lampu Merah Harmoni",
+   "bubbles": []
+  },
+  {
+   "key": "paham_makanan",
+   "text": "Pas Dimas pura-pura nyendok bakso panas, si bule langsung tepuk tangan girang.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pan",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 3.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 0,
+    "action": "tepuk_tangan",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MENIRU GAYA MAKAN",
+   "place": "Kawasan Kota Tua",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Aha! Bakso! Delicious!",
+     "at": 8.0
+    }
+   ]
+  },
+  {
+   "key": "dapat_tip",
+   "text": "Ongkos tujuh puluh ribu ditambah tip lima puluh ribu karena perutnya kenyang puas.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 8.0
+    },
+    {
+     "type": "ketawa",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "turis",
+    "count": 0,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP MAKAN KENYANG",
+   "place": "Warung Makan Kota Tua",
+   "money": "+ Rp 120.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Thank you my brother!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Masuk seratus dua puluh ribu, tabungan Dimas kini jadi satu juta lima ratus ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.500.000",
+    "board": "TARGET MUSIM 1"
+   },
+   "focus": "celengan",
+   "motion": "pull",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 5.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ucup",
+    "count": 1,
+    "action": "tepuk_tangan",
+    "where": null
+   },
+   "dimas": {
+    "action": "syukur",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN TEMBUS TARGET",
+   "place": "Kamar Kos",
+   "bubbles": []
+  },
+  {
+   "key": "teaser",
+   "text": "Tapi baru mau rebahan, masuk order makanan tunai bernilai jumbo tanpa nama penerima. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.500.000",
+    "board": "TARGET MUSIM 1"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 5.0
+    },
+    {
+     "type": "tepuk",
+     "at": 13
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ucup",
+    "count": 1,
+    "action": "melongo",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "ORDER FIKTIF MENGINTAI",
+   "place": "Kamar Kos",
+   "hp": {
+    "dari": "Akun Anonim",
+    "mode": "chat",
+    "pesan": "Beliin bebek peking dua puluh porsi bayar tunai",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Ngobrol sama turis pakai bahasa isyarat... kamu tim isyarat (A) atau buka aplikasi (B)? #DimasNarik Episode 32 #ojol #bule #jakarta",
+  "instagram": "Ngobrol sama turis pakai bahasa isyarat! Kamu pilih isyarat heboh (A) atau buka aplikasi (B)? #DimasNarik #ojol #driverojol #jakarta",
+  "youtube_title": "Dapat Penumpang Turis Modal Isyarat Tangan! #shorts",
+  "youtube_description": "Dimas dapat orderan turis asing yang nyari kuliner khas Jakarta. Modal bahasa isyarat heboh, malah dikira senam bersama! Kalau kamu pilih modal isyarat (A) atau aplikasi terjemahan (B)? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "bahasa_isyarat",
+  "title": "PENUMPANG|TURIS|NYASAR",
+  "hl": 2,
+  "sub": "Part 2 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Misteri Tas Penumpang Malam",
+  "lawan": "Mas Bowo (penumpang shift malam)",
+  "selesai": true,
+  "cliff": "",
+  "part": 2
+ },
+ "note": "antar turis bule, tip lima puluh ribu",
+ "sheet": {
+  "row": 33,
+  "episode": 32
+ },
+ "savings": {
+  "awal": 1380000,
+  "akhir": 1500000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
