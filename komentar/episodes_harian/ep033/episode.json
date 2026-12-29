@@ -1,0 +1,464 @@
+{
+ "ep": 33,
+ "title": "ORDER FIKTIF",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Baru aja mangkal, Dimas girang dapat orderan sepuluh porsi mie pedas jumbo.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "toko",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ojol",
+    "count": 2,
+    "action": "main_hp",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDER FIKTIF",
+   "place": "Resto Mie Pedas",
+   "order": {
+    "jemput": "Mie Level Setan",
+    "tujuan": "Jalan Kamboja Tiga",
+    "ongkos": "Rp 12.000",
+    "catatan": "Talangin dulu empat puluh ribu ya",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Rezeki nomplok nih!",
+     "at": 3.0
+    }
+   ],
+   "badge": "Episode 33 · Part 1"
+  },
+  {
+   "key": "awal",
+   "text": "Tanpa curiga, Dimas langsung bayar talangan empat puluh ribu di kasir.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "tenang",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [],
+   "signs": [],
+   "people": {
+    "type": "kasir",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "serah_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TALANGI DULU",
+   "place": "Kasir Resto",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Pas ya mbak!",
+     "at": 5.0
+    }
+   ]
+  },
+  {
+   "key": "masalah",
+   "text": "Begitu meluncur ke titik antar, jalannya makin sempit dan sepi banget.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "mendung",
+    "lingkungan": "sepi",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "motor",
+    "angin"
+   ],
+   "events": [],
+   "signs": [],
+   "dimas": {
+    "action": "antar_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ALAMAT MENCURIGAKAN",
+   "place": "Jalan Pinggiran",
+   "bubbles": []
+  },
+  {
+   "key": "makin_parah",
+   "text": "Waduh, pas sampai alamat, isinya cuma kuburan tua dan nomor pemesan langsung hangus!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "berkabut",
+    "lingkungan": "sepi",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "semak",
+   "motion": "pan",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "krik",
+    "angin"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 0
+    },
+    {
+     "type": "krik",
+     "at": 8.0
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "AKUN SILUMAN",
+    "peran": "pemesan fiktif misterius"
+   },
+   "dimas": {
+    "action": "panik",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "RUMAH GHAIB",
+   "place": "Tanah Kosong",
+   "hp": {
+    "dari": "Sari",
+    "mode": "phone",
+    "pesan": "Nomor yang Anda tuju tidak aktif",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Aduh, kena prank!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "A: Bagi mie ke pangkalan | B: Bawa pulang kosan. Dimas milih sedekah ke pangkalan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kampung",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 0,
+     "text": "A: Bagi Pangkalan | B: Lauk Seminggu"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "serah_makanan",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KUIS PILIHAN",
+   "place": "Pangkalan Ojol",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Makan bareng yuk Bang!",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Eh, Bang Jarwo yang sok jago malah megap-megap kepedasan sampai nyebur ke got!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kampung",
+    "toko": "pangkalan",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "boing",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "jatuh",
+     "at": 10.0
+    },
+    {
+     "type": "ngakak",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bang_jarwo",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "dimas": {
+    "action": "ngakak",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LEVEL DEWA",
+   "place": "Pangkalan Ojol",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Pedas banget gila!",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Niat hati untung besar, Dimas malah rugi empat puluh ribu buat nalangi makanan palsu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "lingkungan": "kampung",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "drop",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MODAL AMBLAS",
+   "place": "Depan Warung",
+   "money": "- Rp 40.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Apes bener dah.",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Tabungan Dimas terpaksa susut jadi satu juta empat ratus enam puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.460.000",
+    "board": "TARGET MUSIM INI"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 2.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "garuk_kepala",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SALDO MENIPIS",
+   "money": "- Rp 40.000",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Tiba-tiba HP Dimas berdenting, si akun siluman kirim pesan ancaman lagi! Part dua besok: Siapa dalang di balik order siluman?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.460.000",
+    "board": "TARGET MUSIM INI"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 3.0
+    },
+    {
+     "type": "tepuk",
+     "at": 11
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "jam": "21.15",
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TEROR BELUM USAI",
+   "place": "Kamar Kos",
+   "hp": {
+    "dari": "Akun Siluman",
+    "mode": "chat",
+    "pesan": "Gimana mienya, besok ada lagi ya!",
+    "balas": "Maksud lu apa!",
+    "pesan2": ""
+   },
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Kena order fiktif mie pedas! Mending dibagi (A) atau bawa pulang (B)? #DimasNarik Episode 33 #ojol #orderfiktif #ojoljakarta",
+  "instagram": "Kena order fiktif mie pedas! Mending dibagi ke pangkalan (A) atau bawa pulang (B)? #DimasNarik #ojol #ojoljakarta #orderfiktif",
+  "youtube_title": "Dikerjai Order Fiktif Mie Pedas! #shorts",
+  "youtube_description": "Niat untung malah nombok nalangi mie pedas fiktif. Mending dibagi atau bawa pulang kosan? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "makin_parah",
+  "title": "ORDER|FIKTIF|GHAIB",
+  "hl": 1,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Teror Akun Order Siluman",
+  "lawan": "Akun Siluman",
+  "selesai": false,
+  "cliff": "Siapa dalang di balik order siluman?",
+  "part": 1
+ },
+ "note": "order fiktif mie pedas rugi empat puluh ribu",
+ "sheet": {
+  "row": 34,
+  "episode": 33
+ },
+ "savings": {
+  "awal": 1500000,
+  "akhir": 1460000,
+  "target": 5000000
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
