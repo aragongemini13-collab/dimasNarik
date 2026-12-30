@@ -245,6 +245,14 @@
    "updated": "2026-12-29 19:08:12",
    "video": "Dimas_Narik_Ep033_ORDER_FIKTIF.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-033"
+  },
+  "34": {
+   "status": "siap_video",
+   "voice_mode": "tts",
+   "note": "jalan ditutup pesta, saldo nambah delapan puluh ribu",
+   "title": "JALAN DITUTUP",
+   "sheet_row": 35,
+   "updated": "2026-12-30 18:34:35"
   }
  }
 }

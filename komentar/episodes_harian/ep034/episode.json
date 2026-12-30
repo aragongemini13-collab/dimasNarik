@@ -1,0 +1,449 @@
+{
+ "ep": 34,
+ "title": "JALAN DITUTUP",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook",
+   "text": "Kemarin kena order siluman, malam ini Dimas malah nemu petunjuk nomor pemesannya.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "keramaian",
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "polisi",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "tone": "sepia",
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "JALAN DITUTUP",
+   "place": "Pintu Rel Sudirman",
+   "bubbles": [],
+   "badge": "Episode 34 · Part 2"
+  },
+  {
+   "key": "awal",
+   "text": "Ting nong, dapat penumpang ngejar pesta malam tahun baru dengan ongkos lumayan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "stasiun",
+    "ikon": "krl",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "anak_muda",
+    "count": 1,
+    "action": "melongo",
+    "where": null
+   },
+   "dimas": {
+    "action": "senang",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDER DETIK AKHIR",
+   "place": "Depan Stasiun",
+   "order": {
+    "jemput": "Stasiun KRL",
+    "tujuan": "Jalan Thamrin",
+    "ongkos": "Rp 50.000",
+    "catatan": "Cepat Mas, mau pesta tahun baru!",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Waduh, jalan raya keburu diblokir petugas buat perayaan panggung warga!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "pos_polisi",
+    "ikon": "monas",
+    "macet": true
+   },
+   "focus": "jalan",
+   "motion": "pan",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "sirene",
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "dishub",
+    "count": 2,
+    "action": "stop",
+    "where": null
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "AKSES DIBLOKIR TOTAL",
+   "place": "Jalan Utama",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Jalan ditutup total, Mas!",
+     "at": 6.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Dimas banting setir masuk gang tikus, tapi malah papasan gerobak jagung bakar.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Gang Kancil"
+   },
+   "focus": "gang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor",
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "dishub",
+    "count": 2,
+    "action": "stop",
+    "where": null
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "MASUK LABIRIN GANG",
+   "place": "Gang Sempit",
+   "bubbles": []
+  },
+  {
+   "key": "usaha",
+   "text": "A: Terobos gang becek | B: Putar balik nunggu jalan dibuka.",
+   "scene": "gang",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "nama": "Jalan Tikus"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "canggung",
+   "sfx": [
+    "whoosh"
+   ],
+   "events": [
+    {
+     "type": "bingung",
+     "at": 0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIHAN NEKAT",
+   "place": "Ujung Gang",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Lewat mana nih?",
+     "at": 4.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Eh, Dimas nekat muter lewat belakang panggung, penumpangnya malah diajak joget biduan!",
+   "scene": "warung",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "warna": "kuning",
+    "nama": "Warung Panggung"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tawa",
+    "tepuk"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 10.0,
+     "text": "Dimas, niat antar orang malah konser"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "ondel_ondel",
+    "count": 2,
+    "action": "joget",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "LEWAT BELAKANG PANGGUNG",
+   "place": "Belakang Tenda",
+   "bubbles": []
+  },
+  {
+   "key": "hasil",
+   "text": "Penumpang girang sampai tepat waktu, ongkos lima puluh ribu ditambah tip tiga puluh ribu.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "kios",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "trotoar",
+   "motion": "pan",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding",
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "anak_muda",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIP TAHUN BARU",
+   "place": "Toko Kelontong",
+   "money": "+ Rp 80.000",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Makasih banyak Bang Ojol!",
+     "at": 3.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Hasil narik malam ini delapan puluh ribu, tabungan Dimas tembus satu juta lima ratus empat puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.540.000",
+    "board": "TARGET LIMA JUTA"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "hitung_uang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN NAMBAH",
+   "place": "Kamar Kos Dimas",
+   "bubbles": []
+  },
+  {
+   "key": "bersambung",
+   "text": "Pas mau tidur, nomor misterius kemarin mendadak kirim pesan tawaran uang kilat. Part tiga besok: Siapa pemilik nomor misterius itu?",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.540.000",
+    "board": "TARGET LIMA JUTA"
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "alarm"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 6.0
+    },
+    {
+     "type": "tepuk",
+     "at": 12
+    }
+   ],
+   "signs": [],
+   "tone": "tegang",
+   "dimas": {
+    "action": "main_hp",
+    "where": "kasur",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "SMS JEBAKAN BARU",
+   "place": "Kamar Kos Dimas",
+   "hp": {
+    "dari": "0812999XXX",
+    "mode": "chat",
+    "pesan": "Butuh dana kilat tanpa jaminan?",
+    "balas": "Hah siapa ini?",
+    "pesan2": ""
+   },
+   "bubbles": [],
+   "people": {
+    "type": "anak_muda",
+    "count": 1,
+    "action": "tidur",
+    "where": null
+   }
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Jalan utama ditutup total gara-gara panggung warga! Mending nekat masuk gang (A) atau putar balik nunggu buka jalan (B)? #DimasNarik Episode 34 #ojol #jakarta",
+  "instagram": "Niat antar penumpang tepat waktu malah nyasar ke belakang panggung dangdut! A: Terobos gang | B: Putar balik? #DimasNarik #ojol #ceritaojol #driverojol",
+  "youtube_title": "Jalan Ditutup Malah Nyasar ke Panggung! #shorts",
+  "youtube_description": "Jalan protokol ditutup total buat pesta perayaan, Dimas terpaksa muter masuk labirin gang sempit. A: Terobos gang | B: Tunggu jalan dibuka? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "JALAN|DITUTUP|TOTAL",
+  "hl": 1,
+  "sub": "Part 2"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Teror Akun Order Siluman",
+  "lawan": "Akun Siluman",
+  "selesai": false,
+  "cliff": "Siapa pemilik nomor misterius itu?",
+  "part": 2
+ },
+ "note": "jalan ditutup pesta, saldo nambah delapan puluh ribu",
+ "sheet": {
+  "row": 35,
+  "episode": 34
+ },
+ "savings": {
+  "awal": 1460000,
+  "akhir": 1540000,
+  "target": 5000000
+ },
+ "momen": "tahun_baru",
+ "outro": {
+  "main": "PART 3 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
