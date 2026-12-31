@@ -257,12 +257,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-034"
   },
   "35": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "tolak pinjol, dapat seratus ribu",
    "title": "GODAAN PINJAMAN",
    "sheet_row": 36,
-   "updated": "2026-12-31 18:43:41"
+   "updated": "2026-12-31 19:07:51",
+   "video": "Dimas_Narik_Ep035_GODAAN_PINJAMAN.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-035"
   }
  }
 }
