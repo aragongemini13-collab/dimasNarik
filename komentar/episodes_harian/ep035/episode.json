@@ -1,0 +1,484 @@
+{
+ "ep": 35,
+ "title": "GODAAN PINJAMAN",
+ "topic": "",
+ "shots": [
+  {
+   "key": "buka",
+   "text": "Kemarin lacak nomor order siluman, pagi ini Dimas malah diserbu SMS pinjaman instan puluhan juta.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "alarm",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "tone": "sepia",
+   "dimas": {
+    "action": "main_hp",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TEROR NOMOR MISTERIUS",
+   "place": "Pangkalan Ruko",
+   "hp": {
+    "dari": "0812-XXXX",
+    "mode": "chat",
+    "pesan": "Butuh dana cepat lima puluh juta langsung cair klik link",
+    "balas": "Nggak minat penipu!",
+    "pesan2": ""
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Buset, bunga mencekik!",
+     "at": 10.0
+    }
+   ],
+   "badge": "Episode 35 · Part 3"
+  },
+  {
+   "key": "awal",
+   "text": "Daripada tergiur uang gaib, Dimas tancap gas ambil orderan penumpang kantoran yang lumayan menggiurkan.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "pagi",
+    "weather": "cerah",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "motor",
+    "klakson"
+   ],
+   "events": [
+    {
+     "type": "klakson",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 0,
+    "action": "main_hp",
+    "where": null
+   },
+   "dimas": {
+    "action": "bonceng",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDERAN PAGI MASUK",
+   "place": "Kuningan",
+   "order": {
+    "jemput": "Pangkalan Ruko",
+    "tujuan": "Gedung Perkantoran",
+    "ongkos": "Rp 35.000",
+    "catatan": "Jangan ngebut bang bawa kue",
+    "batal": false
+   },
+   "bubbles": []
+  },
+  {
+   "key": "masalah",
+   "text": "Pas turunin penumpang, ponsel Dimas getar heboh ditelepon robot pinjol yang maksa transfer biaya admin.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "mal",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "alarm",
+    "boing"
+   ],
+   "events": [
+    {
+     "type": "kesal",
+     "at": 9.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mbak_kantoran",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "telepon",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "HP DITEROR TERUS",
+   "place": "Lobi Perkantoran",
+   "hp": {
+    "dari": "Sari",
+    "mode": "phone",
+    "pesan": "Selamat pinjaman disetujui transfer admin dulu",
+    "balas": "",
+    "pesan2": ""
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Gua blokir lu!",
+     "at": 11.0
+    }
+   ]
+  },
+  {
+   "key": "parah",
+   "text": "Di pinggir bengkel, Raka ojol saingan Dimas lagi misuh-misuh sendiri sambil banting helm ke jok motor.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "bengkel",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "misteri",
+   "sfx": [
+    "mesin"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "tone": "tegang",
+   "kenalan": {
+    "nama": "RAKA",
+    "peran": "ojol muda saingan"
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SIAPA DI BALIKNYA",
+   "place": "Depan Bengkel",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "HP gue kenapa nih!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "usaha",
+   "text": "Kalau dapat SMS pinjaman instan mencurigakan, mending langsung hapus atau iseng balas ngerjain penipu?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "bengkel",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "static",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "ide",
+     "at": 6.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "panik",
+    "where": null
+   },
+   "dimas": {
+    "action": "mikir",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "PILIHAN DIMAS",
+   "place": "Depan Bengkel",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "A: Hapus | B: Balas",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "puncak",
+   "text": "Ternyata Raka kemarin sembarangan klik link pinjol, alhasil HP miliknya kena bajak buat sebar order siluman!",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "terik",
+    "lingkungan": "kota",
+    "toko": "bengkel",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pull",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "tepuk",
+    "tawa"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 9.0,
+     "text": "Raka, kena apes gara-gara link pancingan"
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "tepok_jidat",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "KORBAN SALAH KLIK",
+   "place": "Depan Bengkel",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Ampun Dim, gue tobat!",
+     "at": 14.0
+    }
+   ]
+  },
+  {
+   "key": "hasil",
+   "text": "Setelah virusnya Dimas bersihin, Raka traktir makan dan ongkos narik tadi genap bawa pulang seratus ribu.",
+   "scene": "warung",
+   "params": {
+    "time": "sore",
+    "weather": "cerah",
+    "warna": "biru",
+    "nama": "Warteg Bahari"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "salaman",
+    "where": null
+   },
+   "dimas": {
+    "action": "salaman",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TEROR AKUN SELESAI",
+   "place": "Pangkalan Warteg",
+   "money": "+ Rp 100.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Kapok lu kan!",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Hari ini bersih seratus ribu tanpa utang. Tabungan Dimas tembus satu juta enam ratus empat puluh ribu.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.640.000",
+    "board": "ANTI PINJOL ILEGAL"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "syukur",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "HASIL KERINGAT HALAL",
+   "place": "Kamar Kos Dimas",
+   "money": "+ Rp 100.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Narik jujur bikin tenang!",
+     "at": 14.0
+    }
+   ]
+  },
+  {
+   "key": "tutup",
+   "text": "Tapi baru mau rebahan tenang, mendung tebal seminggu ke depan siap bikin jalanan sepi orderan. Besok Dimas cari orderan di mana ya? Cepet komen, nanti Dimas bakal ke sana!",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.640.000",
+    "board": "ANTI PINJOL ILEGAL"
+   },
+   "focus": "kamar",
+   "motion": "pull",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "gemuruh",
+    "angin"
+   ],
+   "events": [
+    {
+     "type": "guncang",
+     "at": 7.0
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "LANGIT MULAI GELAP",
+   "place": "Kamar Kos Dimas",
+   "bubbles": []
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Godaan pinjol SMS cair instan... kamu mending langsung hapus (A) atau balas ngerjain (B)? #DimasNarik Episode 35 #ojol #ojoljakarta #komedi",
+  "instagram": "Dapat tawaran pinjaman puluhan juta via SMS, mending langsung hapus (A) atau balas ngerjain (B)? #DimasNarik #ojol #ojoljakarta #drama #ojolviral",
+  "youtube_title": "Dimas Digoda Pinjaman Puluhan Juta! #shorts",
+  "youtube_description": "SMS pinjaman instan meneror pangkalan dan membongkar misteri order siluman kemarin. Kamu mending langsung hapus atau balas ngerjain penipu? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "masalah",
+  "title": "GODAAN|PINJAMAN|GAIB",
+  "hl": 1,
+  "sub": "Part 3 (tamat)"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Teror Akun Order Siluman",
+  "lawan": "Raka (HP kena bajak pinjol)",
+  "selesai": true,
+  "cliff": "",
+  "part": 3
+ },
+ "note": "tolak pinjol, dapat seratus ribu",
+ "sheet": {
+  "row": 36,
+  "episode": 35
+ },
+ "savings": {
+  "awal": 1540000,
+  "akhir": 1640000,
+  "target": 5000000
+ },
+ "momen": "tahun_baru",
+ "outro": {
+  "main": "BESOK NARIK KE MANA?",
+  "cta": "KOMEN DI BAWAH!"
+ }
+}
