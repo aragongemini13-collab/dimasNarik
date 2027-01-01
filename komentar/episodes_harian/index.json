@@ -265,6 +265,14 @@
    "updated": "2026-12-31 19:07:51",
    "video": "Dimas_Narik_Ep035_GODAAN_PINJAMAN.mp4",
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-035"
+  },
+  "36": {
+   "status": "siap_video",
+   "voice_mode": "tts",
+   "note": "orderan sepi seminggu hujan, hasil enam puluh ribu",
+   "title": "HUJAN SEMINGGU",
+   "sheet_row": 37,
+   "updated": "2027-01-01 18:53:58"
   }
  }
 }

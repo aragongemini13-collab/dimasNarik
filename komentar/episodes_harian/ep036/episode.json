@@ -1,0 +1,480 @@
+{
+ "ep": 36,
+ "title": "HUJAN SEMINGGU",
+ "topic": "",
+ "shots": [
+  {
+   "key": "hook_mundur",
+   "text": "Basah kuyup dan kaki dibungkus kresek, Dimas malah dicegat Bang Juki sang preman kolong flyover.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "badai",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "flyover",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "petir",
+    "hujan"
+   ],
+   "events": [
+    {
+     "type": "kaget",
+     "at": 7.0
+    },
+    {
+     "type": "keringat",
+     "at": 1
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "preman",
+    "count": 1,
+    "action": "stop",
+    "where": null
+   },
+   "kenalan": {
+    "nama": "BANG JUKI",
+    "peran": "preman kolong flyover"
+   },
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "KACAU GARA-GARA HUJAN",
+   "place": "Kolong Flyover",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Neduh sini bayar goceng!",
+     "at": 8.0
+    }
+   ],
+   "badge": "Episode 36 · Part 1"
+  },
+  {
+   "key": "cerita_mundur",
+   "text": "Tiga jam sebelumnya, Dimas melamun di teras ruko karena orderan anyep berhari-hari diguyur hujan deras.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "gerimis",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "pull",
+   "label": "",
+   "mood": "sedih",
+   "sfx": [
+    "hujan",
+    "krik"
+   ],
+   "events": [
+    {
+     "type": "krik",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "jam": "13.00",
+   "dimas": {
+    "action": "ngetem",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "TIGA JAM SEBELUMNYA",
+   "place": "Pangkalan Ruko",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Anyep bener aplikasi...",
+     "at": 9.0
+    }
+   ]
+  },
+  {
+   "key": "raka_pamer",
+   "text": "Eh, Raka mendadak datang sambil pamer layar ponsel penuh orderan kakap dan tip tebal.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "siang",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "ruko",
+    "ikon": "none",
+    "macet": false
+   },
+   "focus": "orang",
+   "motion": "pan",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 10.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "raka",
+    "count": 1,
+    "action": "joget",
+    "where": null
+   },
+   "dimas": {
+    "action": "melongo",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "SAINGAN PAMER ORDERAN",
+   "place": "Pangkalan Ruko",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Hujan bawa berkah, Masbro!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "order_masuk",
+   "text": "Pas langit makin gelap dan jalanan tergenang, mendadak masuk satu pesanan soto ayam hangat.",
+   "scene": "warung",
+   "params": {
+    "time": "siang",
+    "weather": "hujan",
+    "warna": "biru",
+    "nama": "Gorengan Mang Ujang"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "harapan",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "boing",
+     "at": 7.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mang_ujang",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "kaget",
+    "where": null,
+    "baju": "ojol",
+    "muatan": "kardus"
+   },
+   "headline": "ORDER MAKANAN MASUK",
+   "place": "Warung Mang Ujang",
+   "order": {
+    "jemput": "Kedai Soto Hangat",
+    "tujuan": "Jalan Mawar Melati",
+    "ongkos": "Rp 25.000",
+    "catatan": "Tolong cepat ya mas, lapar banget",
+    "batal": false
+   },
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Alhamdulillah ada bunyi!",
+     "at": 10.0
+    }
+   ]
+  },
+  {
+   "key": "kresek_sepatu",
+   "text": "Demi sepatu nggak basah, Dimas membungkus kakinya pakai kantong kresek merah lalu tancap gas.",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "lingkungan": "kota",
+    "toko": "warteg",
+    "ikon": "none",
+    "macet": true
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "lucu",
+   "sfx": [
+    "air_deras",
+    "motor"
+   ],
+   "events": [
+    {
+     "type": "freeze",
+     "at": 7.0,
+     "text": "A: Tetap gas narik | B: Libur di kos"
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "antar_makanan",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "MODAL KANTONG KRESEK",
+   "place": "Jalan Raya",
+   "bubbles": []
+  },
+  {
+   "key": "pelanggan_baik",
+   "text": "Pelanggan kagum melihat perjuangan Dimas menembus badai, lalu menyelipkan tip empat puluh lima ribu.",
+   "scene": "perumahan",
+   "params": {
+    "time": "sore",
+    "weather": "hujan",
+    "nama": "Perumahan Asri Indah"
+   },
+   "focus": "orang",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "tepuk",
+     "at": 11.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "bapak_bapak",
+    "count": 1,
+    "action": "diam",
+    "where": null
+   },
+   "dimas": {
+    "action": "serah_makanan",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "PELANGGAN BAIK HATI",
+   "place": "Komplek Perumahan",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Buat beli teh hangat, Mas!",
+     "at": 12.0
+    }
+   ]
+  },
+  {
+   "key": "gorengan_sore",
+   "text": "Setelah dipotong sepuluh ribu buat gorengan Mang Ujang, Dimas mengantongi bersih enam puluh ribu.",
+   "scene": "warung",
+   "params": {
+    "time": "sore",
+    "weather": "gerimis",
+    "warna": "biru",
+    "nama": "Gorengan Mang Ujang"
+   },
+   "focus": "warung",
+   "motion": "pan",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "keramaian"
+   ],
+   "events": [
+    {
+     "type": "uang",
+     "at": 13.0
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "mang_ujang",
+    "count": 1,
+    "action": "bicara",
+    "where": null
+   },
+   "dimas": {
+    "action": "makan",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "PENGHANGAT BADAN",
+   "place": "Warung Mang Ujang",
+   "money": "+ Rp 60.000",
+   "bubbles": [
+    {
+     "who": "dimas",
+     "text": "Nikmatnya gorengan panas...",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "key": "tabungan",
+   "text": "Saldo tabungan Dimas naik menjadi satu juta tujuh ratus ribu. Kresek pembawa hoki memang terbukti manjur.",
+   "scene": "kos",
+   "params": {
+    "time": "malam",
+    "warna": "krem",
+    "tabungan": "Rp 1.700.000",
+    "board": "PANTANG MENYERAH"
+   },
+   "focus": "celengan",
+   "motion": "push",
+   "label": "",
+   "mood": "hangat",
+   "sfx": [
+    "ding"
+   ],
+   "events": [
+    {
+     "type": "celengan",
+     "at": 4.0
+    }
+   ],
+   "signs": [],
+   "dimas": {
+    "action": "senang",
+    "where": "celengan",
+    "baju": "kaos",
+    "muatan": "kardus"
+   },
+   "headline": "TABUNGAN BERTAMBAH",
+   "bubbles": []
+  },
+  {
+   "key": "konflik_lanjut",
+   "text": "Tapi saat hendak pulang neduh, Bang Juki kembali menghadang dan mengancam menyita kunci motor Dimas. Part dua besok: Bisa lolos dari Bang Juki?",
+   "scene": "jalan_jakarta",
+   "params": {
+    "time": "malam",
+    "weather": "badai",
+    "lingkungan": "kota",
+    "toko": "resto",
+    "ikon": "flyover",
+    "macet": false
+   },
+   "focus": "motor",
+   "motion": "push",
+   "label": "",
+   "mood": "tegang",
+   "sfx": [
+    "gemuruh",
+    "petir"
+   ],
+   "events": [
+    {
+     "type": "zoom",
+     "at": 11.0
+    },
+    {
+     "type": "kaget",
+     "at": 0
+    },
+    {
+     "type": "keringat",
+     "at": 1
+    },
+    {
+     "type": "tepuk",
+     "at": 15
+    }
+   ],
+   "signs": [],
+   "people": {
+    "type": "preman",
+    "count": 1,
+    "action": "marah",
+    "where": null
+   },
+   "tone": "tegang",
+   "dimas": {
+    "action": "berhenti",
+    "where": null,
+    "baju": "jashujan",
+    "muatan": "kardus"
+   },
+   "headline": "JEBAKAN KOLONG FLYOVER",
+   "place": "Kolong Flyover",
+   "bubbles": [
+    {
+     "who": "orang",
+     "text": "Kagak bayar, motor ditahan!",
+     "at": 12.0
+    }
+   ]
+  }
+ ],
+ "comment": {
+  "akun": "",
+  "text": ""
+ },
+ "captions": {
+  "tiktok": "Hujan berhari-hari bikin anyep, kamu tim gas pakai kresek apa rebahan di kos? #DimasNarik Episode 36 #ojol #ojoljakarta #musimhujan",
+  "instagram": "Hujan nonstop bikin orderan anyep! Kamu tim tetap narik pakai kresek apa libur di kos? #DimasNarik #ojol #ojoljakarta #ceritaojol #musimhujan",
+  "youtube_title": "Hujan Seminggu Bikin Anyep! #shorts",
+  "youtube_description": "Hujan tiada henti bikin orderan Dimas sepi berhari-hari sampai harus pakai kresek di kaki. Kalau hujan begini, mending terobos apa libur di kos? #shorts #ojol #DimasNarik"
+ },
+ "thumbnail": {
+  "shot": "kresek_sepatu",
+  "title": "HUJAN|SEMINGGU|ANYEP",
+  "hl": 2,
+  "sub": "Part 1"
+ },
+ "sources": [],
+ "facts": [],
+ "omitted": [],
+ "konflik": {
+  "judul": "Pungli Kolong Flyover",
+  "lawan": "Bang Juki (preman kolong)",
+  "selesai": false,
+  "cliff": "Bisa lolos dari Bang Juki?",
+  "part": 1
+ },
+ "note": "orderan sepi seminggu hujan, hasil enam puluh ribu",
+ "sheet": {
+  "row": 37,
+  "episode": 36
+ },
+ "savings": {
+  "awal": 1640000,
+  "akhir": 1700000,
+  "target": 5000000
+ },
+ "format": "mundur",
+ "subplot": {
+  "nama": "raka",
+  "tahap": 1
+ },
+ "outro": {
+  "main": "PART 2 BESOK:",
+  "cta": "TEBAK DI KOMENTAR!"
+ }
+}
