@@ -267,12 +267,14 @@
    "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-035"
   },
   "36": {
-   "status": "siap_video",
+   "status": "selesai",
    "voice_mode": "tts",
    "note": "orderan sepi seminggu hujan, hasil enam puluh ribu",
    "title": "HUJAN SEMINGGU",
    "sheet_row": 37,
-   "updated": "2027-01-01 18:53:58"
+   "updated": "2027-01-01 19:21:36",
+   "video": "Dimas_Narik_Ep036_HUJAN_SEMINGGU.mp4",
+   "release": "https://github.com/aragongemini13-collab/dimasNarik/releases/tag/harian-036"
   }
  }
 }
